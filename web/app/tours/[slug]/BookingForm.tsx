@@ -1,26 +1,52 @@
 'use client';
 
-import { useState, useEffect, type FormEvent } from 'react';
+import React, { useState, useEffect, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { User, Phone, Link2, Minus, Plus, ShieldCheck, Check } from 'lucide-react';
+import tokens from '@/lib/tokens';
 import { supabase } from '@/lib/supabase';
-import { inputStyle, labelStyle } from '@/components/ui';
+
+interface BookingFormProps {
+  tourId: string;
+  pricePerPerson: number;
+  initialReferralCode?: string | null;
+}
 
 export default function BookingForm({
   tourId,
   pricePerPerson,
-  referralCode,
-}: {
-  tourId: string;
-  pricePerPerson: number;
-  referralCode: string | null;
-}) {
+  initialReferralCode,
+}: BookingFormProps) {
+  const router = useRouter();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [people, setPeople] = useState(1);
+  const [people, setPeople] = useState(2);
+  const [referralCode, setReferralCode] = useState(initialReferralCode || '');
+  const [refValid, setRefValid] = useState(false);
   const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
-  const [signedIn, setSignedIn] = useState(false);
 
-  // Pre-cargar nombre del usuario si ya tiene sesión abierta
+  // Validar código de referido si se ingresa
+  useEffect(() => {
+    async function validateRef() {
+      const code = referralCode.trim();
+      if (code.length >= 6) {
+        const { data } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .eq('referral_code', code.toUpperCase())
+          .eq('role', 'seller')
+          .maybeSingle();
+
+        setRefValid(Boolean(data));
+      } else {
+        setRefValid(false);
+      }
+    }
+    validateRef();
+  }, [referralCode]);
+
+  // Pre-cargar nombre si el usuario está autenticado
   useEffect(() => {
     async function checkUser() {
       const {
@@ -28,7 +54,6 @@ export default function BookingForm({
       } = await supabase.auth.getSession();
 
       if (session?.user) {
-        setSignedIn(true);
         const { data: profile } = await supabase
           .from('profiles')
           .select('full_name')
@@ -43,13 +68,31 @@ export default function BookingForm({
     checkUser();
   }, []);
 
+  const total = pricePerPerson * people;
+
+  const formattedPrice = new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    maximumFractionDigits: 0,
+  }).format(pricePerPerson);
+
+  const formattedTotal = new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    maximumFractionDigits: 0,
+  }).format(total);
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!name.trim() || !phone.trim()) {
+      setError('Por favor ingresa tu nombre y número de WhatsApp.');
+      return;
+    }
+
     setStatus('sending');
     setError(null);
 
     try {
-      // Si hay sesión, mandar el token para asociar la reserva al viajero
       const {
         data: { session },
       } = await supabase.auth.getSession();
@@ -65,14 +108,11 @@ export default function BookingForm({
           name: name.trim(),
           phone: phone.trim(),
           people,
-          ref: referralCode,
+          ref: referralCode.trim() || null,
         }),
       });
 
-      const body = (await res.json().catch(() => ({}))) as {
-        checkoutUrl?: string;
-        error?: string;
-      };
+      const body = await res.json().catch(() => ({}));
 
       if (!res.ok || !body.checkoutUrl) {
         setStatus('error');
@@ -80,8 +120,7 @@ export default function BookingForm({
         return;
       }
 
-      // Redirigir a confirmación o pasarela de pago
-      window.location.href = body.checkoutUrl;
+      router.push(body.checkoutUrl);
     } catch (err: unknown) {
       console.error(err);
       setStatus('error');
@@ -89,139 +128,492 @@ export default function BookingForm({
     }
   }
 
-  const total = pricePerPerson * (people || 0);
-
   return (
-    <form
-      onSubmit={handleSubmit}
-      style={{
-        marginTop: 24,
-        padding: 24,
-        background: '#fff',
-        borderRadius: 20,
-        border: '1px solid var(--surface-200)',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <h3 style={{ margin: 0, fontSize: 18, color: 'var(--brand-dark)' }}>
-          Reserva tu viaje
-        </h3>
-        {referralCode && (
-          <span
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              color: 'var(--brand)',
-              background: 'rgba(14, 124, 144, 0.08)',
-              padding: '3px 8px',
-              borderRadius: 6,
-            }}
-          >
-            🏷️ Código de referido activo
-          </span>
-        )}
-      </div>
-
-      <label style={labelStyle} htmlFor="customer_name">
-        Nombre Completo
-      </label>
-      <input
-        id="customer_name"
-        required
-        placeholder="Tu nombre completo"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        style={{ ...inputStyle, marginBottom: 14 }}
-      />
-
-      <label style={labelStyle} htmlFor="customer_phone">
-        Número de WhatsApp
-      </label>
-      <input
-        id="customer_phone"
-        required
-        type="tel"
-        placeholder="Ej. +57 300 123 4567"
-        value={phone}
-        onChange={(e) => setPhone(e.target.value)}
-        style={{ ...inputStyle, marginBottom: 14 }}
-      />
-
-      <label style={labelStyle} htmlFor="people_count">
-        Número de Personas
-      </label>
-      <input
-        id="people_count"
-        required
-        type="number"
-        min={1}
-        max={20}
-        value={people}
-        onChange={(e) => setPeople(Math.max(1, Number(e.target.value) || 1))}
-        style={{ ...inputStyle, marginBottom: 18 }}
-      />
-
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {/* Tarjeta Principal de Reserva */}
       <div
         style={{
-          background: '#f8fafc',
-          padding: '14px 16px',
-          borderRadius: 12,
-          marginBottom: 18,
-          border: '1px solid #e2e8f0',
+          backgroundColor: '#FFFFFF',
+          borderRadius: '28px',
+          border: `1px solid ${tokens.colors.sand}`,
+          padding: '36px 32px',
+          boxShadow: '0 8px 30px rgba(30, 42, 36, 0.06)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--muted)', marginBottom: 4 }}>
-          <span>Precio por persona:</span>
-          <span>${pricePerPerson.toLocaleString('es-CO')} COP</span>
+        {/* Encabezado: Precio */}
+        <div style={{ marginBottom: '24px' }}>
+          <span
+            style={{
+              fontFamily: tokens.typography.sans,
+              fontSize: '13px',
+              fontWeight: 500,
+              color: tokens.colors.muted,
+              display: 'block',
+              marginBottom: '4px',
+            }}
+          >
+            Desde
+          </span>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+            <span
+              style={{
+                fontFamily: tokens.typography.display,
+                fontSize: '44px',
+                fontWeight: 600,
+                color: tokens.colors.coralInk,
+                lineHeight: 1,
+              }}
+            >
+              {formattedPrice}
+            </span>
+            <span
+              style={{
+                fontFamily: tokens.typography.sans,
+                fontSize: '14px',
+                color: tokens.colors.muted,
+              }}
+            >
+              por persona
+            </span>
+          </div>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 16, fontWeight: 700, color: 'var(--brand-dark)' }}>
-          <span>Total a pagar:</span>
-          <span style={{ color: 'var(--brand)' }}>${total.toLocaleString('es-CO')} COP</span>
-        </div>
-      </div>
 
-      {error && (
         <div
           style={{
-            padding: '10px 14px',
-            borderRadius: 10,
-            background: '#fef2f2',
-            color: '#b91c1c',
-            fontSize: 13,
-            marginBottom: 16,
-            border: '1px solid #fecaca',
+            height: '1px',
+            backgroundColor: tokens.colors.surface200,
+            marginBottom: '28px',
           }}
-        >
-          {error}
-        </div>
-      )}
+        />
 
-      <button
-        disabled={status === 'sending'}
-        type="submit"
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {/* Campo Nombre completo */}
+          <div>
+            <label
+              htmlFor="booking_name"
+              style={{
+                display: 'block',
+                fontFamily: tokens.typography.sans,
+                fontSize: '13px',
+                fontWeight: 600,
+                color: tokens.colors.ink,
+                marginBottom: '8px',
+              }}
+            >
+              Nombre completo
+            </label>
+            <div
+              style={{
+                position: 'relative',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <User
+                size={18}
+                color={tokens.colors.faint}
+                style={{ position: 'absolute', left: '16px', pointerEvents: 'none' }}
+              />
+              <input
+                id="booking_name"
+                required
+                type="text"
+                placeholder="Ej. Camila Rojas"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                style={{
+                  width: '100%',
+                  height: '56px',
+                  borderRadius: '16px',
+                  border: `1px solid ${tokens.colors.sand}`,
+                  padding: '0 16px 0 46px',
+                  fontFamily: tokens.typography.sans,
+                  fontSize: '16px',
+                  color: tokens.colors.ink,
+                  outline: 'none',
+                  backgroundColor: '#FFFFFF',
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Campo WhatsApp */}
+          <div>
+            <label
+              htmlFor="booking_phone"
+              style={{
+                display: 'block',
+                fontFamily: tokens.typography.sans,
+                fontSize: '13px',
+                fontWeight: 600,
+                color: tokens.colors.brand,
+                marginBottom: '8px',
+              }}
+            >
+              WhatsApp
+            </label>
+            <div
+              style={{
+                position: 'relative',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <Phone
+                size={18}
+                color={tokens.colors.brand}
+                style={{ position: 'absolute', left: '16px', pointerEvents: 'none' }}
+              />
+              <input
+                id="booking_phone"
+                required
+                type="tel"
+                placeholder="+57 300 123 4567"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                style={{
+                  width: '100%',
+                  height: '56px',
+                  borderRadius: '16px',
+                  border: `2px solid ${tokens.colors.brand}`,
+                  padding: '0 16px 0 46px',
+                  fontFamily: tokens.typography.sans,
+                  fontSize: '16px',
+                  color: tokens.colors.ink,
+                  outline: 'none',
+                  backgroundColor: '#FFFFFF',
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Campo Número de personas con Stepper */}
+          <div>
+            <label
+              style={{
+                display: 'block',
+                fontFamily: tokens.typography.sans,
+                fontSize: '13px',
+                fontWeight: 600,
+                color: tokens.colors.ink,
+                marginBottom: '8px',
+              }}
+            >
+              Número de personas
+            </label>
+            <div
+              style={{
+                height: '56px',
+                borderRadius: '16px',
+                border: `1px solid ${tokens.colors.sand}`,
+                padding: '0 16px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                backgroundColor: '#FFFFFF',
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: tokens.typography.sans,
+                  fontSize: '16px',
+                  color: tokens.colors.ink,
+                }}
+              >
+                {people} {people === 1 ? 'persona' : 'personas'}
+              </span>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <button
+                  type="button"
+                  onClick={() => setPeople(Math.max(1, people - 1))}
+                  disabled={people <= 1}
+                  aria-label="Restar persona"
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '50%',
+                    backgroundColor: tokens.colors.surface200,
+                    border: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: people <= 1 ? 'not-allowed' : 'pointer',
+                    opacity: people <= 1 ? 0.5 : 1,
+                  }}
+                >
+                  <Minus size={16} color={tokens.colors.ink} />
+                </button>
+
+                <span
+                  style={{
+                    fontFamily: tokens.typography.sans,
+                    fontSize: '17px',
+                    fontWeight: 700,
+                    color: tokens.colors.ink,
+                    minWidth: '16px',
+                    textAlign: 'center',
+                  }}
+                >
+                  {people}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setPeople(Math.min(20, people + 1))}
+                  disabled={people >= 20}
+                  aria-label="Sumar persona"
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '50%',
+                    backgroundColor: tokens.colors.brand,
+                    border: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: people >= 20 ? 'not-allowed' : 'pointer',
+                    color: tokens.colors.surface100,
+                  }}
+                >
+                  <Plus size={16} />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Campo Código de referido */}
+          <div>
+            <label
+              htmlFor="booking_ref"
+              style={{
+                display: 'block',
+                fontFamily: tokens.typography.sans,
+                fontSize: '13px',
+                fontWeight: 600,
+                color: tokens.colors.ink,
+                marginBottom: '8px',
+              }}
+            >
+              Código de referido (opcional)
+            </label>
+            <div
+              style={{
+                position: 'relative',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <Link2
+                size={18}
+                color={tokens.colors.faint}
+                style={{ position: 'absolute', left: '16px', pointerEvents: 'none' }}
+              />
+              <input
+                id="booking_ref"
+                type="text"
+                placeholder="Ej. K7M2X9QA"
+                value={referralCode}
+                onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                style={{
+                  width: '100%',
+                  height: '56px',
+                  borderRadius: '16px',
+                  border: `1px solid ${tokens.colors.sand}`,
+                  padding: refValid ? '0 90px 0 46px' : '0 16px 0 46px',
+                  fontFamily: tokens.typography.sans,
+                  fontSize: '16px',
+                  fontWeight: 600,
+                  letterSpacing: '1px',
+                  color: tokens.colors.ink,
+                  outline: 'none',
+                  backgroundColor: '#FFFFFF',
+                }}
+              />
+              {refValid && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    right: '12px',
+                    backgroundColor: tokens.colors.brandTint,
+                    color: tokens.colors.brandDark,
+                    fontFamily: tokens.typography.sans,
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    padding: '4px 10px',
+                    borderRadius: '8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  <Check size={12} strokeWidth={2.5} />
+                  Aplicado
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Total Estimado Box */}
+          <div
+            style={{
+              backgroundColor: tokens.colors.surface200,
+              borderRadius: '16px',
+              padding: '16px 20px',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: tokens.typography.sans,
+                fontSize: '13px',
+                color: tokens.colors.muted,
+                marginBottom: '4px',
+              }}
+            >
+              {people} {people === 1 ? 'persona' : 'personas'} × {formattedPrice}
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'baseline',
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: tokens.typography.sans,
+                  fontSize: '15px',
+                  fontWeight: 600,
+                  color: tokens.colors.ink,
+                }}
+              >
+                Total estimado
+              </span>
+              <span
+                style={{
+                  fontFamily: tokens.typography.display,
+                  fontSize: '28px',
+                  fontWeight: 600,
+                  color: tokens.colors.brandDark,
+                }}
+              >
+                {formattedTotal}
+              </span>
+            </div>
+          </div>
+
+          {error && (
+            <div
+              style={{
+                backgroundColor: tokens.colors.coralTint,
+                color: tokens.colors.coralDeep,
+                padding: '12px 16px',
+                borderRadius: '12px',
+                fontSize: '13px',
+                fontFamily: tokens.typography.sans,
+              }}
+            >
+              {error}
+            </div>
+          )}
+
+          {/* Botón Enviar solicitud de reserva */}
+          <button
+            type="submit"
+            disabled={status === 'sending'}
+            style={{
+              backgroundColor: tokens.colors.brand,
+              color: tokens.colors.surface100,
+              fontFamily: tokens.typography.sans,
+              fontSize: '16px',
+              fontWeight: 600,
+              height: '56px',
+              borderRadius: '28px',
+              border: 'none',
+              cursor: status === 'sending' ? 'not-allowed' : 'pointer',
+              opacity: status === 'sending' ? 0.7 : 1,
+              boxShadow: '0 4px 14px rgba(14, 124, 144, 0.25)',
+              transition: 'background-color 0.15s ease',
+            }}
+          >
+            {status === 'sending' ? 'Enviando solicitud…' : 'Enviar solicitud de reserva'}
+          </button>
+
+          {/* Nota de confianza */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '8px',
+              padding: '0 4px',
+            }}
+          >
+            <ShieldCheck size={18} color={tokens.colors.muted} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <span
+              style={{
+                fontFamily: tokens.typography.sans,
+                fontSize: '12.5px',
+                color: tokens.colors.muted,
+                lineHeight: 1.4,
+              }}
+            >
+              Reserva ahora, paga después. Te escribimos por WhatsApp.
+            </span>
+          </div>
+        </form>
+      </div>
+
+      {/* Tarjeta de ayuda WhatsApp */}
+      <div
         style={{
-          background: 'var(--brand)',
-          color: '#fff',
-          border: 'none',
-          padding: '14px 20px',
-          borderRadius: 14,
-          width: '100%',
-          fontWeight: 700,
-          fontSize: 15,
-          cursor: status === 'sending' ? 'not-allowed' : 'pointer',
-          opacity: status === 'sending' ? 0.7 : 1,
-          transition: 'background 0.2s ease',
+          backgroundColor: tokens.colors.surface200,
+          borderRadius: '24px',
+          padding: '24px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '16px',
         }}
       >
-        {status === 'sending' ? 'Procesando reserva…' : 'Confirmar Reserva'}
-      </button>
+        <div
+          style={{
+            width: '44px',
+            height: '44px',
+            borderRadius: '50%',
+            backgroundColor: '#FFFFFF',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <Phone size={20} color={tokens.colors.brand} />
+        </div>
 
-      {!signedIn && (
-        <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--muted)', marginTop: 12, marginBottom: 0 }}>
-          💡 ¿Tienes cuenta? Si inicias sesión, el viaje se guardará en tu perfil.
-        </p>
-      )}
-    </form>
+        <div>
+          <h4
+            style={{
+              margin: '0 0 2px 0',
+              fontFamily: tokens.typography.sans,
+              fontSize: '15px',
+              fontWeight: 600,
+              color: tokens.colors.ink,
+            }}
+          >
+            ¿Tienes dudas sobre este tour?
+          </h4>
+          <p
+            style={{
+              margin: 0,
+              fontFamily: tokens.typography.sans,
+              fontSize: '13px',
+              color: tokens.colors.muted,
+            }}
+          >
+            Escríbenos por WhatsApp y te respondemos.
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
