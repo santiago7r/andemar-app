@@ -28,5 +28,6 @@ dist/
 .DS_Store
 *.log
 *.tsbuildinfo
-.turbo/
+*.turbo/
+*.zip
 

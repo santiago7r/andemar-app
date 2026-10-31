@@ -1,0 +1,46 @@
+# Progreso del rediseño Figma
+
+## DATOS Y LÍMITES DEL DISEÑO
+- Los datos que muestra el diseño son ejemplos (Camila Rojas, Andrés Mora, el código K7M2X9QA, las reservas y montos del panel, el dominio andemar.co). No los dejes fijos en el código: usa los datos reales de Supabase o un estado vacío.
+- Las portadas y la imagen del visor 360° son ilustraciones de relleno: usa la foto o el video real del tour si existe; si no, usa la ilustración (cópiala del SVG: playa, isla o montaña).
+- El isotipo (logo) es provisional: cópialo del SVG tal cual.
+- No cambies la forma de hacer estilos que ya usa el proyecto: adáptala a los tokens.
+
+## REGLAS DE SEGURIDAD
+- Si es un repositorio git: crea la rama diseno-figma (si hay cambios sin guardar, haz antes un commit "antes del rediseño") y haz un commit por pantalla o función. Nunca hagas push.
+- No apliques migraciones ni cambios a la base de datos de Supabase real (nada de db push, db reset ni ejecutar SQL contra el proyecto remoto). Si hace falta cambiar la base de datos, escribe el archivo de migración en supabase/migrations/ y no lo ejecutes.
+- No toques archivos .env ni claves; no borres archivos o carpetas que no hayas creado tú; no cambies el gestor de paquetes. Instala solo lo necesario (en mobile usa npx expo install).
+- Si algo no puede hacerse (por ejemplo, no puedes abrir un navegador), no te detengas: anótalo en el informe y sigue.
+- Antes de empezar y al terminar cada fase ejecuta el chequeo de tipos y el lint si existen (por ejemplo npx tsc --noEmit y npm run lint en web/ y en mobile/). No dejes nada roto.
+
+## CÓMO VERIFICAR CADA PANTALLA (obligatorio)
+- Web: levanta npm run dev y míralo en el navegador a 1440 px de ancho. App: levanta npx expo start y míralo en su versión web a 390x844 o en un simulador.
+- Compáralo con su PNG: colores iguales a los tokens y diferencias de espaciado menores a 2 px. Corrige y vuelve a comparar (máximo 3 vueltas por pantalla).
+- No marques una pantalla como lista si no la verificaste; si no pudiste, márcala "sin verificar".
+
+## LISTA DE CONTROL
+
+- [ ] Pedido 0: Tema y componentes compartidos (web y mobile)
+- [ ] A1: Bienvenida (App)
+- [ ] A2: Registro de viajero (App)
+- [ ] A3: Registro de vendedor (App)
+- [ ] A4: Iniciar sesión (App)
+- [ ] A5: Inicio (lista de tours) (App)
+- [ ] A6: Detalle del tour (App)
+- [ ] A7: Visor 360° (App)
+- [ ] A8: Reservar (App)
+- [ ] A9: Reserva enviada (App)
+- [ ] A10: Panel del vendedor (App)
+- [ ] W1: Inicio (Web)
+- [ ] W2: Detalle del tour (Web)
+- [ ] W3: Elegir rol (Web)
+- [ ] W4: Registro de viajero (Web)
+- [ ] W5: Registro de vendedor (Web)
+- [ ] W6: Iniciar sesión (Web)
+- [ ] W7: Panel del vendedor (Web)
+- [ ] F1: Código de referido al registrarse (App y Web)
+- [ ] F2: Visor 360° como pantalla propia (App)
+- [ ] F3: Elegir rol (Web)
+- [ ] F4: Panel del vendedor en la web: tasa de confirmación y comisión por tour
+- [ ] F5: Cuenta, reservas y panel en la app
+- [ ] Informe final: design/INFORME.md
