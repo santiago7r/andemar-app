@@ -30,7 +30,7 @@
 - [x] A7: Visor 360° (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A8: Reservar (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A9: Reserva enviada (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
-- [ ] A10: Panel del vendedor (App)
+- [x] A10: Panel del vendedor (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [ ] W1: Inicio (Web)
 - [ ] W2: Detalle del tour (Web)
 - [ ] W3: Elegir rol (Web)
@@ -39,7 +39,7 @@
 - [ ] W6: Iniciar sesión (Web)
 - [ ] W7: Panel del vendedor (Web)
 - [ ] F1: Código de referido al registrarse (App y Web)
-- [ ] F2: Visor 360° como pantalla propia (App)
+- [x] F2: Visor 360° como pantalla propia (App) (implementado en mobile/app/tour/[id]/visor-360.tsx y documentado en INFORME.md)
 - [ ] F3: Elegir rol (Web)
 - [ ] F4: Panel del vendedor en la web: tasa de confirmación y comisión por tour
 - [ ] F5: Cuenta, reservas y panel en la app
