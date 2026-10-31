@@ -1,12 +1,35 @@
 :root {
-  --surface-100: #fbf8f3;
-  --surface-200: #f1e9d8;
-  --ink: #1e2a24;
-  --muted: #4a5a52;
-  --brand: #0e7c90;
-  --brand-dark: #1b4d3e;
-  --accent: #ff6b4a;
-  --accent-gold: #d9a441;
+  /* Marca */
+  --surface-100: #FBF8F3;
+  --surface-200: #F1E9D8;
+  --ink: #1E2A24;
+  --muted: #4A5A52;
+  --brand: #0E7C90;
+  --brand-dark: #1B4D3E;
+  --accent: #FF6B4A;
+  --accent-gold: #D9A441;
+
+  /* Derivados */
+  --sand: #E3D7BE;
+  --faint: #6B7872;
+  --brand-tint: #E3F1F3;
+  --gold-tint: #F7EBCD;
+  --coral-tint: #FFE8E0;
+  --coral-ink: #C73E1D;
+  --coral-deep: #A8330F;
+  --gold-light: #E8C57F;
+  --mist: #BFD3CB;
+
+  /* Radios */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+
+  /* Espaciado */
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-8: 32px;
+  --space-12: 48px;
 }
 
 * {
@@ -17,13 +40,10 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: var(--surface-100);
+  background-color: var(--surface-100);
   color: var(--ink);
-  font-family:
-    Inter,
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -33,6 +53,15 @@ a {
 
 h1,
 h2,
-h3 {
-  font-family: Georgia, serif;
+h3,
+.font-display {
+  font-family: var(--font-fraunces), Fraunces, Georgia, serif;
+  font-weight: 600;
+}
+
+input,
+button,
+select,
+textarea {
+  font-family: inherit;
 }

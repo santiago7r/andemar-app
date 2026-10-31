@@ -1,17 +1,49 @@
 import { Stack } from 'expo-router';
+import { useFonts, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
+import {
+  useFonts as useInterFonts,
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from '@expo-google-fonts/inter';
+import { ActivityIndicator, View } from 'react-native';
+import { tokens } from '../lib/tokens';
 
 export default function RootLayout() {
+  const [frauncesLoaded] = useFonts({
+    Fraunces_600SemiBold,
+  });
+
+  const [interLoaded] = useInterFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+
+  if (!frauncesLoaded || !interLoaded) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: tokens.colors.surface100 }}>
+        <ActivityIndicator size="large" color={tokens.colors.brand} />
+      </View>
+    );
+  }
+
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: '#1B4D3E' },
-        headerTintColor: '#FBF8F3',
-        headerTitleStyle: { fontWeight: '600' },
-        contentStyle: { backgroundColor: '#FBF8F3' },
+        headerStyle: { backgroundColor: tokens.colors.brandDark },
+        headerTintColor: tokens.colors.surface100,
+        headerTitleStyle: {
+          fontFamily: tokens.typography.frauncesSemiBold,
+          fontWeight: '600',
+        },
+        contentStyle: { backgroundColor: tokens.colors.surface100 },
       }}
     >
-      <Stack.Screen name="index" options={{ title: 'Andemar' }} />
-      <Stack.Screen name="tour/[id]" options={{ title: '' }} />
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="tour/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="registro" options={{ title: 'Crear cuenta' }} />
       <Stack.Screen name="iniciar-sesion" options={{ title: 'Iniciar sesión' }} />
       <Stack.Screen name="panel-vendedor" options={{ title: 'Mi cuenta' }} />

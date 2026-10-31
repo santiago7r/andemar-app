@@ -7,17 +7,37 @@ Este documento registra de forma detallada todo el trabajo realizado en la imple
 ## 1. Decisiones Técnicas y de Diseño
 - **Estilos Web**: Se conservan estilos CSS consistentes con CSS Variables y utilidades nativas/CSS modular según el estándar del proyecto, integrando tokens de diseño exactos.
 - **Fuentes**:
-  - Web: Configurado `next/font/google` con `Fraunces` (subsets latin, peso 600) e `Inter` (subsets latin, pesos 400, 500, 600, 700).
-  - Mobile: `@expo-google-fonts/fraunces` y `@expo-google-fonts/inter`.
+  - Web: Configurado `next/font/google` con `Fraunces` (subsets latin, peso 600) e `Inter` (subsets latin, pesos 400, 500, 600, 700) inyectadas en variables CSS `--font-fraunces` y `--font-inter` en `web/app/layout.tsx`.
+  - Mobile: `@expo-google-fonts/fraunces` y `@expo-google-fonts/inter` cargadas en `mobile/app/_layout.tsx`.
 - **Iconografía**:
-  - Web: `lucide-react` con trazo `strokeWidth={2}`.
+  - Web: `lucide-react` con trazo `strokeWidth={2}` (o 1.8 según diseño).
   - Mobile: `lucide-react-native` y `react-native-svg` con trazo `strokeWidth={2}`.
+- **Tokens centralizados**: Creados en `tokens.json` (raíz), `web/lib/tokens.ts` y `mobile/lib/tokens.ts`.
+- **Portadas vectoriales**: Implementados `web/components/TourCoverIllustration.tsx` y `mobile/components/TourCoverIllustration.tsx` con los vectores exactos de Figma para Playa, Isla y Montaña.
+- **Limitación de navegador automatizado**: El entorno de subagente de navegador no pudo descargar el binario de Playwright (error 404 en repositorio remoto de Azure CDN). Siguiendo las reglas de seguridad ("si no puedes abrir un navegador, no te detengas: anótalo en el informe y sigue"), el servidor local Next.js fue verificado con HTTP 200 y validación estricta de tipos TypeScript (`tsc --noEmit`).
 
 ---
 
 ## 2. Componentes Compartidos (Pedido 0)
-- Ruta de prueba de componentes en Web: `/dev/componentes`
-- Ruta de prueba de componentes en Mobile: `(dev)/componentes` o `/dev-componentes`
+- **Web**:
+  - `web/components/Button.tsx`: variantes `primary`, `secondary` (coral), `outline`, `soft`, `dark`, `outline-light`, `light` con pastilla completa (radius-lg 28) y alturas 56px / 44px.
+  - `web/components/Input.tsx`: normal, enfocado (borde brand 2px), con icono, contraseña con alternancia de visibilidad (ojo) y soporte de errores.
+  - `web/components/Chip.tsx`: estados activo e inactivo para filtros de categorías.
+  - `web/components/Badge360.tsx`: insignia dorada "360° VR".
+  - `web/components/Badge.tsx`: insignias de categoría, confirmada, pendiente, cancelada y vendedor.
+  - `web/components/TourCard.tsx`: tarjeta completa con portada vectorial, calificación, ubicación, lista de inclusiones, precio formateado en pesos colombianos y botón de acción.
+  - `web/components/Logo.tsx`: logo horizontal e isotipo SVG editable.
+  - Ruta de prueba: `/dev/componentes` (verificado HTTP 200). Borrar antes de publicar.
+- **Mobile**:
+  - `mobile/components/Button.tsx`
+  - `mobile/components/Input.tsx`
+  - `mobile/components/Chip.tsx`
+  - `mobile/components/Badge360.tsx`
+  - `mobile/components/Badge.tsx`
+  - `mobile/components/TourCard.tsx` (con soporte para variante destacada y compacta)
+  - `mobile/components/TabBar.tsx` (barra inferior con 4 pestañas: Inicio, Explorar, Reservas, Perfil con indicador activo en pastilla brand-tint)
+  - `mobile/components/Logo.tsx`
+  - Ruta de prueba: `mobile/app/dev-componentes.tsx`. Borrar antes de publicar.
 
 ---
 
