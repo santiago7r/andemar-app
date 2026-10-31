@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
+import tokens from '@/lib/tokens';
+import Logo from './Logo';
 
 export default function AuthNav() {
   const router = useRouter();
+  const pathname = usePathname();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -45,154 +48,219 @@ export default function AuthNav() {
     router.replace('/');
   }
 
+  const isHome = pathname === '/';
+  const isTours = isHome || pathname?.startsWith('/tours');
+
   return (
-    <nav
+    <header
       style={{
-        maxWidth: 960,
-        margin: '0 auto',
-        padding: '16px 24px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        borderBottom: '1px solid var(--surface-200)',
+        width: '100%',
+        backgroundColor: tokens.colors.surface100,
+        borderBottom: `1px solid ${tokens.colors.surface200}`,
+        position: 'sticky',
+        top: 0,
+        zIndex: 50,
       }}
     >
-      {/* Lado izquierdo: Logo y enlaces directos */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-        <Link
-          href="/"
-          style={{
-            fontSize: 20,
-            fontWeight: 800,
-            color: 'var(--brand-dark)',
-            textDecoration: 'none',
-          }}
-        >
-          Andemar
-        </Link>
+      <div
+        style={{
+          maxWidth: '1440px',
+          margin: '0 auto',
+          padding: '0 40px',
+          height: '76px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        {/* Izquierda: Logo y Enlaces */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '48px' }}>
+          <Logo />
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, fontWeight: 600 }}>
-          <Link
-            href="/"
+          <nav
             style={{
-              color: 'var(--muted)',
-              textDecoration: 'none',
-              padding: '6px 10px',
-              borderRadius: 8,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '32px',
             }}
+            className="hidden md:flex"
           >
-            Tours
-          </Link>
-
-          {!profile && (
-            <>
+            <div style={{ position: 'relative', display: 'inline-flex', flexDirection: 'column' }}>
               <Link
-                href="/registro/viajero"
+                href="/"
                 style={{
-                  color: 'var(--brand-dark)',
+                  fontFamily: tokens.typography.sans,
+                  fontSize: '15px',
+                  fontWeight: 600,
+                  color: tokens.colors.brandDark,
                   textDecoration: 'none',
-                  padding: '6px 10px',
-                  borderRadius: 8,
-                  border: '1px solid var(--surface-200)',
-                  background: '#f8fafc',
+                  padding: '6px 0',
                 }}
               >
-                🎒 Registro Viajero
+                Tours
+              </Link>
+              {isTours && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    bottom: '-12px',
+                    left: 0,
+                    width: '100%',
+                    height: '3px',
+                    backgroundColor: tokens.colors.accent,
+                    borderRadius: '1.5px',
+                  }}
+                />
+              )}
+            </div>
+
+            <Link
+              href="/#como-funciona"
+              style={{
+                fontFamily: tokens.typography.sans,
+                fontSize: '15px',
+                fontWeight: 500,
+                color: tokens.colors.muted,
+                textDecoration: 'none',
+              }}
+            >
+              Cómo funciona
+            </Link>
+
+            <Link
+              href="/#vendedores"
+              style={{
+                fontFamily: tokens.typography.sans,
+                fontSize: '15px',
+                fontWeight: 500,
+                color: tokens.colors.muted,
+                textDecoration: 'none',
+              }}
+            >
+              Vender con Andemar
+            </Link>
+          </nav>
+        </div>
+
+        {/* Derecha: Acciones de usuario */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+          {loading ? null : profile ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              {profile.is_admin && (
+                <Link
+                  href="/admin"
+                  style={{
+                    fontFamily: tokens.typography.sans,
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    color: tokens.colors.brandDark,
+                    textDecoration: 'none',
+                  }}
+                >
+                  Admin
+                </Link>
+              )}
+
+              {profile.role === 'seller' ? (
+                <Link
+                  href="/panel-vendedor"
+                  style={{
+                    fontFamily: tokens.typography.sans,
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    color: tokens.colors.brandDark,
+                    backgroundColor: tokens.colors.goldTint,
+                    padding: '8px 16px',
+                    borderRadius: '20px',
+                    textDecoration: 'none',
+                  }}
+                >
+                  💼 Panel Vendedor
+                </Link>
+              ) : (
+                <Link
+                  href="/mis-reservas"
+                  style={{
+                    fontFamily: tokens.typography.sans,
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    color: tokens.colors.brand,
+                    backgroundColor: tokens.colors.brandTint,
+                    padding: '8px 16px',
+                    borderRadius: '20px',
+                    textDecoration: 'none',
+                  }}
+                >
+                  🎒 Mis Reservas
+                </Link>
+              )}
+
+              <span
+                style={{
+                  fontFamily: tokens.typography.sans,
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  color: tokens.colors.ink,
+                }}
+              >
+                {profile.full_name.split(' ')[0]}
+              </span>
+
+              <button
+                type="button"
+                onClick={handleSignOut}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: tokens.colors.muted,
+                  fontFamily: tokens.typography.sans,
+                  fontSize: '14px',
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  padding: '4px 8px',
+                }}
+              >
+                Salir
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+              <Link
+                href="/iniciar-sesion"
+                style={{
+                  fontFamily: tokens.typography.sans,
+                  fontSize: '15px',
+                  fontWeight: 600,
+                  color: tokens.colors.brandDark,
+                  textDecoration: 'none',
+                }}
+              >
+                Iniciar sesión
               </Link>
 
               <Link
-                href="/registro/vendedor"
+                href="/registro"
                 style={{
-                  background: '#b45309',
-                  color: '#fff',
-                  padding: '6px 12px',
-                  borderRadius: 8,
+                  fontFamily: tokens.typography.sans,
+                  fontSize: '15px',
+                  fontWeight: 600,
+                  color: tokens.colors.surface100,
+                  backgroundColor: tokens.colors.brand,
+                  padding: '11px 24px',
+                  borderRadius: '22px',
                   textDecoration: 'none',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 4,
-                  boxShadow: '0 2px 5px rgba(180, 83, 9, 0.2)',
+                  justifyContent: 'center',
+                  transition: 'opacity 0.15s ease',
                 }}
               >
-                💼 Registro Vendedor
+                Crear cuenta
               </Link>
-            </>
+            </div>
           )}
         </div>
       </div>
-
-      {/* Lado derecho: Acceso a Cuenta / Iniciar sesión */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 13, fontWeight: 600 }}>
-        {loading ? null : profile ? (
-          <>
-            {profile.is_admin && (
-              <Link href="/admin" style={{ color: 'var(--brand-dark)', textDecoration: 'none' }}>
-                Administrar
-              </Link>
-            )}
-
-            {profile.role === 'seller' ? (
-              <Link
-                href="/panel-vendedor"
-                style={{
-                  color: '#b45309',
-                  textDecoration: 'none',
-                  background: '#fef3c7',
-                  padding: '6px 12px',
-                  borderRadius: 8,
-                }}
-              >
-                💼 Panel Vendedor
-              </Link>
-            ) : (
-              <Link
-                href="/mis-reservas"
-                style={{
-                  color: 'var(--brand)',
-                  textDecoration: 'none',
-                  background: 'rgba(14, 124, 144, 0.08)',
-                  padding: '6px 12px',
-                  borderRadius: 8,
-                }}
-              >
-                🎒 Mis Reservas
-              </Link>
-            )}
-
-            <span style={{ color: 'var(--brand-dark)', fontWeight: 600 }}>
-              {profile.full_name.split(' ')[0]}
-            </span>
-
-            <button
-              onClick={handleSignOut}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--muted)',
-                cursor: 'pointer',
-                fontWeight: 500,
-                fontSize: 13,
-                padding: '4px 6px',
-              }}
-            >
-              Salir
-            </button>
-          </>
-        ) : (
-          <Link
-            href="/iniciar-sesion"
-            style={{
-              color: 'var(--brand-dark)',
-              textDecoration: 'none',
-              padding: '6px 12px',
-              borderRadius: 8,
-              border: '1px solid var(--surface-200)',
-            }}
-          >
-            Iniciar sesión
-          </Link>
-        )}
-      </div>
-    </nav>
+    </header>
   );
 }
