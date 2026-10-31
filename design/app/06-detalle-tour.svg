@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none">
+  <title>Andemar · App · Detalle del tour</title>
+  <defs>
+    <clipPath id="Recorte-Miniatura"><path d="M46,638 H118 A12,12 0 0 1 130,650 V686 A12,12 0 0 1 118,698 H46 A12,12 0 0 1 34,686 V650 A12,12 0 0 1 46,638 Z"/></clipPath>
+  </defs>
+  <rect id="Fondo" x="0" y="0" width="390" height="844" fill="#FBF8F3"/>
+  <g id="Portada">
+    <path id="Cielo" d="M0,0 H390 V296 H0 V0 Z" fill="#D6ECEF"/>
+    <circle id="Sol-halo" cx="319.8" cy="162.8" r="59.2" fill="#D9A441" opacity="0.28"/>
+    <circle id="Sol" cx="319.8" cy="162.8" r="35.52" fill="#D9A441"/>
+    <path id="Selva" d="M 0 207.2 C 31.2 153.92 62.4 130.24 93.6 136.16 C 124.8 142.08 140.4 106.56 175.5 100.64 C 210.6 94.72 234 148 273 177.6 L 273 213.12 L 0 213.12 Z" fill="#1B4D3E"/>
+    <rect id="Mar" x="0" y="177.6" width="390" height="118.4" fill="#0E7C90"/>
+    <path id="Ola" d="M39,213.12 q15.6,-8.88 31.2,0 t31.2,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <path id="Ola-2" d="M163.8,230.88 q19.5,-8.88 39,0 t39,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <path id="Ola-3" d="M273,204.24 q13.65,-8.88 27.3,0 t27.3,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <path id="Orilla" d="M 0 266.4 C 78 248.64 140.4 275.28 218.4 260.48 C 296.4 245.68 351 266.4 390 254.56 L 390 296 L 0 296 Z" fill="#EAD5A2"/>
+  </g>
+  <g id="Barra-de-estado">
+    <text x="28" y="29.46" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">9:41</text>
+    <rect x="290" y="25.5" width="3" height="4" rx="1" fill="#1E2A24"/>
+    <rect x="295" y="23" width="3" height="6.5" rx="1" fill="#1E2A24"/>
+    <rect x="300" y="20.5" width="3" height="9" rx="1" fill="#1E2A24"/>
+    <rect x="305" y="18" width="3" height="11.5" rx="1" fill="#1E2A24"/>
+    <path d="M318,22 a7.5,7.5 0 0 1 12,0" fill="none" stroke="#1E2A24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M320.2,25.2 a4.2,4.2 0 0 1 7.6,0" fill="none" stroke="#1E2A24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="324" cy="28.2" r="1.3" fill="#1E2A24"/>
+    <rect x="338" y="18" width="24" height="12" rx="3.5" fill="none" stroke="#1E2A24" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <rect x="340" y="20" width="17" height="8" rx="2" fill="#1E2A24"/>
+    <rect x="363.5" y="21.5" width="2" height="5" rx="1" fill="#1E2A24" opacity="0.5"/>
+  </g>
+  <g id="Boton-atras">
+    <circle id="Fondo-2" cx="44" cy="84" r="20" fill="#FFFFFF"/>
+    <g id="Icono-arrow-left" transform="translate(34 74) scale(0.83)">
+      <path d="M19 12H5" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 19l-7-7 7-7" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g id="Boton-compartir">
+    <circle id="Fondo-3" cx="296" cy="84" r="20" fill="#FFFFFF"/>
+    <g id="Icono-share" transform="translate(286 74) scale(0.83)">
+      <path d="M12 15V4" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M8 7.5L12 3.5l4 4" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g id="Boton-favorito">
+    <circle id="Fondo-4" cx="346" cy="84" r="20" fill="#FFFFFF"/>
+    <g id="Icono-heart" transform="translate(336 74) scale(0.83)">
+      <path d="M12 21s-7-4.35-9.5-8.5C1 9 2.5 5.5 6 5.5c2 0 3.5 1.2 4 2.5.5-1.3 2-2.5 4-2.5 3.5 0 5 3.5 3.5 7C19 16.65 12 21 12 21z" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g id="Insignia-360">
+    <rect id="Fondo-5" x="24" y="226" width="64.75" height="24" rx="8" fill="#D9A441"/>
+    <text x="34" y="242" font-family="Inter" font-size="11" font-weight="700" fill="#1E2A24">360° VR</text>
+  </g>
+  <path id="Hoja" d="M28,268 H362 A28,28 0 0 1 390,296 V846 H0 V296 A28,28 0 0 1 28,268 Z" fill="#FBF8F3"/>
+  <g id="Categoria">
+    <rect id="Fondo-6" x="24" y="296" width="56.11" height="26" rx="8" fill="#E3F1F3"/>
+    <text x="34" y="313" font-family="Inter" font-size="11" font-weight="700" fill="#1B4D3E">PLAYA</text>
+  </g>
+  <g id="Icono-map-pin" transform="translate(94.11 301) scale(0.67)">
+    <path d="M12 21s7-6.2 7-11.2A7 7 0 0 0 5 9.8C5 14.8 12 21 12 21z" fill="none" stroke="#4A5A52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12 7.3a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z" fill="none" stroke="#4A5A52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text id="Ubicacion" x="114.11" y="313.73" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">Playa y selva, Magdalena</text>
+  <g id="Titulo">
+    <text x="24" y="363.19" font-family="Fraunces" font-size="28" font-weight="600" fill="#1B4D3E">Parque Tayrona · 3 días</text>
+  </g>
+  <g id="Icono-star" transform="translate(24 381) scale(0.58)">
+    <path d="M12 2.5l2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.4 6 20.8l1.4-6.7-5-4.6 6.7-.8z" fill="#D9A441"/>
+  </g>
+  <text x="42" y="393.1" font-family="Inter" font-size="14" font-weight="600" fill="#1E2A24">4.9</text>
+  <text id="Nota" x="74.12" y="392.73" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">·  Reserva ahora, paga después</text>
+  <g id="Descripcion">
+    <text x="24" y="430.1" font-family="Inter" font-size="14" font-weight="400" fill="#1E2A24">Tres días recorriendo playas vírgenes y senderos</text>
+    <text x="24" y="452.1" font-family="Inter" font-size="14" font-weight="400" fill="#1E2A24">de selva dentro del Parque Tayrona, con noches de</text>
+    <text x="24" y="474.1" font-family="Inter" font-size="14" font-weight="400" fill="#1E2A24">camping frente al mar.</text>
+  </g>
+  <text id="Titulo-incluye" x="24" y="508" font-family="Inter" font-size="16" font-weight="600" fill="#1E2A24">Incluye</text>
+  <g id="Incluye">
+    <circle id="Check-fondo" cx="35" cy="536" r="11" fill="#E3F1F3"/>
+    <g id="Icono-check" transform="translate(29 530) scale(0.5)">
+      <path d="M20 6L9 17l-5-5" fill="none" stroke="#0E7C90" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="56" y="541.1" font-family="Inter" font-size="14" font-weight="500" fill="#1E2A24">Transporte ida y vuelta</text>
+    <circle id="Check-fondo-2" cx="35" cy="568" r="11" fill="#E3F1F3"/>
+    <g id="Icono-check-2" transform="translate(29 562) scale(0.5)">
+      <path d="M20 6L9 17l-5-5" fill="none" stroke="#0E7C90" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="56" y="573.1" font-family="Inter" font-size="14" font-weight="500" fill="#1E2A24">Alojamiento 2 noches</text>
+    <circle id="Check-fondo-3" cx="35" cy="600" r="11" fill="#E3F1F3"/>
+    <g id="Icono-check-3" transform="translate(29 594) scale(0.5)">
+      <path d="M20 6L9 17l-5-5" fill="none" stroke="#0E7C90" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="56" y="605.1" font-family="Inter" font-size="14" font-weight="500" fill="#1E2A24">Guía local</text>
+  </g>
+  <g id="Tarjeta-360">
+    <rect id="Fondo-7" x="24.5" y="628.5" width="341" height="79" rx="15.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Miniatura" clip-path="url(#Recorte-Miniatura)">
+      <path id="Cielo-2" d="M46,638 H118 A12,12 0 0 1 130,650 V686 A12,12 0 0 1 118,698 H46 A12,12 0 0 1 34,686 V650 A12,12 0 0 1 46,638 Z" fill="#D6ECEF"/>
+      <circle id="Sol-halo-2" cx="103.12" cy="656" r="12" fill="#D9A441" opacity="0.28"/>
+      <circle id="Sol-2" cx="103.12" cy="656" r="7.2" fill="#D9A441"/>
+      <path id="Selva-2" d="M 34 680 C 41.68 669.2 49.36 664.4 57.04 665.6 C 64.72 666.8 68.56 659.6 77.2 658.4 C 85.84 657.2 91.6 668 101.2 674 L 101.2 681.2 L 34 681.2 Z" fill="#1B4D3E"/>
+      <rect id="Mar-2" x="34" y="674" width="96" height="24" fill="#0E7C90"/>
+      <path id="Ola-4" d="M43.6,681.2 q3.84,-1.8 7.68,0 t7.68,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Ola-5" d="M74.32,684.8 q4.8,-1.8 9.6,0 t9.6,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Ola-6" d="M101.2,679.4 q3.36,-1.8 6.72,0 t6.72,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Orilla-2" d="M 34 692 C 53.2 688.4 68.56 693.8 87.76 690.8 C 106.96 687.8 120.4 692 130 689.6 L 130 698 L 34 698 Z" fill="#EAD5A2"/>
+    </g>
+    <circle id="Boton-play-fondo" cx="82" cy="668" r="15" fill="#FFFFFF" opacity="0.92"/>
+    <g id="Icono-play" transform="translate(76 661) scale(0.58)">
+      <path d="M8 5.5v13l10.5-6.5z" fill="#1B4D3E"/>
+    </g>
+    <text x="144" y="660.46" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">Mira Tayrona en 360°</text>
+    <text x="144" y="681.37" font-family="Inter" font-size="12" font-weight="400" fill="#4A5A52">Compatible con gafas VR</text>
+    <g id="Icono-chevron-right" transform="translate(332 656) scale(1)">
+      <path d="M9 18l6-6-6-6" fill="none" stroke="#4A5A52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g id="Barra-de-reserva">
+    <rect id="Fondo-8" x="0" y="752" width="390" height="92" fill="#FFFFFF"/>
+    <line x1="0" y1="752.5" x2="390" y2="752.5" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="24" y="782.37" font-family="Inter" font-size="12" font-weight="400" fill="#4A5A52">Desde</text>
+    <text x="24" y="810.01" font-family="Inter" font-size="22" font-weight="700" fill="#C73E1D">$450.000</text>
+    <text x="138.72" y="809.37" font-family="Inter" font-size="12" font-weight="400" fill="#4A5A52">/ persona</text>
+    <g id="Boton-Reservar">
+      <rect id="Fondo-9" x="202" y="766" width="164" height="52" rx="26" fill="#0E7C90"/>
+      <text x="249.3" y="797.82" font-family="Inter" font-size="16" font-weight="600" fill="#FBF8F3">Reservar</text>
+    </g>
+    <rect id="Indicador-de-inicio" x="128" y="831" width="134" height="5" rx="2.5" fill="#1E2A24"/>
+  </g>
+</svg>

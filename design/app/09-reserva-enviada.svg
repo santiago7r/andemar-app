@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none">
+  <title>Andemar · App · Reserva enviada</title>
+  <rect id="Fondo" x="0" y="0" width="390" height="844" fill="#FBF8F3"/>
+  <g id="Barra-de-estado">
+    <text x="28" y="29.46" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">9:41</text>
+    <rect x="290" y="25.5" width="3" height="4" rx="1" fill="#1E2A24"/>
+    <rect x="295" y="23" width="3" height="6.5" rx="1" fill="#1E2A24"/>
+    <rect x="300" y="20.5" width="3" height="9" rx="1" fill="#1E2A24"/>
+    <rect x="305" y="18" width="3" height="11.5" rx="1" fill="#1E2A24"/>
+    <path d="M318,22 a7.5,7.5 0 0 1 12,0" fill="none" stroke="#1E2A24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M320.2,25.2 a4.2,4.2 0 0 1 7.6,0" fill="none" stroke="#1E2A24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="324" cy="28.2" r="1.3" fill="#1E2A24"/>
+    <rect x="338" y="18" width="24" height="12" rx="3.5" fill="none" stroke="#1E2A24" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <rect x="340" y="20" width="17" height="8" rx="2" fill="#1E2A24"/>
+    <rect x="363.5" y="21.5" width="2" height="5" rx="1" fill="#1E2A24" opacity="0.5"/>
+  </g>
+  <g id="Confeti">
+    <circle id="Punto" cx="103" cy="120" r="5" fill="#FF6B4A"/>
+    <circle id="Punto-2" cx="291" cy="106" r="4" fill="#D9A441"/>
+    <circle id="Punto-3" cx="125" cy="202" r="4" fill="#0E7C90"/>
+    <circle id="Punto-4" cx="279" cy="196" r="6" fill="#FF6B4A"/>
+    <circle id="Punto-5" cx="77" cy="158" r="3" fill="#D9A441"/>
+    <circle id="Punto-6" cx="317" cy="154" r="3" fill="#0E7C90"/>
+    <circle id="Punto-7" cx="165" cy="72" r="3" fill="#D9A441"/>
+    <circle id="Punto-8" cx="235" cy="66" r="4" fill="#FF6B4A"/>
+    <path id="Ola-1" d="M91.0,88 q8,-10 16,0 t16,0" fill="none" stroke="#D9A441" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Ola-2" d="M265.0,220 q8,-10 16,0 t16,0" fill="none" stroke="#0E7C90" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <circle id="Aro" cx="195" cy="150" r="62" fill="#E3F1F3"/>
+  <circle id="Circulo" cx="195" cy="150" r="44" fill="#0E7C90"/>
+  <g id="Icono-check" transform="translate(173 128) scale(1.83)">
+    <path d="M20 6L9 17l-5-5" fill="none" stroke="#FBF8F3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="Titulo">
+    <text x="60.59" y="272.92" font-family="Fraunces" font-size="30" font-weight="600" fill="#1B4D3E">¡Solicitud enviada!</text>
+  </g>
+  <g id="Mensaje">
+    <text x="69.16" y="302.28" font-family="Inter" font-size="14.5" font-weight="400" fill="#4A5A52">Gracias, Camila. Te escribiremos por</text>
+    <text x="34.38" y="324.28" font-family="Inter" font-size="14.5" font-weight="400" fill="#4A5A52">WhatsApp al +57 300 123 4567 para confirmar</text>
+    <text x="148.2" y="346.28" font-family="Inter" font-size="14.5" font-weight="400" fill="#4A5A52">fecha y pago.</text>
+  </g>
+  <g id="Resumen-de-reserva">
+    <rect id="Fondo-2" x="24.5" y="374.5" width="341" height="131" rx="15.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="40" y="400.73" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">Solicitud</text>
+    <text x="282.66" y="400.91" font-family="Inter" font-size="13.5" font-weight="600" fill="#1E2A24">AND-2041</text>
+    <line x1="40" y1="410" x2="350" y2="410" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="40" y="428.73" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">Tour</text>
+    <text x="197.61" y="428.91" font-family="Inter" font-size="13.5" font-weight="600" fill="#1E2A24">Parque Tayrona · 3 días</text>
+    <line x1="40" y1="438" x2="350" y2="438" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="40" y="456.73" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">Personas</text>
+    <text x="341.59" y="456.91" font-family="Inter" font-size="13.5" font-weight="600" fill="#1E2A24">2</text>
+    <line x1="40" y1="466" x2="350" y2="466" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="40" y="484.73" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">Total estimado</text>
+    <text x="284.5" y="484.91" font-family="Inter" font-size="13.5" font-weight="600" fill="#1E2A24">$900.000</text>
+  </g>
+  <g id="Que-sigue">
+    <line id="Conector" x1="36" y1="552" x2="36" y2="562" fill="none" stroke="#E3D7BE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle id="Paso" cx="36" cy="540" r="12" fill="#0E7C90"/>
+    <g id="Icono-check-2" transform="translate(30 534) scale(0.5)">
+      <path d="M20 6L9 17l-5-5" fill="none" stroke="#FBF8F3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="60" y="545.1" font-family="Inter" font-size="14" font-weight="600" fill="#1E2A24">Recibimos tu solicitud</text>
+    <line id="Conector-2" x1="36" y1="586" x2="36" y2="596" fill="none" stroke="#E3D7BE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle id="Paso-actual" cx="36" cy="574" r="12" fill="#F7EBCD" stroke="#D9A441" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle id="Punto-9" cx="36" cy="574" r="4" fill="#D9A441"/>
+    <text x="60" y="579.1" font-family="Inter" font-size="14" font-weight="600" fill="#1E2A24">Te contactamos por WhatsApp</text>
+    <circle id="Paso-pendiente" cx="36" cy="608" r="11" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="60" y="613.1" font-family="Inter" font-size="14" font-weight="500" fill="#4A5A52">Confirmas fecha y pagas</text>
+  </g>
+  <g id="Boton-Ver-mis-reservas">
+    <rect id="Fondo-3" x="24" y="640" width="342" height="52" rx="26" fill="#0E7C90"/>
+    <text x="130.2" y="671.82" font-family="Inter" font-size="16" font-weight="600" fill="#FBF8F3">Ver mis reservas</text>
+  </g>
+  <g id="Boton-Seguir-explorando">
+    <rect id="Fondo-4" x="24.75" y="702.75" width="340.5" height="50.5" rx="25.25" fill="none" stroke="#1B4D3E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="124.31" y="733.82" font-family="Inter" font-size="16" font-weight="600" fill="#1B4D3E">Seguir explorando</text>
+  </g>
+  <rect id="Indicador-de-inicio" x="128" y="831" width="134" height="5" rx="2.5" fill="#1E2A24"/>
+</svg>

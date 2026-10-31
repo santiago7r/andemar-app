@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none">
+  <title>Andemar · App · Bienvenida</title>
+  <rect id="Fondo" x="0" y="0" width="390" height="844" fill="#1B4D3E"/>
+  <g id="Paisaje">
+    <circle id="Sol-halo" cx="288.6" cy="192.8" r="51" fill="#D9A441" opacity="0.16"/>
+    <circle id="Sol" cx="288.6" cy="192.8" r="30" fill="#D9A441"/>
+    <path id="Cordillera-lejana" d="M 0 358.4 C 31.2 293.6 62.4 236 105.3 257.6 C 144.3 279.2 159.9 200 206.7 185.6 C 253.5 171.2 276.9 236 315.9 250.4 C 347.1 261.2 370.5 236 390 228.8 L 390 372.8 L 0 372.8 Z" fill="#2F6F5B"/>
+    <path id="Cordillera-media" d="M 0 380 C 46.8 315.2 93.6 293.6 136.5 318.8 C 183.3 344 222.3 272 269.1 286.4 C 315.9 300.8 354.9 329.6 390 308 L 390 380 L 0 380 Z" fill="#25604D"/>
+    <rect id="Mar" x="0" y="351.2" width="390" height="101.8" fill="#0E7C90"/>
+    <path id="Cabo" d="M 0 300.8 C 27.3 290 62.4 308 97.5 333.2 C 113.1 344 124.8 351.2 132.6 354.8 L 0 354.8 Z" fill="#143F36"/>
+    <rect id="Reflejo" x="257.4" y="365.6" width="62.4" height="3" rx="1.5" fill="#D9A441" opacity="0.55"/>
+    <rect id="Reflejo-2" x="274.95" y="385.4" width="42.9" height="3" rx="1.5" fill="#D9A441" opacity="0.47"/>
+    <rect id="Reflejo-3" x="245.7" y="405.2" width="78" height="3" rx="1.5" fill="#D9A441" opacity="0.39"/>
+    <rect id="Reflejo-4" x="280.8" y="425" width="27.3" height="3" rx="1.5" fill="#D9A441" opacity="0.31"/>
+    <path id="Ola" d="M195,380 q7.8,-6.48 15.6,0 t15.6,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+    <path id="Ola-2" d="M117,416 q9.75,-6.48 19.5,0 t19.5,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+    <path id="Ola-3" d="M273,401.6 q7.8,-6.48 15.6,0 t15.6,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+    <path id="Ola-4" d="M23.4,430.4 q8.78,-6.48 17.55,0 t17.55,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+  </g>
+  <g id="Barra-de-estado">
+    <text x="28" y="29.46" font-family="Inter" font-size="15" font-weight="600" fill="#FBF8F3">9:41</text>
+    <rect x="290" y="25.5" width="3" height="4" rx="1" fill="#FBF8F3"/>
+    <rect x="295" y="23" width="3" height="6.5" rx="1" fill="#FBF8F3"/>
+    <rect x="300" y="20.5" width="3" height="9" rx="1" fill="#FBF8F3"/>
+    <rect x="305" y="18" width="3" height="11.5" rx="1" fill="#FBF8F3"/>
+    <path d="M318,22 a7.5,7.5 0 0 1 12,0" fill="none" stroke="#FBF8F3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M320.2,25.2 a4.2,4.2 0 0 1 7.6,0" fill="none" stroke="#FBF8F3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="324" cy="28.2" r="1.3" fill="#FBF8F3"/>
+    <rect x="338" y="18" width="24" height="12" rx="3.5" fill="none" stroke="#FBF8F3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <rect x="340" y="20" width="17" height="8" rx="2" fill="#FBF8F3"/>
+    <rect x="363.5" y="21.5" width="2" height="5" rx="1" fill="#FBF8F3" opacity="0.5"/>
+  </g>
+  <g id="Logo">
+    <g id="Isotipo">
+      <circle id="Fondo-2" cx="41.64" cy="78" r="13.64" fill="#FBF8F3"/>
+      <g id="Trazo" transform="translate(32.29 67.17) scale(0.29)">
+        <path d="M4,40 C14,20 22,20 32,34 C42,20 50,20 60,40 C60,50 46,52 32,48 C18,52 4,50 4,40 Z" fill="#1B4D3E"/>
+      </g>
+    </g>
+    <text id="Andemar" x="65.28" y="85.26" font-family="Fraunces" font-size="22" font-weight="600" fill="#FBF8F3">Andemar</text>
+  </g>
+  <g id="Insignia-360">
+    <rect id="Fondo-3" x="28" y="380" width="64.75" height="24" rx="8" fill="#D9A441"/>
+    <text x="38" y="396" font-family="Inter" font-size="11" font-weight="700" fill="#1E2A24">360° VR</text>
+  </g>
+  <path id="Hoja" d="M28,420 H362 A28,28 0 0 1 390,448 V846 H0 V448 A28,28 0 0 1 28,420 Z" fill="#FBF8F3"/>
+  <g id="Titular">
+    <text x="28" y="478.92" font-family="Fraunces" font-size="30" font-weight="600" fill="#1B4D3E">El Caribe y los Andes,</text>
+    <text x="28" y="514.92" font-family="Fraunces" font-size="30" font-weight="600" fill="#1B4D3E">en un mismo viaje.</text>
+  </g>
+  <g id="Descripcion">
+    <text x="28" y="548.46" font-family="Inter" font-size="15" font-weight="400" fill="#4A5A52">Mira cada destino en 360° antes de reservar, o</text>
+    <text x="28" y="570.46" font-family="Inter" font-size="15" font-weight="400" fill="#4A5A52">gana comisión recomendando tours.</text>
+  </g>
+  <g id="Boton-Soy-viajero-Crear-cuenta">
+    <rect id="Fondo-4" x="28" y="598" width="334" height="54" rx="27" fill="#0E7C90"/>
+    <text x="95.5" y="630.82" font-family="Inter" font-size="16" font-weight="600" fill="#FBF8F3">Soy viajero · Crear cuenta</text>
+  </g>
+  <g id="Boton-Quiero-vender-tours">
+    <rect id="Fondo-5" x="28.75" y="664.75" width="332.5" height="52.5" rx="26.25" fill="none" stroke="#1B4D3E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="117.98" y="696.82" font-family="Inter" font-size="16" font-weight="600" fill="#1B4D3E">Quiero vender tours</text>
+  </g>
+  <g id="Enlace">
+    <text x="89.21" y="749.1" font-family="Inter" font-size="14" font-weight="400" fill="#4A5A52">¿Ya tienes cuenta?</text>
+    <text x="216.85" y="749.1" font-family="Inter" font-size="14" font-weight="600" fill="#0E7C90">Inicia sesión</text>
+  </g>
+  <rect id="Indicador-de-inicio" x="128" y="831" width="134" height="5" rx="2.5" fill="#1E2A24"/>
+</svg>
