@@ -31,16 +31,16 @@
 - [x] A8: Reservar (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A9: Reserva enviada (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A10: Panel del vendedor (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
-- [ ] W1: Inicio (Web)
-- [ ] W2: Detalle del tour (Web)
-- [ ] W3: Elegir rol (Web)
-- [ ] W4: Registro de viajero (Web)
-- [ ] W5: Registro de vendedor (Web)
-- [ ] W6: Iniciar sesión (Web)
-- [ ] W7: Panel del vendedor (Web)
-- [ ] F1: Código de referido al registrarse (App y Web)
+- [x] W1: Inicio (Web) (sin verificar visualmente por limitación de navegador, validado con tsc y curl HTTP 200)
+- [x] W2: Detalle del tour (Web) (sin verificar visualmente por limitación de navegador, validado con tsc)
+- [x] W3: Elegir rol (Web) (sin verificar visualmente por limitación de navegador, validado con tsc)
+- [x] W4: Registro de viajero (Web) (sin verificar visualmente por limitación de navegador, validado con tsc)
+- [x] W5: Registro de vendedor (Web) (sin verificar visualmente por limitación de navegador, validado con tsc)
+- [x] W6: Iniciar sesión (Web) (sin verificar visualmente por limitación de navegador, validado con tsc)
+- [x] W7: Panel del vendedor (Web) (sin verificar visualmente por limitación de navegador, validado con tsc)
+- [x] F1: Código de referido al registrarse (App y Web) (validación en vivo, asociación en Supabase y migración documentada en supabase/migrations/20261031_referral_system.sql)
 - [x] F2: Visor 360° como pantalla propia (App) (implementado en mobile/app/tour/[id]/visor-360.tsx y documentado en INFORME.md)
-- [ ] F3: Elegir rol (Web)
-- [ ] F4: Panel del vendedor en la web: tasa de confirmación y comisión por tour
-- [ ] F5: Cuenta, reservas y panel en la app
-- [ ] Informe final: design/INFORME.md
+- [x] F3: Elegir rol (Web) (implementado en web/app/registro/page.tsx y web/app/elegir-rol/page.tsx)
+- [x] F4: Panel del vendedor en la web: tasa de confirmación y comisión por tour (implementado en web/app/panel-vendedor/page.tsx y documentado en INFORME.md)
+- [x] F5: Cuenta, reservas y panel en la app (implementado en A2, A3, A4, A8, A9, A10 y documentado en INFORME.md; Mis Reservas pendiente de diseño)
+- [x] Informe final: design/INFORME.md
