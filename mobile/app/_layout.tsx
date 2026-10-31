@@ -46,6 +46,7 @@ export default function RootLayout() {
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="tour/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="tour/[id]/visor-360" options={{ headerShown: false }} />
+      <Stack.Screen name="tour/[id]/reservar" options={{ headerShown: false }} />
       <Stack.Screen name="registro" options={{ headerShown: false }} />
       <Stack.Screen name="registro-viajero" options={{ headerShown: false }} />
       <Stack.Screen name="registro-vendedor" options={{ headerShown: false }} />

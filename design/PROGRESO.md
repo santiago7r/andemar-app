@@ -28,7 +28,7 @@
 - [x] A5: Inicio (lista de tours) (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A6: Detalle del tour (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A7: Visor 360° (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
-- [ ] A8: Reservar (App)
+- [x] A8: Reservar (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [ ] A9: Reserva enviada (App)
 - [ ] A10: Panel del vendedor (App)
 - [ ] W1: Inicio (Web)
