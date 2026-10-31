@@ -1,15 +1,18 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import React, { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Mail, Lock, Eye, EyeOff, Compass, Percent } from 'lucide-react';
+import tokens from '@/lib/tokens';
 import { supabase } from '@/lib/supabase';
-import { buttonStyle, cardStyle, inputStyle, labelStyle } from '@/components/ui';
+import AuthSplitShell from '@/components/AuthSplitShell';
 
 export default function IniciarSesionPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,17 +21,17 @@ export default function IniciarSesionPage() {
     setError(null);
     setLoading(true);
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
       password,
     });
 
-    if (error || !data.user) {
+    if (signInError || !data.user) {
       setLoading(false);
       setError(
-        error?.message?.includes('Invalid login credentials')
+        signInError?.message?.includes('Invalid login credentials')
           ? 'Correo o contraseña incorrectos.'
-          : error?.message ?? 'No se pudo iniciar sesión.'
+          : signInError?.message ?? 'No se pudo iniciar sesión.'
       );
       return;
     }
@@ -50,83 +53,288 @@ export default function IniciarSesionPage() {
   }
 
   return (
-    <main style={{ maxWidth: 440, margin: '48px auto', padding: '0 24px' }}>
-      <header style={{ marginBottom: 24, textAlign: 'center' }}>
-        <h1 style={{ color: 'var(--brand-dark)', fontSize: 28, margin: '0 0 8px' }}>
-          Inicia sesión
-        </h1>
-        <p style={{ color: 'var(--muted)', fontSize: 14, margin: 0 }}>
-          Ingresa a tu cuenta de Viajero o Vendedor en Andemar
-        </p>
-      </header>
+    <AuthSplitShell
+      headline={
+        <>
+          Tu próximo viaje
+          <br />
+          te espera.
+        </>
+      }
+      subtitle="Entra para ver tus reservas o tu panel de vendedor."
+      sideBadge="vr"
+      topRightPrompt="¿Eres nuevo?"
+      topRightAction="Crear cuenta"
+      topRightHref="/registro"
+    >
+      {/* Título de bienvenida */}
+      <h2
+        style={{
+          fontFamily: tokens.typography.display,
+          fontSize: '40px',
+          fontWeight: 600,
+          color: tokens.colors.brandDark,
+          margin: '0 0 8px 0',
+        }}
+      >
+        Qué bueno verte
+      </h2>
 
-      <form onSubmit={handleSubmit} style={{ ...cardStyle, padding: 24, background: '#fff' }}>
-        <label style={labelStyle} htmlFor="email">
-          Correo Electrónico
-        </label>
-        <input
-          id="email"
-          required
-          type="email"
-          placeholder="tu@correo.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={{ ...inputStyle, marginBottom: 14 }}
-          autoComplete="email"
-        />
+      <p
+        style={{
+          fontFamily: tokens.typography.sans,
+          fontSize: '15px',
+          color: tokens.colors.muted,
+          margin: '0 0 32px 0',
+        }}
+      >
+        Inicia sesión con tu correo y contraseña.
+      </p>
 
-        <label style={labelStyle} htmlFor="password">
-          Contraseña
-        </label>
-        <input
-          id="password"
-          required
-          type="password"
-          placeholder="••••••••"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={{ ...inputStyle, marginBottom: 20 }}
-          autoComplete="current-password"
-        />
+      {/* Formulario */}
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        {/* Campo Correo electrónico */}
+        <div>
+          <label
+            htmlFor="login_email"
+            style={{
+              display: 'block',
+              fontFamily: tokens.typography.sans,
+              fontSize: '13px',
+              fontWeight: 600,
+              color: tokens.colors.ink,
+              marginBottom: '8px',
+            }}
+          >
+            Correo electrónico
+          </label>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+            <Mail
+              size={18}
+              color={tokens.colors.faint}
+              style={{ position: 'absolute', left: '16px', pointerEvents: 'none' }}
+            />
+            <input
+              id="login_email"
+              required
+              type="email"
+              placeholder="camila@correo.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              style={{
+                width: '100%',
+                height: '56px',
+                borderRadius: '16px',
+                border: `1px solid ${tokens.colors.sand}`,
+                padding: '0 16px 0 46px',
+                fontFamily: tokens.typography.sans,
+                fontSize: '16px',
+                color: tokens.colors.ink,
+                outline: 'none',
+                backgroundColor: '#FFFFFF',
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Campo Contraseña */}
+        <div>
+          <label
+            htmlFor="login_password"
+            style={{
+              display: 'block',
+              fontFamily: tokens.typography.sans,
+              fontSize: '13px',
+              fontWeight: 600,
+              color: tokens.colors.brand,
+              marginBottom: '8px',
+            }}
+          >
+            Contraseña
+          </label>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+            <Lock
+              size={18}
+              color={tokens.colors.brand}
+              style={{ position: 'absolute', left: '16px', pointerEvents: 'none' }}
+            />
+            <input
+              id="login_password"
+              required
+              type={showPassword ? 'text' : 'password'}
+              placeholder="••••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              style={{
+                width: '100%',
+                height: '56px',
+                borderRadius: '16px',
+                border: `2px solid ${tokens.colors.brand}`,
+                padding: '0 48px 0 46px',
+                fontFamily: tokens.typography.sans,
+                fontSize: '16px',
+                color: tokens.colors.ink,
+                outline: 'none',
+                backgroundColor: '#FFFFFF',
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              style={{
+                position: 'absolute',
+                right: '16px',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                color: tokens.colors.faint,
+                padding: 0,
+                display: 'flex',
+                alignItems: 'center',
+              }}
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Enlace Olvidaste tu contraseña */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '-4px' }}>
+          <button
+            type="button"
+            onClick={() => {
+              if (email.trim()) {
+                supabase.auth.resetPasswordForEmail(email.trim());
+                alert('Si tu correo está registrado, recibirás un enlace para restablecer tu contraseña.');
+              } else {
+                alert('Escribe tu correo en el campo superior primero.');
+              }
+            }}
+            style={{
+              background: 'none',
+              border: 'none',
+              fontFamily: tokens.typography.sans,
+              fontSize: '13.5px',
+              fontWeight: 600,
+              color: tokens.colors.brand,
+              cursor: 'pointer',
+              padding: 0,
+            }}
+          >
+            ¿Olvidaste tu contraseña?
+          </button>
+        </div>
 
         {error && (
           <div
             style={{
-              padding: '10px 14px',
-              borderRadius: 10,
-              background: '#fef2f2',
-              color: '#b91c1c',
-              fontSize: 13,
-              marginBottom: 16,
-              border: '1px solid #fecaca',
+              backgroundColor: tokens.colors.coralTint,
+              color: tokens.colors.coralDeep,
+              padding: '12px 16px',
+              borderRadius: '12px',
+              fontSize: '13px',
+              fontFamily: tokens.typography.sans,
             }}
           >
             {error}
           </div>
         )}
 
+        {/* Botón Iniciar sesión */}
         <button
           type="submit"
           disabled={loading}
           style={{
-            ...buttonStyle,
-            width: '100%',
-            padding: '13px',
-            fontSize: 15,
-            opacity: loading ? 0.7 : 1,
+            backgroundColor: tokens.colors.brand,
+            color: tokens.colors.surface100,
+            fontFamily: tokens.typography.sans,
+            fontSize: '16px',
+            fontWeight: 600,
+            height: '56px',
+            borderRadius: '28px',
+            border: 'none',
             cursor: loading ? 'not-allowed' : 'pointer',
+            opacity: loading ? 0.7 : 1,
+            boxShadow: '0 4px 14px rgba(14, 124, 144, 0.25)',
+            marginTop: '8px',
+            transition: 'background-color 0.15s ease',
           }}
         >
-          {loading ? 'Ingresando…' : 'Iniciar Sesión'}
+          {loading ? 'Ingresando…' : 'Iniciar sesión'}
         </button>
 
-        <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--muted)', marginTop: 18, marginBottom: 0 }}>
-          ¿Aún no tienes cuenta?{' '}
-          <Link href="/registro" style={{ color: 'var(--brand)', fontWeight: 600, textDecoration: 'none' }}>
-            Regístrate aquí
+        {/* Divisor con texto */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            margin: '24px 0 12px',
+            gap: '12px',
+          }}
+        >
+          <div style={{ flex: 1, height: '1px', backgroundColor: tokens.colors.sand }} />
+          <span
+            style={{
+              fontFamily: tokens.typography.sans,
+              fontSize: '13px',
+              fontWeight: 500,
+              color: tokens.colors.muted,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            ¿Eres nuevo en Andemar?
+          </span>
+          <div style={{ flex: 1, height: '1px', backgroundColor: tokens.colors.sand }} />
+        </div>
+
+        {/* Botones de creación de cuenta por rol */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <Link
+            href="/registro/viajero"
+            style={{
+              height: '52px',
+              borderRadius: '26px',
+              backgroundColor: tokens.colors.surface200,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              textDecoration: 'none',
+              fontFamily: tokens.typography.sans,
+              fontSize: '15px',
+              fontWeight: 600,
+              color: tokens.colors.ink,
+              transition: 'background-color 0.15s ease',
+            }}
+          >
+            <Compass size={18} />
+            <span>Soy viajero</span>
           </Link>
-        </p>
+
+          <Link
+            href="/registro/vendedor"
+            style={{
+              height: '52px',
+              borderRadius: '26px',
+              backgroundColor: tokens.colors.surface200,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              textDecoration: 'none',
+              fontFamily: tokens.typography.sans,
+              fontSize: '15px',
+              fontWeight: 600,
+              color: tokens.colors.ink,
+              transition: 'background-color 0.15s ease',
+            }}
+          >
+            <Percent size={18} />
+            <span>Soy vendedor</span>
+          </Link>
+        </div>
       </form>
-    </main>
+    </AuthSplitShell>
   );
 }
