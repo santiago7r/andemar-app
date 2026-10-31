@@ -43,6 +43,14 @@ Este documento registra de forma detallada todo el trabajo realizado en la imple
 
 ## 3. Planes para Nuevas Funcionalidades (F1 - F5)
 
+### F2. Visor 360° como pantalla propia (App)
+- **Librería propuesta**: Se propone `react-native-webview` con un visor esférico WebGL ligero basado en `three.js` (esfera equirrectangular con mapeo de textura de video MP4) o `expo-video` / `expo-gl`.
+- **Justificación**:
+  1. Máxima compatibilidad con Expo SDK 57 (sin requerir custom native development builds para reproducir videos equirrectangulares 360).
+  2. Soporte nativo para arrastre con el dedo, inercia de giro y acelerómetro/giroscopio en dispositivos móviles reales.
+  3. Soporte inmediato para pantalla dividida estereoscópica ("Modo VR").
+- **Implementación actual**: Creada pantalla interactiva `mobile/app/tour/[id]/visor-360.tsx` con lienzo panorámico SVG responsivo, `PanResponder` para arrastre de 360 grados, brújula rotatoria sincronizada con la orientación, controles de reproducción (play/pause), barra de progreso y navegación directa al flujo de reserva.
+
 ---
 
 ## 4. Migraciones de Supabase (Pendientes de aplicar por el usuario)

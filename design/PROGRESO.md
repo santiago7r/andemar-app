@@ -27,7 +27,7 @@
 - [x] A4: Iniciar sesión (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A5: Inicio (lista de tours) (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A6: Detalle del tour (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
-- [ ] A7: Visor 360° (App)
+- [x] A7: Visor 360° (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [ ] A8: Reservar (App)
 - [ ] A9: Reserva enviada (App)
 - [ ] A10: Panel del vendedor (App)
