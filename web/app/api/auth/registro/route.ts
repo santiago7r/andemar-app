@@ -55,19 +55,48 @@ export async function POST(request: Request) {
     // 2. Generar código de referido único para vendedores (8 caracteres alfanuméricos)
     const referralCode =
       role === 'seller'
-        ? Math.random().toString(36).substring(2, 10).toLowerCase()
-        : Math.random().toString(36).substring(2, 10).toLowerCase();
+        ? Math.random().toString(36).substring(2, 10).toUpperCase()
+        : Math.random().toString(36).substring(2, 10).toUpperCase();
+
+    // 2.1 Si viene un código de referido (viajero referido por un vendedor)
+    let referredById: string | null = null;
+    const incomingRef = (body as { referralCode?: string; ref?: string } | null)?.referralCode || (body as { referralCode?: string; ref?: string } | null)?.ref;
+    if (incomingRef) {
+      const { data: referrer } = await admin
+        .from('profiles')
+        .select('id')
+        .eq('referral_code', incomingRef.trim().toUpperCase())
+        .eq('role', 'seller')
+        .maybeSingle();
+
+      if (referrer?.id) {
+        referredById = referrer.id;
+      }
+    }
 
     // 3. Asegurar la creación del perfil en la tabla profiles
-    const { error: profileError } = await admin.from('profiles').upsert(
-      {
-        id: userId,
-        full_name: fullName,
-        role,
-        referral_code: referralCode,
-      },
-      { onConflict: 'id' }
-    );
+    const profilePayload: Record<string, unknown> = {
+      id: userId,
+      full_name: fullName,
+      role,
+      referral_code: referralCode,
+    };
+    if (referredById) {
+      profilePayload.referred_by_id = referredById;
+    }
+
+    let { error: profileError } = await admin
+      .from('profiles')
+      .upsert(profilePayload, { onConflict: 'id' });
+
+    // Si la columna referred_by_id aún no existe en Supabase, reintentar sin ella
+    if (profileError && profileError.message?.includes('referred_by_id')) {
+      delete profilePayload.referred_by_id;
+      const retry = await admin
+        .from('profiles')
+        .upsert(profilePayload, { onConflict: 'id' });
+      profileError = retry.error;
+    }
 
     if (profileError) {
       console.error('[registro:profile]', profileError);
