@@ -24,7 +24,7 @@
 - [x] A1: Bienvenida (App) (sin verificar visualmente por limitación de navegador, validado con tsc y vectores exactos)
 - [x] A2: Registro de viajero (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A3: Registro de vendedor (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
-- [ ] A4: Iniciar sesión (App)
+- [x] A4: Iniciar sesión (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [ ] A5: Inicio (lista de tours) (App)
 - [ ] A6: Detalle del tour (App)
 - [ ] A7: Visor 360° (App)
