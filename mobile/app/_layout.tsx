@@ -42,6 +42,7 @@ export default function RootLayout() {
         contentStyle: { backgroundColor: tokens.colors.surface100 },
       }}
     >
+      <Stack.Screen name="bienvenida" options={{ headerShown: false }} />
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="tour/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="registro" options={{ title: 'Crear cuenta' }} />

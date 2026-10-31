@@ -21,7 +21,7 @@
 ## LISTA DE CONTROL
 
 - [x] Pedido 0: Tema y componentes compartidos (web y mobile) (sin verificar visualmente por limitación de navegador, validado con tsc y curl HTTP 200)
-- [ ] A1: Bienvenida (App)
+- [x] A1: Bienvenida (App) (sin verificar visualmente por limitación de navegador, validado con tsc y vectores exactos)
 - [ ] A2: Registro de viajero (App)
 - [ ] A3: Registro de vendedor (App)
 - [ ] A4: Iniciar sesión (App)
