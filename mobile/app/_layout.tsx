@@ -45,7 +45,9 @@ export default function RootLayout() {
       <Stack.Screen name="bienvenida" options={{ headerShown: false }} />
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="tour/[id]" options={{ headerShown: false }} />
-      <Stack.Screen name="registro" options={{ title: 'Crear cuenta' }} />
+      <Stack.Screen name="registro" options={{ headerShown: false }} />
+      <Stack.Screen name="registro-viajero" options={{ headerShown: false }} />
+      <Stack.Screen name="registro-vendedor" options={{ headerShown: false }} />
       <Stack.Screen name="iniciar-sesion" options={{ title: 'Iniciar sesión' }} />
       <Stack.Screen name="panel-vendedor" options={{ title: 'Mi cuenta' }} />
     </Stack>

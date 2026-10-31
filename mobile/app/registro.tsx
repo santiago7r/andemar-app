@@ -1,41 +1,54 @@
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  TextInput,
-  Pressable,
   ScrollView,
   StyleSheet,
-  ActivityIndicator,
+  SafeAreaView,
+  TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
+import {
+  ArrowLeft,
+  Compass,
+  Percent,
+  User,
+  Mail,
+  Lock,
+  Link as LinkIcon,
+  TrendingUp,
+} from 'lucide-react-native';
+import { tokens } from '../lib/tokens';
 import { supabase } from '../lib/supabase';
 import type { UserRole } from '../lib/types';
+import Button from '../components/Button';
+import Input from '../components/Input';
 
-const ROLES: { value: UserRole; title: string; description: string }[] = [
-  {
-    value: 'traveler',
-    title: 'Soy viajero',
-    description: 'Quiero reservar tours y guardar mis viajes.',
-  },
-  {
-    value: 'seller',
-    title: 'Soy vendedor',
-    description: 'Quiero recomendar tours y ganar comisiones con mi código.',
-  },
-];
-
-export default function Registro() {
+export default function RegistroScreen() {
   const router = useRouter();
-  const [role, setRole] = useState<UserRole>('traveler');
+  const params = useLocalSearchParams<{ role?: string }>();
+
+  const [role, setRole] = useState<UserRole>(
+    params.role === 'seller' ? 'seller' : 'traveler'
+  );
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [referralCode, setReferralCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendingConfirmation, setPendingConfirmation] = useState(false);
+
+  useEffect(() => {
+    if (params.role === 'seller') {
+      setRole('seller');
+    } else if (params.role === 'traveler') {
+      setRole('traveler');
+    }
+  }, [params.role]);
 
   async function handleSubmit() {
     setError(null);
@@ -45,20 +58,24 @@ export default function Registro() {
     }
 
     setLoading(true);
-    // El trigger de la base de datos crea el perfil a partir de options.data
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error: signUpError } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { full_name: fullName.trim(), role } },
+      options: {
+        data: {
+          full_name: fullName.trim(),
+          role,
+          referred_by_code: role === 'traveler' && referralCode.trim() ? referralCode.trim().toUpperCase() : null,
+        },
+      },
     });
     setLoading(false);
 
-    if (error) {
-      setError(error.message);
+    if (signUpError) {
+      setError(signUpError.message);
       return;
     }
 
-    // Sin sesión = el proyecto exige confirmar el correo antes de entrar
     if (!data.session) {
       setPendingConfirmation(true);
       return;
@@ -69,124 +86,337 @@ export default function Registro() {
 
   if (pendingConfirmation) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Revisa tu correo</Text>
-        <Text style={styles.muted}>
-          Te enviamos un enlace de confirmación a {email.trim()}. Después de confirmarlo, inicia
-          sesión.
-        </Text>
-        <Pressable onPress={() => router.replace('/iniciar-sesion')} style={styles.button}>
-          <Text style={styles.buttonText}>Ir a iniciar sesión</Text>
-        </Pressable>
-      </View>
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.confirmationContainer}>
+          <Text style={styles.title}>Revisa tu correo</Text>
+          <Text style={styles.subtitle}>
+            Te enviamos un enlace de confirmación a {email.trim()}. Después de confirmarlo, inicia sesión.
+          </Text>
+          <Button variant="primary" fullWidth onPress={() => router.replace('/iniciar-sesion')}>
+            Ir a iniciar sesión
+          </Button>
+        </View>
+      </SafeAreaView>
     );
   }
 
+  const isTraveler = role === 'traveler';
+
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 40 }}>
-        <Text style={styles.title}>Crea tu cuenta</Text>
-        <Text style={[styles.muted, { marginBottom: 16 }]}>¿Cómo vas a usar Andemar?</Text>
-
-        {ROLES.map((r) => {
-          const selected = role === r.value;
-          return (
-            <Pressable
-              key={r.value}
-              onPress={() => setRole(r.value)}
-              style={[styles.roleCard, selected && styles.roleCardSelected]}
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          {/* Barra superior con botón atrás y selector de rol */}
+          <View style={styles.topBar}>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => router.back()}
+              style={styles.backButton}
+              aria-label="Volver"
             >
-              <Text style={styles.roleTitle}>{r.title}</Text>
-              <Text style={styles.muted}>{r.description}</Text>
-            </Pressable>
-          );
-        })}
+              <ArrowLeft size={20} color={tokens.colors.ink} strokeWidth={2} />
+            </TouchableOpacity>
 
-        <Text style={styles.label}>Nombre completo</Text>
-        <TextInput
-          value={fullName}
-          onChangeText={setFullName}
-          style={styles.input}
-          autoComplete="name"
-          placeholder="Tu nombre"
-          placeholderTextColor="#9AA59F"
-        />
+            <View style={styles.roleSelector}>
+              <TouchableOpacity
+                activeOpacity={0.9}
+                onPress={() => setRole('traveler')}
+                style={[styles.roleOption, isTraveler && styles.roleOptionActive]}
+              >
+                <Compass
+                  size={16}
+                  color={isTraveler ? tokens.colors.surface100 : tokens.colors.muted}
+                  strokeWidth={2}
+                />
+                <Text
+                  style={[
+                    styles.roleOptionText,
+                    {
+                      color: isTraveler ? tokens.colors.surface100 : tokens.colors.muted,
+                      fontFamily: isTraveler ? tokens.typography.interSemiBold : tokens.typography.interMedium,
+                      fontWeight: isTraveler ? '600' : '500',
+                    },
+                  ]}
+                >
+                  Viajero
+                </Text>
+              </TouchableOpacity>
 
-        <Text style={styles.label}>Correo</Text>
-        <TextInput
-          value={email}
-          onChangeText={setEmail}
-          style={styles.input}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          placeholder="tu@correo.com"
-          placeholderTextColor="#9AA59F"
-        />
+              <TouchableOpacity
+                activeOpacity={0.9}
+                onPress={() => setRole('seller')}
+                style={[styles.roleOption, !isTraveler && styles.roleOptionActive]}
+              >
+                <Percent
+                  size={16}
+                  color={!isTraveler ? tokens.colors.surface100 : tokens.colors.muted}
+                  strokeWidth={2}
+                />
+                <Text
+                  style={[
+                    styles.roleOptionText,
+                    {
+                      color: !isTraveler ? tokens.colors.surface100 : tokens.colors.muted,
+                      fontFamily: !isTraveler ? tokens.typography.interSemiBold : tokens.typography.interMedium,
+                      fontWeight: !isTraveler ? '600' : '500',
+                    },
+                  ]}
+                >
+                  Vendedor
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
 
-        <Text style={styles.label}>Contraseña</Text>
-        <TextInput
-          value={password}
-          onChangeText={setPassword}
-          style={styles.input}
-          secureTextEntry
-          autoComplete="new-password"
-          placeholder="Mínimo 6 caracteres"
-          placeholderTextColor="#9AA59F"
-        />
+          {/* Título y subtítulo */}
+          <View style={styles.header}>
+            <Text style={styles.title}>
+              {isTraveler ? 'Crea tu cuenta de viajero' : 'Vende y gana comisión'}
+            </Text>
+            <Text style={styles.subtitle}>
+              {isTraveler
+                ? 'Reserva tours y mira cada destino en 360° antes de viajar.'
+                : 'Comparte tu código y recibe un porcentaje de cada reserva confirmada.'}
+            </Text>
+          </View>
 
-        {error && <Text style={styles.error}>{error}</Text>}
+          {/* Formulario */}
+          <View style={styles.form}>
+            <Input
+              label="Nombre completo"
+              placeholder={isTraveler ? 'Camila Rojas' : 'Andrés Mora'}
+              value={fullName}
+              onChangeText={setFullName}
+              icon={<User size={18} color={tokens.colors.faint} strokeWidth={1.8} />}
+              autoComplete="name"
+            />
 
-        <Pressable onPress={handleSubmit} disabled={loading} style={styles.button}>
-          {loading ? (
-            <ActivityIndicator color="#FBF8F3" />
-          ) : (
-            <Text style={styles.buttonText}>Crear cuenta</Text>
-          )}
-        </Pressable>
+            <Input
+              label="Correo electrónico"
+              placeholder={isTraveler ? 'camila@correo.com' : 'andres@correo.com'}
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+              icon={<Mail size={18} color={tokens.colors.faint} strokeWidth={1.8} />}
+            />
 
-        <Pressable onPress={() => router.replace('/iniciar-sesion')} style={{ marginTop: 16 }}>
-          <Text style={styles.link}>¿Ya tienes cuenta? Inicia sesión</Text>
-        </Pressable>
-      </ScrollView>
-    </KeyboardAvoidingView>
+            <Input
+              label="Contraseña"
+              placeholder="••••••••••"
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+              autoComplete="new-password"
+              icon={<Lock size={18} color={tokens.colors.faint} strokeWidth={1.8} />}
+            />
+
+            {/* Campo exclusivo de viajero: Código de referido */}
+            {isTraveler && (
+              <Input
+                label="Código de referido (opcional)"
+                placeholder="Ej. K7M2X9QA"
+                value={referralCode}
+                onChangeText={setReferralCode}
+                autoCapitalize="characters"
+                maxLength={8}
+                icon={<LinkIcon size={18} color={tokens.colors.faint} strokeWidth={1.8} />}
+              />
+            )}
+
+            {/* Tarjeta exclusiva de vendedor: Beneficios */}
+            {!isTraveler && (
+              <View style={styles.benefitsCard}>
+                <View style={styles.benefitItem}>
+                  <View style={styles.benefitIconBg}>
+                    <Percent size={14} color={tokens.colors.ink} strokeWidth={2.2} />
+                  </View>
+                  <Text style={styles.benefitText}>Hasta 15 % de comisión por reserva</Text>
+                </View>
+
+                <View style={styles.benefitItem}>
+                  <View style={styles.benefitIconBg}>
+                    <LinkIcon size={14} color={tokens.colors.ink} strokeWidth={2.2} />
+                  </View>
+                  <Text style={styles.benefitText}>Código y enlace propios para compartir</Text>
+                </View>
+
+                <View style={styles.benefitItem}>
+                  <View style={styles.benefitIconBg}>
+                    <TrendingUp size={14} color={tokens.colors.ink} strokeWidth={2.2} />
+                  </View>
+                  <Text style={styles.benefitText}>Panel con tus ventas en tiempo real</Text>
+                </View>
+              </View>
+            )}
+
+            {error && <Text style={styles.errorText}>{error}</Text>}
+
+            <Button
+              variant="primary"
+              fullWidth
+              onPress={handleSubmit}
+              loading={loading}
+              style={{ marginTop: 8 }}
+            >
+              {isTraveler ? 'Crear cuenta de viajero' : 'Crear cuenta de vendedor'}
+            </Button>
+
+            <Text style={styles.legalText}>
+              {isTraveler
+                ? 'Al crear tu cuenta aceptas los Términos y la Política de privacidad.'
+                : 'Recibes un código único de 8 caracteres al registrarte.'}
+            </Text>
+          </View>
+
+          {/* Enlace para iniciar sesión */}
+          <View style={styles.loginRow}>
+            <Text style={styles.loginQuestion}>¿Ya tienes cuenta? </Text>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => router.replace('/iniciar-sesion')}
+            >
+              <Text style={styles.loginLink}>Inicia sesión</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FBF8F3', padding: 20 },
-  title: { fontSize: 22, fontWeight: '600', color: '#1E2A24', marginBottom: 6 },
-  muted: { color: '#4A5A52', fontSize: 13, lineHeight: 19 },
-  roleCard: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: '#F1E9D8',
-    padding: 14,
-    marginBottom: 10,
+  safeArea: {
+    flex: 1,
+    backgroundColor: tokens.colors.surface100,
   },
-  roleCardSelected: { borderColor: '#0E7C90', backgroundColor: '#EEF7F8' },
-  roleTitle: { fontWeight: '600', color: '#1E2A24', fontSize: 15, marginBottom: 4 },
-  label: { color: '#1E2A24', fontWeight: '600', marginTop: 14, marginBottom: 6 },
-  input: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#F1E9D8',
-    borderRadius: 12,
-    padding: 12,
-    color: '#1E2A24',
+  scrollContent: {
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 40,
   },
-  error: { color: '#C0392B', marginTop: 12 },
-  button: {
-    backgroundColor: '#0E7C90',
-    borderRadius: 14,
-    padding: 14,
+  confirmationContainer: {
+    padding: 24,
+    flex: 1,
+    justifyContent: 'center',
+  },
+  topBar: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 20,
+    gap: 12,
+    marginBottom: 20,
+    marginTop: 4,
   },
-  buttonText: { color: '#FBF8F3', fontWeight: '600' },
-  link: { color: '#0E7C90', fontWeight: '600', textAlign: 'center' },
+  backButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: tokens.colors.sand,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  roleSelector: {
+    flex: 1,
+    height: 44,
+    backgroundColor: tokens.colors.surface200,
+    borderRadius: 22,
+    flexDirection: 'row',
+    padding: 4,
+  },
+  roleOption: {
+    flex: 1,
+    height: 36,
+    borderRadius: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  roleOptionActive: {
+    backgroundColor: tokens.colors.brandDark,
+  },
+  roleOptionText: {
+    fontSize: 14,
+  },
+  header: {
+    marginBottom: 24,
+  },
+  title: {
+    fontFamily: tokens.typography.frauncesSemiBold,
+    fontSize: 28,
+    lineHeight: 34,
+    color: tokens.colors.brandDark,
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 14,
+    lineHeight: 21,
+    color: tokens.colors.muted,
+  },
+  form: {
+    marginBottom: 24,
+  },
+  benefitsCard: {
+    backgroundColor: tokens.colors.brandDark,
+    borderRadius: tokens.radii.md,
+    padding: 16,
+    gap: 14,
+    marginBottom: 16,
+  },
+  benefitItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  benefitIconBg: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: tokens.colors.accentGold,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  benefitText: {
+    fontSize: 13.5,
+    fontFamily: tokens.typography.interMedium,
+    color: tokens.colors.surface100,
+    fontWeight: '500',
+  },
+  errorText: {
+    color: tokens.colors.coralInk,
+    fontSize: 13,
+    marginBottom: 12,
+    fontFamily: tokens.typography.interRegular,
+  },
+  legalText: {
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 11.5,
+    color: tokens.colors.muted,
+    textAlign: 'center',
+    marginTop: 14,
+    lineHeight: 16,
+  },
+  loginRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  loginQuestion: {
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 14,
+    color: tokens.colors.muted,
+  },
+  loginLink: {
+    fontFamily: tokens.typography.interSemiBold,
+    fontSize: 14,
+    color: tokens.colors.brand,
+  },
 });
