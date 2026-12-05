@@ -24,8 +24,8 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={`${fraunces.variable} ${inter.variable}`}>
-      <body>
+    <html lang="es" className={`${fraunces.variable} ${inter.variable}`} suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <AuthNav />
         {children}
       </body>
