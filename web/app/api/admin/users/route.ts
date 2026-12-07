@@ -1,29 +1,16 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
+import { requireAdmin } from '@/lib/require-admin';
 import type { UserRole } from '@/lib/types';
 
-// Listar usuarios (solo accesible para administradores o con service_role)
+// Listar usuarios (solo administradores con sesión)
 export async function GET(request: Request) {
   try {
     const admin = getSupabaseAdmin();
 
-    // 1. Verificar si el usuario que consulta es administrador
-    const authHeader = request.headers.get('authorization')?.replace(/^Bearer /, '');
-    if (authHeader) {
-      const { data: userRes } = await admin.auth.getUser(authHeader);
-      const requesterId = userRes?.user?.id;
-      if (requesterId) {
-        const { data: profile } = await admin
-          .from('profiles')
-          .select('is_admin')
-          .eq('id', requesterId)
-          .maybeSingle();
-
-        if (!profile?.is_admin) {
-          return NextResponse.json({ error: 'Acceso no autorizado' }, { status: 403 });
-        }
-      }
-    }
+    // 1. Solo administradores con sesión válida
+    const check = await requireAdmin(request, admin);
+    if (!check.ok) return check.response;
 
     // 2. Obtener lista de usuarios de Auth y perfiles de la BD
     const [{ data: authUsers }, { data: profiles, error: profilesError }] = await Promise.all([
@@ -69,11 +56,20 @@ export async function PATCH(request: Request) {
       isActive?: boolean;
     } | null;
 
-    if (!body?.userId) {
+    const admin = getSupabaseAdmin();
+
+    // Solo administradores con sesión válida
+    const check = await requireAdmin(request, admin);
+    if (!check.ok) return check.response;
+
+    if (!body?.userId || typeof body.userId !== 'string') {
       return NextResponse.json({ error: 'ID de usuario requerido' }, { status: 400 });
     }
 
-    const admin = getSupabaseAdmin();
+    // Evita que un administrador se desactive a sí mismo y pierda el acceso
+    if (body.userId === check.userId && body.isActive === false) {
+      return NextResponse.json({ error: 'No puedes desactivar tu propia cuenta' }, { status: 400 });
+    }
 
     const updates: Record<string, unknown> = {};
     if (typeof body.fullName === 'string' && body.fullName.trim()) {
@@ -84,6 +80,10 @@ export async function PATCH(request: Request) {
     }
     if (typeof body.isActive === 'boolean') {
       updates.is_active = body.isActive;
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: 'No hay cambios válidos para guardar' }, { status: 400 });
     }
 
     // Actualizar en la tabla profiles
