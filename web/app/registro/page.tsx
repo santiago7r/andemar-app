@@ -8,20 +8,160 @@ export const metadata = {
   description: 'Elige cómo vas a usar Andemar: viajero o vendedor.',
 };
 
+interface RoleCardProps {
+  dark?: boolean;
+  illustration: React.ReactNode;
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  benefits: string[];
+  ctaHref: string;
+  ctaLabel: string;
+}
+
+/** Tarjeta de rol (diseño W3): ilustración de 168 px, icono de 60 px montado en el borde y lista de beneficios. */
+function RoleCard({ dark = false, illustration, icon, title, description, benefits, ctaHref, ctaLabel }: RoleCardProps) {
+  return (
+    <div
+      style={{
+        position: 'relative',
+        backgroundColor: dark ? tokens.colors.brandDark : '#FFFFFF',
+        border: dark ? 'none' : `1px solid ${tokens.colors.sand}`,
+        borderRadius: '28px',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <div style={{ height: '168px', flexShrink: 0 }}>{illustration}</div>
+
+      {/* Icono montado entre la ilustración y el texto (fuera del recorte de la ilustración) */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '138px',
+          left: '26px',
+          width: '60px',
+          height: '60px',
+          borderRadius: '50%',
+          backgroundColor: dark ? tokens.colors.accent : tokens.colors.brand,
+          border: `4px solid ${dark ? tokens.colors.brandDark : '#FFFFFF'}`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: dark ? tokens.colors.ink : tokens.colors.surface100,
+        }}
+      >
+        {icon}
+      </div>
+
+      <div style={{ padding: '44px 40px 40px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <h2
+          style={{
+            fontFamily: tokens.typography.display,
+            fontSize: '32px',
+            fontWeight: 600,
+            lineHeight: '38px',
+            color: dark ? tokens.colors.surface100 : tokens.colors.brandDark,
+            margin: '0 0 9px 0',
+          }}
+        >
+          {title}
+        </h2>
+
+        <p
+          style={{
+            fontFamily: tokens.typography.sans,
+            fontSize: '16px',
+            lineHeight: '24px',
+            color: dark ? tokens.colors.mist : tokens.colors.muted,
+            margin: '0 0 50px 0',
+          }}
+        >
+          {description}
+        </p>
+
+        <ul
+          style={{
+            listStyle: 'none',
+            padding: 0,
+            margin: '0 0 34px 0',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+            flex: 1,
+          }}
+        >
+          {benefits.map((benefit) => (
+            <li key={benefit} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <span
+                style={{
+                  width: '22px',
+                  height: '22px',
+                  flexShrink: 0,
+                  borderRadius: '50%',
+                  backgroundColor: dark ? tokens.colors.accentGold : tokens.colors.brandTint,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: dark ? tokens.colors.ink : tokens.colors.brand,
+                }}
+              >
+                <Check size={13} strokeWidth={2.5} />
+              </span>
+              <span
+                style={{
+                  fontFamily: tokens.typography.sans,
+                  fontSize: '15px',
+                  lineHeight: '22px',
+                  fontWeight: 500,
+                  color: dark ? tokens.colors.surface100 : tokens.colors.ink,
+                }}
+              >
+                {benefit}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <Link
+          href={ctaHref}
+          style={{
+            backgroundColor: dark ? tokens.colors.accent : tokens.colors.brand,
+            color: dark ? tokens.colors.ink : tokens.colors.surface100,
+            fontFamily: tokens.typography.sans,
+            fontSize: '16px',
+            fontWeight: 600,
+            height: '56px',
+            borderRadius: '28px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textDecoration: 'none',
+            transition: 'opacity 0.15s ease',
+          }}
+        >
+          {ctaLabel}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export default function ElegirRolPage() {
   return (
     <div style={{ backgroundColor: tokens.colors.surface100, minHeight: 'calc(100vh - 76px)', display: 'flex', flexDirection: 'column' }}>
       <main
         style={{
-          maxWidth: '1240px',
+          maxWidth: '1248px',
           margin: '0 auto',
-          padding: '60px 24px 80px',
+          padding: '60px 24px 76px',
           flex: 1,
           width: '100%',
         }}
       >
         {/* Cabecera centrada */}
-        <div style={{ textAlign: 'center', marginBottom: '56px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '38px' }}>
           <span
             style={{
               fontFamily: tokens.typography.sans,
@@ -42,8 +182,9 @@ export default function ElegirRolPage() {
               fontFamily: tokens.typography.display,
               fontSize: 'clamp(32px, 5vw, 48px)',
               fontWeight: 600,
+              lineHeight: '56px',
               color: tokens.colors.brandDark,
-              margin: '0 0 16px 0',
+              margin: '0 0 24px 0',
             }}
           >
             Elige cómo vas a usar Andemar
@@ -53,10 +194,10 @@ export default function ElegirRolPage() {
             style={{
               fontFamily: tokens.typography.sans,
               fontSize: '17px',
+              lineHeight: '26px',
               color: tokens.colors.muted,
               maxWidth: '640px',
               margin: '0 auto',
-              lineHeight: 1.5,
             }}
           >
             Tu rol define lo que verás al entrar: tours para reservar o un panel para vender.
@@ -64,30 +205,10 @@ export default function ElegirRolPage() {
         </div>
 
         {/* Dos tarjetas: Viajero y Vendedor */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-            gap: '32px',
-            marginBottom: '56px',
-          }}
-        >
-          {/* Tarjeta 1: Soy viajero */}
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '28px',
-              border: `1px solid ${tokens.colors.sand}`,
-              overflow: 'hidden',
-              display: 'flex',
-              flexDirection: 'column',
-              boxShadow: '0 8px 30px rgba(30, 42, 36, 0.05)',
-              position: 'relative',
-            }}
-          >
-            {/* Cabecera Ilustrada Playa */}
-            <div style={{ position: 'relative', height: '170px', backgroundColor: '#D6ECEF', overflow: 'hidden' }}>
-              <svg viewBox="121 309 586 168" fill="none" style={{ width: '100%', height: '100%' }} preserveAspectRatio="xMidYMid slice">
+        <div className="grid-2" style={{ gap: '24px', marginBottom: '32px' }}>
+          <RoleCard
+            illustration={
+              <svg viewBox="121 309 586 168" fill="none" style={{ width: '100%', height: '100%', display: 'block' }} preserveAspectRatio="xMidYMid slice">
                 <rect x="121" y="309" width="586" height="168" fill="#D6ECEF" />
                 <circle cx="589.8" cy="376.2" r="33.6" fill="#D9A441" opacity="0.28" />
                 <circle cx="589.8" cy="376.2" r="20.16" fill="#D9A441" />
@@ -101,157 +222,19 @@ export default function ElegirRolPage() {
                 <path d="M531.2,424.92 q20.51,-5.04 41.02,0 t41.02,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.5" />
                 <path d="M 121 460.2 C 238.2 450.12 331.96 465.24 449.16 456.84 C 566.36 448.44 648.4 460.2 707 453.48 L 707 477 L 121 477 Z" fill="#EAD5A2" />
               </svg>
+            }
+            icon={<Compass size={26} strokeWidth={2} />}
+            title="Soy viajero"
+            description="Explora tours, míralos en 360° y envía tu solicitud de reserva."
+            benefits={['Video 360° de cada destino', 'Reserva sin pago anticipado', 'Sigue el estado de tus reservas']}
+            ctaHref="/registro/viajero"
+            ctaLabel="Crear cuenta de viajero"
+          />
 
-              {/* Icono flotante con aro blanco */}
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: '-28px',
-                  left: '36px',
-                  width: '56px',
-                  height: '56px',
-                  borderRadius: '50%',
-                  backgroundColor: tokens.colors.brand,
-                  border: '4px solid #FFFFFF',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: tokens.colors.surface100,
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                }}
-              >
-                <Compass size={28} />
-              </div>
-            </div>
-
-            {/* Contenido de la tarjeta */}
-            <div style={{ padding: '44px 36px 36px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-              <h2
-                style={{
-                  fontFamily: tokens.typography.display,
-                  fontSize: '32px',
-                  fontWeight: 600,
-                  color: tokens.colors.brandDark,
-                  margin: '0 0 8px 0',
-                }}
-              >
-                Soy viajero
-              </h2>
-
-              <p
-                style={{
-                  fontFamily: tokens.typography.sans,
-                  fontSize: '16px',
-                  color: tokens.colors.muted,
-                  margin: '0 0 28px 0',
-                  lineHeight: 1.5,
-                }}
-              >
-                Explora tours, míralos en 360° y envía tu solicitud de reserva.
-              </p>
-
-              {/* Beneficios */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '36px', flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div
-                    style={{
-                      width: '22px',
-                      height: '22px',
-                      borderRadius: '50%',
-                      backgroundColor: tokens.colors.brandTint,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: tokens.colors.brand,
-                    }}
-                  >
-                    <Check size={14} strokeWidth={2.8} />
-                  </div>
-                  <span style={{ fontFamily: tokens.typography.sans, fontSize: '15px', fontWeight: 500, color: tokens.colors.ink }}>
-                    Video 360° de cada destino
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div
-                    style={{
-                      width: '22px',
-                      height: '22px',
-                      borderRadius: '50%',
-                      backgroundColor: tokens.colors.brandTint,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: tokens.colors.brand,
-                    }}
-                  >
-                    <Check size={14} strokeWidth={2.8} />
-                  </div>
-                  <span style={{ fontFamily: tokens.typography.sans, fontSize: '15px', fontWeight: 500, color: tokens.colors.ink }}>
-                    Reserva sin pago anticipado
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div
-                    style={{
-                      width: '22px',
-                      height: '22px',
-                      borderRadius: '50%',
-                      backgroundColor: tokens.colors.brandTint,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: tokens.colors.brand,
-                    }}
-                  >
-                    <Check size={14} strokeWidth={2.8} />
-                  </div>
-                  <span style={{ fontFamily: tokens.typography.sans, fontSize: '15px', fontWeight: 500, color: tokens.colors.ink }}>
-                    Sigue el estado de tus reservas
-                  </span>
-                </div>
-              </div>
-
-              {/* Botón Acción Viajero */}
-              <Link
-                href="/registro/viajero"
-                style={{
-                  backgroundColor: tokens.colors.brand,
-                  color: tokens.colors.surface100,
-                  fontFamily: tokens.typography.sans,
-                  fontSize: '16px',
-                  fontWeight: 600,
-                  height: '56px',
-                  borderRadius: '28px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  textDecoration: 'none',
-                  boxShadow: '0 4px 14px rgba(14, 124, 144, 0.25)',
-                  transition: 'opacity 0.15s ease',
-                }}
-              >
-                Crear cuenta de viajero
-              </Link>
-            </div>
-          </div>
-
-          {/* Tarjeta 2: Soy vendedor */}
-          <div
-            style={{
-              backgroundColor: tokens.colors.brandDark,
-              borderRadius: '28px',
-              overflow: 'hidden',
-              display: 'flex',
-              flexDirection: 'column',
-              boxShadow: '0 12px 36px rgba(27, 77, 62, 0.2)',
-              position: 'relative',
-            }}
-          >
-            {/* Cabecera Ilustrada Cordillera */}
-            <div style={{ position: 'relative', height: '170px', backgroundColor: tokens.colors.brandDark, overflow: 'hidden' }}>
-              <svg viewBox="732 308 588 168" fill="none" style={{ width: '100%', height: '100%' }} preserveAspectRatio="xMidYMid slice">
+          <RoleCard
+            dark
+            illustration={
+              <svg viewBox="732 308 588 168" fill="none" style={{ width: '100%', height: '100%', display: 'block' }} preserveAspectRatio="xMidYMid slice">
                 <rect x="732" y="308" width="588" height="168" fill="#1B4D3E" />
                 <circle cx="1225.92" cy="341.6" r="37.4" fill="#D9A441" opacity="0.16" />
                 <circle cx="1225.92" cy="341.6" r="22" fill="#D9A441" />
@@ -273,145 +256,18 @@ export default function ElegirRolPage() {
                 <path d="M908.4,459.2 q14.7,-3.02 29.4,0 t29.4,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.4" />
                 <path d="M1143.6,452.48 q11.76,-3.02 23.52,0 t23.52,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.4" />
               </svg>
-
-              {/* Icono flotante con aro oscuro */}
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: '-28px',
-                  left: '36px',
-                  width: '56px',
-                  height: '56px',
-                  borderRadius: '50%',
-                  backgroundColor: tokens.colors.accent,
-                  border: `4px solid ${tokens.colors.brandDark}`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: tokens.colors.ink,
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                }}
-              >
-                <Percent size={26} strokeWidth={2.4} />
-              </div>
-            </div>
-
-            {/* Contenido de la tarjeta */}
-            <div style={{ padding: '44px 36px 36px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-              <h2
-                style={{
-                  fontFamily: tokens.typography.display,
-                  fontSize: '32px',
-                  fontWeight: 600,
-                  color: tokens.colors.surface100,
-                  margin: '0 0 8px 0',
-                }}
-              >
-                Soy vendedor
-              </h2>
-
-              <p
-                style={{
-                  fontFamily: tokens.typography.sans,
-                  fontSize: '16px',
-                  color: tokens.colors.mist,
-                  margin: '0 0 28px 0',
-                  lineHeight: 1.5,
-                }}
-              >
-                Comparte tu código y gana comisión por cada reserva confirmada.
-              </p>
-
-              {/* Beneficios */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '36px', flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div
-                    style={{
-                      width: '22px',
-                      height: '22px',
-                      borderRadius: '50%',
-                      backgroundColor: tokens.colors.accentGold,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: tokens.colors.ink,
-                    }}
-                  >
-                    <Check size={14} strokeWidth={2.8} />
-                  </div>
-                  <span style={{ fontFamily: tokens.typography.sans, fontSize: '15px', fontWeight: 500, color: tokens.colors.surface100 }}>
-                    Código y enlace propios
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div
-                    style={{
-                      width: '22px',
-                      height: '22px',
-                      borderRadius: '50%',
-                      backgroundColor: tokens.colors.accentGold,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: tokens.colors.ink,
-                    }}
-                  >
-                    <Check size={14} strokeWidth={2.8} />
-                  </div>
-                  <span style={{ fontFamily: tokens.typography.sans, fontSize: '15px', fontWeight: 500, color: tokens.colors.surface100 }}>
-                    Hasta 15 % por reserva confirmada
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div
-                    style={{
-                      width: '22px',
-                      height: '22px',
-                      borderRadius: '50%',
-                      backgroundColor: tokens.colors.accentGold,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: tokens.colors.ink,
-                    }}
-                  >
-                    <Check size={14} strokeWidth={2.8} />
-                  </div>
-                  <span style={{ fontFamily: tokens.typography.sans, fontSize: '15px', fontWeight: 500, color: tokens.colors.surface100 }}>
-                    Panel con tus ventas en vivo
-                  </span>
-                </div>
-              </div>
-
-              {/* Botón Acción Vendedor */}
-              <Link
-                href="/registro/vendedor"
-                style={{
-                  backgroundColor: tokens.colors.accent,
-                  color: tokens.colors.ink,
-                  fontFamily: tokens.typography.sans,
-                  fontSize: '16px',
-                  fontWeight: 600,
-                  height: '56px',
-                  borderRadius: '28px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  textDecoration: 'none',
-                  boxShadow: '0 4px 14px rgba(255, 107, 74, 0.3)',
-                  transition: 'opacity 0.15s ease',
-                }}
-              >
-                Crear cuenta de vendedor
-              </Link>
-            </div>
-          </div>
+            }
+            icon={<Percent size={26} strokeWidth={2} />}
+            title="Soy vendedor"
+            description="Comparte tu código y gana comisión por cada reserva confirmada."
+            benefits={['Código y enlace propios', 'Hasta 15 % por reserva confirmada', 'Panel con tus ventas en vivo']}
+            ctaHref="/registro/vendedor"
+            ctaLabel="Crear cuenta de vendedor"
+          />
         </div>
 
         {/* Enlace inferior de Iniciar sesión */}
-        <div style={{ textAlign: 'center', fontFamily: tokens.typography.sans, fontSize: '15px' }}>
+        <div style={{ textAlign: 'center', fontFamily: tokens.typography.sans, fontSize: '15px', lineHeight: '22px' }}>
           <span style={{ color: tokens.colors.muted }}>¿Ya tienes cuenta? </span>
           <Link
             href="/iniciar-sesion"
@@ -426,26 +282,28 @@ export default function ElegirRolPage() {
         </div>
       </main>
 
-      {/* Pie simple */}
-      <footer
-        style={{
-          borderTop: `1px solid ${tokens.colors.surface200}`,
-          padding: '24px',
-          maxWidth: '1240px',
-          margin: '0 auto',
-          width: '100%',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '12px',
-          fontFamily: tokens.typography.sans,
-          fontSize: '13px',
-          color: tokens.colors.muted,
-        }}
-      >
-        <span>© 2026 Andemar. Todos los derechos reservados.</span>
-        <span>Términos y privacidad</span>
+      {/* Pie simple, alineado al contenido de 1200 px */}
+      <footer style={{ padding: '0 24px' }}>
+        <div
+          style={{
+            maxWidth: '1200px',
+            margin: '0 auto',
+            borderTop: `1px solid ${tokens.colors.surface200}`,
+            padding: '22px 0 28px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '12px',
+            fontFamily: tokens.typography.sans,
+            fontSize: '13px',
+            lineHeight: '18px',
+            color: tokens.colors.muted,
+          }}
+        >
+          <span>© 2026 Andemar. Todos los derechos reservados.</span>
+          <span style={{ fontWeight: 500 }}>Términos y privacidad</span>
+        </div>
       </footer>
     </div>
   );

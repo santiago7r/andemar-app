@@ -48,6 +48,61 @@ export default function AuthNav() {
     router.replace('/');
   }
 
+  // Elegir rol (W3): barra simplificada, solo logo e "Iniciar sesión" (no tiene sentido "Crear cuenta").
+  if (pathname === '/registro' || pathname === '/elegir-rol') {
+    return (
+      <header
+        style={{
+          width: '100%',
+          backgroundColor: tokens.colors.surface100,
+          borderBottom: `1px solid ${tokens.colors.surface200}`,
+        }}
+      >
+        <div
+          style={{
+            maxWidth: '1248px',
+            margin: '0 auto',
+            padding: '0 24px',
+            height: '76px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '16px',
+          }}
+        >
+          <Logo />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+            <span
+              className="nav-login"
+              style={{ fontFamily: tokens.typography.sans, fontSize: '14px', color: tokens.colors.muted }}
+            >
+              ¿Ya tienes cuenta?
+            </span>
+            <Link
+              href="/iniciar-sesion"
+              style={{
+                height: '44px',
+                padding: '0 34px',
+                borderRadius: '22px',
+                border: `1.5px solid ${tokens.colors.brandDark}`,
+                display: 'inline-flex',
+                alignItems: 'center',
+                fontFamily: tokens.typography.sans,
+                fontSize: '15px',
+                fontWeight: 600,
+                color: tokens.colors.brandDark,
+                textDecoration: 'none',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Iniciar sesión
+            </Link>
+          </div>
+        </div>
+      </header>
+    );
+  }
+
   const isHome = pathname === '/';
   const isTours = isHome || pathname?.startsWith('/tours');
 
