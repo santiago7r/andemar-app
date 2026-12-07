@@ -37,7 +37,7 @@
 - [x] W4: Registro de viajero (Web) (verificado visualmente a 1440 px contra el PNG el 2026-12-07; sin desborde a 390 y 768 px)
 - [x] W5: Registro de vendedor (Web) (verificado visualmente a 1440 px contra el PNG el 2026-12-07; sin desborde a 390 y 768 px)
 - [x] W6: Iniciar sesión (Web) (verificado visualmente a 1440 px contra el PNG el 2026-12-07; sin desborde a 390 y 768 px)
-- [x] W7: Panel del vendedor (Web) (sin verificar visualmente por limitación de navegador, validado con tsc)
+- [x] W7: Panel del vendedor (Web) (verificado visualmente a 1440 px contra el PNG el 2026-12-07 con datos de ejemplo en /dev/panel-vendedor; sin desborde a 390, 768 y 1100 px)
 - [x] F1: Código de referido al registrarse (App y Web) (validación en vivo, asociación en Supabase y migración documentada en supabase/migrations/20261031_referral_system.sql)
 - [x] F2: Visor 360° como pantalla propia (App) (implementado en mobile/app/tour/[id]/visor-360.tsx y documentado en INFORME.md)
 - [x] F3: Elegir rol (Web) (implementado en web/app/registro/page.tsx y web/app/elegir-rol/page.tsx)

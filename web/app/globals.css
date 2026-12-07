@@ -268,3 +268,38 @@ textarea {
     padding: 32px 24px 48px;
   }
 }
+
+/* Panel de vendedor (W7): 4 métricas, columna de código de 472 px + tabla, y filas de la tabla */
+.panel-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.panel-main {
+  display: grid;
+  grid-template-columns: 472px minmax(0, 1fr);
+}
+
+.panel-table-row {
+  display: grid;
+  grid-template-columns: 204px 160px 100px minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+@media (max-width: 1179px) {
+  .panel-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .panel-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .panel-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
