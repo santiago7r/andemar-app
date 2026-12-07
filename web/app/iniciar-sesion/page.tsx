@@ -69,12 +69,14 @@ export default function IniciarSesionPage() {
     >
       {/* Título de bienvenida */}
       <h2
+        className="auth-login-title"
         style={{
           fontFamily: tokens.typography.display,
           fontSize: '40px',
           fontWeight: 600,
           color: tokens.colors.brandDark,
-          margin: '0 0 8px 0',
+          lineHeight: '46px',
+          margin: '92px 0 6px 0',
         }}
       >
         Qué bueno verte
@@ -84,15 +86,16 @@ export default function IniciarSesionPage() {
         style={{
           fontFamily: tokens.typography.sans,
           fontSize: '15px',
+          lineHeight: '22px',
           color: tokens.colors.muted,
-          margin: '0 0 32px 0',
+          margin: '0 0 22px 0',
         }}
       >
         Inicia sesión con tu correo y contraseña.
       </p>
 
       {/* Formulario */}
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {/* Campo Correo electrónico */}
         <div>
           <label
@@ -103,7 +106,8 @@ export default function IniciarSesionPage() {
               fontSize: '13px',
               fontWeight: 600,
               color: tokens.colors.ink,
-              marginBottom: '8px',
+              lineHeight: '18px',
+              marginBottom: '6px',
             }}
           >
             Correo electrónico
@@ -147,7 +151,8 @@ export default function IniciarSesionPage() {
               fontSize: '13px',
               fontWeight: 600,
               color: tokens.colors.brand,
-              marginBottom: '8px',
+              lineHeight: '18px',
+              marginBottom: '6px',
             }}
           >
             Contraseña
@@ -200,7 +205,7 @@ export default function IniciarSesionPage() {
         </div>
 
         {/* Enlace Olvidaste tu contraseña */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '-4px' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '3px' }}>
           <button
             type="button"
             onClick={() => {
@@ -256,7 +261,6 @@ export default function IniciarSesionPage() {
             border: 'none',
             cursor: loading ? 'not-allowed' : 'pointer',
             opacity: loading ? 0.7 : 1,
-            boxShadow: '0 4px 14px rgba(14, 124, 144, 0.25)',
             marginTop: '8px',
             transition: 'background-color 0.15s ease',
           }}
@@ -269,7 +273,7 @@ export default function IniciarSesionPage() {
           style={{
             display: 'flex',
             alignItems: 'center',
-            margin: '24px 0 12px',
+            margin: '11px 0 5px',
             gap: '12px',
           }}
         >

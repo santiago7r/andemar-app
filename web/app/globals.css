@@ -255,6 +255,11 @@ textarea {
     display: none;
   }
 
+  /* Inicio de sesión: en escritorio el título baja para alinearse con el diseño; en celular no */
+  .auth-login-title {
+    margin-top: 0 !important;
+  }
+
   .auth-badge {
     padding-top: 152px !important;
   }
