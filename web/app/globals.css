@@ -157,3 +157,22 @@ textarea {
     display: none;
   }
 }
+
+/* Icono de carga del visor 360° */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Barra del visor 360° en celulares: menos relleno para que quepan los controles */
+@media (max-width: 480px) {
+  .player-bar {
+    padding: 0 16px !important;
+    gap: 10px !important;
+  }
+}

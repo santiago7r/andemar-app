@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Play, Pause, Glasses } from 'lucide-react';
+import { Play, Pause, RectangleGoggles } from 'lucide-react';
 import tokens from '@/lib/tokens';
-import { video360EmbedUrl } from '@/lib/video';
+import { resolveVideo360 } from '@/lib/video';
+import Panorama360Player from './Panorama360Player';
 
 interface Tour360ViewerProps {
   videoUrl?: string | null;
@@ -13,7 +14,7 @@ interface Tour360ViewerProps {
 export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isVR, setIsVR] = useState(false);
-  const embedUrl = video360EmbedUrl(videoUrl);
+  const source = resolveVideo360(videoUrl);
 
   return (
     <div style={{ marginTop: '48px', marginBottom: '48px' }}>
@@ -40,9 +41,11 @@ export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProp
           boxShadow: '0 12px 32px rgba(0,0,0,0.12)',
         }}
       >
-        {embedUrl && isPlaying ? (
+        {source && isPlaying && source.kind === 'file' ? (
+          <Panorama360Player src={source.src} title={tourTitle} />
+        ) : source && isPlaying && source.kind === 'youtube' ? (
           <iframe
-            src={`${embedUrl}&autoplay=1`}
+            src={`${source.embedUrl}&autoplay=1`}
             title={`Visor 360° - ${tourTitle}`}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; xr-spatial-tracking"
             allowFullScreen
@@ -175,7 +178,7 @@ export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProp
                   color: tokens.colors.surface100,
                 }}
               >
-                01:12
+                00:00
               </span>
 
               {/* Línea de tiempo interactiva */}
@@ -191,7 +194,7 @@ export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProp
               >
                 <div
                   style={{
-                    width: '35%',
+                    width: '0%',
                     height: '100%',
                     backgroundColor: tokens.colors.accent,
                     borderRadius: '2px',
@@ -200,7 +203,7 @@ export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProp
                 <div
                   style={{
                     position: 'absolute',
-                    left: '35%',
+                    left: '0%',
                     top: '50%',
                     transform: 'translate(-50%, -50%)',
                     width: '14px',
@@ -220,7 +223,7 @@ export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProp
                   color: tokens.colors.surface100,
                 }}
               >
-                03:40
+                --:--
               </span>
 
               {/* Botón Modo VR */}
@@ -242,7 +245,7 @@ export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProp
                   cursor: 'pointer',
                 }}
               >
-                <Glasses size={16} />
+                <RectangleGoggles size={16} />
                 <span>Modo VR</span>
               </button>
             </div>
