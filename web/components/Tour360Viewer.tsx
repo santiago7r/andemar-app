@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Play, Pause, Glasses } from 'lucide-react';
 import tokens from '@/lib/tokens';
+import { video360EmbedUrl } from '@/lib/video';
 
 interface Tour360ViewerProps {
   videoUrl?: string | null;
@@ -12,6 +13,7 @@ interface Tour360ViewerProps {
 export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isVR, setIsVR] = useState(false);
+  const embedUrl = video360EmbedUrl(videoUrl);
 
   return (
     <div style={{ marginTop: '48px', marginBottom: '48px' }}>
@@ -38,9 +40,9 @@ export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProp
           boxShadow: '0 12px 32px rgba(0,0,0,0.12)',
         }}
       >
-        {videoUrl ? (
+        {embedUrl && isPlaying ? (
           <iframe
-            src={videoUrl}
+            src={`${embedUrl}&autoplay=1`}
             title={`Visor 360° - ${tourTitle}`}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; xr-spatial-tracking"
             allowFullScreen
