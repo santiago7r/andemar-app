@@ -17,13 +17,14 @@ export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProp
   const source = resolveVideo360(videoUrl);
 
   return (
-    <div style={{ marginTop: '48px', marginBottom: '48px' }}>
+    <div style={{ marginTop: '40px' }}>
       <h3
         style={{
           fontFamily: tokens.typography.display,
           fontSize: '26px',
           fontWeight: 600,
           color: tokens.colors.brandDark,
+          lineHeight: '32px',
           margin: '0 0 20px 0',
         }}
       >
@@ -38,7 +39,6 @@ export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProp
           borderRadius: '24px',
           overflow: 'hidden',
           backgroundColor: '#0F3A34',
-          boxShadow: '0 12px 32px rgba(0,0,0,0.12)',
         }}
       >
         {source && isPlaying && source.kind === 'file' ? (
@@ -127,7 +127,6 @@ export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProp
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.2)',
                 transition: 'transform 0.15s ease',
               }}
             >
@@ -210,7 +209,6 @@ export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProp
                     height: '14px',
                     borderRadius: '50%',
                     backgroundColor: tokens.colors.accent,
-                    boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
                   }}
                 />
               </div>

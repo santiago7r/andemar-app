@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { User, Phone, Link2, Minus, Plus, ShieldCheck, Check } from 'lucide-react';
+import { User, Phone, Link2, Minus, Plus, ShieldCheck, Check, MessageCircle } from 'lucide-react';
 import tokens from '@/lib/tokens';
 import { formatCOP } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
@@ -129,8 +129,7 @@ export default function BookingForm({
           backgroundColor: '#FFFFFF',
           borderRadius: '28px',
           border: `1px solid ${tokens.colors.sand}`,
-          padding: '36px 32px',
-          boxShadow: '0 8px 30px rgba(30, 42, 36, 0.06)',
+          padding: '36px 32px 28px',
         }}
       >
         {/* Encabezado: Precio */}
@@ -175,11 +174,11 @@ export default function BookingForm({
           style={{
             height: '1px',
             backgroundColor: tokens.colors.surface200,
-            marginBottom: '28px',
+            marginBottom: '20px',
           }}
         />
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {/* Campo Nombre completo */}
           <div>
             <label
@@ -190,7 +189,8 @@ export default function BookingForm({
                 fontSize: '13px',
                 fontWeight: 600,
                 color: tokens.colors.ink,
-                marginBottom: '8px',
+                lineHeight: '18px',
+                marginBottom: '6px',
               }}
             >
               Nombre completo
@@ -240,7 +240,8 @@ export default function BookingForm({
                 fontSize: '13px',
                 fontWeight: 600,
                 color: tokens.colors.brand,
-                marginBottom: '8px',
+                lineHeight: '18px',
+                marginBottom: '6px',
               }}
             >
               WhatsApp
@@ -289,7 +290,8 @@ export default function BookingForm({
                 fontSize: '13px',
                 fontWeight: 600,
                 color: tokens.colors.ink,
-                marginBottom: '8px',
+                lineHeight: '18px',
+                marginBottom: '6px',
               }}
             >
               Número de personas
@@ -385,7 +387,8 @@ export default function BookingForm({
                 fontSize: '13px',
                 fontWeight: 600,
                 color: tokens.colors.ink,
-                marginBottom: '8px',
+                lineHeight: '18px',
+                marginBottom: '6px',
               }}
             >
               Código de referido (opcional)
@@ -452,48 +455,34 @@ export default function BookingForm({
             style={{
               backgroundColor: tokens.colors.surface200,
               borderRadius: '16px',
-              padding: '16px 20px',
+              padding: '0 18px',
+              minHeight: '76px',
+              marginTop: '4px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
             }}
           >
-            <div
-              style={{
-                fontFamily: tokens.typography.sans,
-                fontSize: '13px',
-                color: tokens.colors.muted,
-                marginBottom: '4px',
-              }}
-            >
-              {people} {people === 1 ? 'persona' : 'personas'} × {formattedPrice}
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'baseline',
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: tokens.typography.sans,
-                  fontSize: '15px',
-                  fontWeight: 600,
-                  color: tokens.colors.ink,
-                }}
-              >
+            <div style={{ fontFamily: tokens.typography.sans }}>
+              <div style={{ fontSize: '13px', lineHeight: '18px', color: tokens.colors.muted, marginBottom: '6px' }}>
+                {people} {people === 1 ? 'persona' : 'personas'} × {formattedPrice}
+              </div>
+              <div style={{ fontSize: '15px', lineHeight: '20px', fontWeight: 600, color: tokens.colors.ink }}>
                 Total estimado
-              </span>
-              <span
-                style={{
-                  fontFamily: tokens.typography.display,
-                  fontSize: '28px',
-                  fontWeight: 600,
-                  color: tokens.colors.brandDark,
-                }}
-              >
-                {formattedTotal}
-              </span>
+              </div>
             </div>
+            <span
+              style={{
+                fontFamily: tokens.typography.display,
+                fontSize: '28px',
+                lineHeight: '34px',
+                fontWeight: 600,
+                color: tokens.colors.brandDark,
+              }}
+            >
+              {formattedTotal}
+            </span>
           </div>
 
           {error && (
@@ -522,11 +511,11 @@ export default function BookingForm({
               fontSize: '16px',
               fontWeight: 600,
               height: '56px',
+              marginTop: '8px',
               borderRadius: '28px',
               border: 'none',
               cursor: status === 'sending' ? 'not-allowed' : 'pointer',
               opacity: status === 'sending' ? 0.7 : 1,
-              boxShadow: '0 4px 14px rgba(14, 124, 144, 0.25)',
               transition: 'background-color 0.15s ease',
             }}
           >
@@ -537,12 +526,14 @@ export default function BookingForm({
           <div
             style={{
               display: 'flex',
-              alignItems: 'flex-start',
+              alignItems: 'center',
               gap: '8px',
-              padding: '0 4px',
+              padding: '0 0 0 8px',
+              marginTop: '8px',
+              marginRight: '-24px',
             }}
           >
-            <ShieldCheck size={18} color={tokens.colors.muted} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <ShieldCheck size={16} strokeWidth={2} color={tokens.colors.muted} style={{ flexShrink: 0 }} />
             <span
               style={{
                 fontFamily: tokens.typography.sans,
@@ -562,7 +553,8 @@ export default function BookingForm({
         style={{
           backgroundColor: tokens.colors.surface200,
           borderRadius: '24px',
-          padding: '24px',
+          padding: '0 24px 0 26px',
+          minHeight: '92px',
           display: 'flex',
           alignItems: 'center',
           gap: '16px',
@@ -580,13 +572,13 @@ export default function BookingForm({
             flexShrink: 0,
           }}
         >
-          <Phone size={20} color={tokens.colors.brand} />
+          <MessageCircle size={22} strokeWidth={2} color={tokens.colors.brand} />
         </div>
 
         <div>
           <h4
             style={{
-              margin: '0 0 2px 0',
+              margin: '0 0 4px 0',
               fontFamily: tokens.typography.sans,
               fontSize: '15px',
               fontWeight: 600,

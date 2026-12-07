@@ -176,3 +176,34 @@ textarea {
     gap: 10px !important;
   }
 }
+
+/* Detalle del tour (W2): contenido de 720 px + tarjeta de reserva de 440 px */
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  column-gap: 40px;
+  row-gap: 48px;
+  align-items: start;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1023px) {
+  .detail-grid,
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .tour-card-compact {
+    flex-direction: column;
+  }
+
+  .tour-card-compact > :first-child {
+    width: 100% !important;
+  }
+}

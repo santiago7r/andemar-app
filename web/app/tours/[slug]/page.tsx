@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronRight, MapPin, Star, Check, Share2, Heart } from 'lucide-react';
+import { ChevronRight, MapPin, Star, Check, Share, Heart } from 'lucide-react';
 import tokens from '@/lib/tokens';
 import { categoryLabel } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
@@ -10,7 +10,7 @@ import Badge from '@/components/Badge';
 import Badge360 from '@/components/Badge360';
 import TourCoverIllustration from '@/components/TourCoverIllustration';
 import Tour360Viewer from '@/components/Tour360Viewer';
-import TourCard from '@/components/TourCard';
+import TourCardCompact from '@/components/TourCardCompact';
 import BookingForm from './BookingForm';
 import Footer from '@/components/Footer';
 
@@ -52,9 +52,9 @@ export default async function TourDetailPage({
     <div style={{ backgroundColor: tokens.colors.surface100, minHeight: '100vh' }}>
       <div
         style={{
-          maxWidth: '1240px',
+          maxWidth: '1248px',
           margin: '0 auto',
-          padding: '24px 24px 80px',
+          padding: '24px 24px 0',
         }}
       >
         {/* Migas de pan */}
@@ -67,7 +67,7 @@ export default async function TourDetailPage({
             fontFamily: tokens.typography.sans,
             fontSize: '14px',
             color: tokens.colors.muted,
-            marginBottom: '28px',
+            marginBottom: '22px',
           }}
         >
           <Link href="/" style={{ color: tokens.colors.muted, textDecoration: 'none' }}>
@@ -79,10 +79,9 @@ export default async function TourDetailPage({
             style={{
               color: tokens.colors.muted,
               textDecoration: 'none',
-              textTransform: 'capitalize',
             }}
           >
-            {currentTour.category}
+            {categoryLabel(currentTour.category)}
           </Link>
           <ChevronRight size={15} color={tokens.colors.faint} />
           <span style={{ fontWeight: 600, color: tokens.colors.ink }}>
@@ -91,14 +90,7 @@ export default async function TourDetailPage({
         </nav>
 
         {/* Fila Principal: Contenido a la Izquierda y Tarjeta de Reserva a la Derecha */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-            gap: '48px',
-            alignItems: 'start',
-          }}
-        >
+        <div className="detail-grid">
           {/* Columna Izquierda */}
           <div style={{ minWidth: 0 }}>
             {/* Portada con Ilustración y Botones Flotantes */}
@@ -110,8 +102,7 @@ export default async function TourDetailPage({
                 borderRadius: '28px',
                 overflow: 'hidden',
                 backgroundColor: tokens.colors.brandDark,
-                marginBottom: '32px',
-                boxShadow: '0 8px 30px rgba(30, 42, 36, 0.08)',
+                marginBottom: '44px',
               }}
             >
               <TourCoverIllustration
@@ -137,39 +128,37 @@ export default async function TourDetailPage({
               >
                 <button
                   type="button"
-                  aria-label="Compartir tour"
-                  style={{
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '50%',
-                    backgroundColor: 'rgba(255, 255, 255, 0.94)',
-                    border: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-                  }}
-                >
-                  <Share2 size={19} color={tokens.colors.ink} />
-                </button>
-                <button
-                  type="button"
                   aria-label="Favorito"
                   style={{
                     width: '44px',
                     height: '44px',
                     borderRadius: '50%',
-                    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+                    backgroundColor: tokens.colors.surface100,
                     border: 'none',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     cursor: 'pointer',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                   }}
                 >
-                  <Heart size={19} color={tokens.colors.ink} />
+                  <Heart size={20} strokeWidth={2} color={tokens.colors.ink} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Compartir tour"
+                  style={{
+                    width: '44px',
+                    height: '44px',
+                    borderRadius: '50%',
+                    backgroundColor: tokens.colors.surface100,
+                    border: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Share size={20} strokeWidth={2} color={tokens.colors.ink} />
                 </button>
               </div>
             </div>
@@ -181,8 +170,8 @@ export default async function TourDetailPage({
                 fontSize: 'clamp(32px, 4vw, 46px)',
                 fontWeight: 600,
                 color: tokens.colors.brandDark,
-                lineHeight: 1.15,
-                margin: '0 0 16px 0',
+                lineHeight: '54px',
+                margin: '0 0 12px 0',
               }}
             >
               {currentTour.title}
@@ -194,14 +183,14 @@ export default async function TourDetailPage({
                 display: 'flex',
                 alignItems: 'center',
                 flexWrap: 'wrap',
-                gap: '16px',
+                gap: '11px',
                 marginBottom: '24px',
               }}
             >
               <Badge variant="category">{categoryLabel(currentTour.category).toUpperCase()}</Badge>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: tokens.colors.muted }}>
-                <MapPin size={16} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: tokens.colors.muted, marginLeft: '5px' }}>
+                <MapPin size={17} strokeWidth={2} />
                 <span style={{ fontFamily: tokens.typography.sans, fontSize: '14.5px' }}>
                   {currentTour.location}
                 </span>
@@ -243,8 +232,8 @@ export default async function TourDetailPage({
                 fontSize: '18px',
                 fontWeight: 400,
                 color: tokens.colors.ink,
-                lineHeight: 1.6,
-                margin: '0 0 40px 0',
+                lineHeight: '29px',
+                margin: '0 0 36px 0',
               }}
             >
               {currentTour.description ||
@@ -252,13 +241,14 @@ export default async function TourDetailPage({
             </p>
 
             {/* Sección Qué incluye */}
-            <div style={{ marginBottom: '40px' }}>
+            <div>
               <h2
                 style={{
                   fontFamily: tokens.typography.display,
                   fontSize: '26px',
                   fontWeight: 600,
                   color: tokens.colors.brandDark,
+                  lineHeight: '32px',
                   margin: '0 0 20px 0',
                 }}
               >
@@ -266,11 +256,8 @@ export default async function TourDetailPage({
               </h2>
 
               <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                  gap: '16px',
-                }}
+                className="grid-3"
+                style={{ gap: '17px' }}
               >
                 {(currentTour.includes && currentTour.includes.length > 0
                   ? currentTour.includes
@@ -282,16 +269,16 @@ export default async function TourDetailPage({
                       backgroundColor: '#FFFFFF',
                       border: `1px solid ${tokens.colors.sand}`,
                       borderRadius: '18px',
-                      padding: '20px',
+                      padding: '16px 18px 24px 14px',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '12px',
+                      gap: '8px',
                     }}
                   >
                     <div
                       style={{
-                        width: '32px',
-                        height: '32px',
+                        width: '28px',
+                        height: '28px',
                         borderRadius: '50%',
                         backgroundColor: tokens.colors.brandTint,
                         display: 'flex',
@@ -300,14 +287,16 @@ export default async function TourDetailPage({
                         color: tokens.colors.brand,
                       }}
                     >
-                      <Check size={18} strokeWidth={2.8} />
+                      <Check size={14} strokeWidth={2.5} />
                     </div>
                     <span
                       style={{
                         fontFamily: tokens.typography.sans,
                         fontSize: '15px',
                         fontWeight: 600,
+                        lineHeight: '20px',
                         color: tokens.colors.ink,
+                        paddingLeft: '4px',
                       }}
                     >
                       {item}
@@ -329,9 +318,7 @@ export default async function TourDetailPage({
             style={{
               position: 'sticky',
               top: '96px',
-              maxWidth: '440px',
               width: '100%',
-              margin: '0 auto',
             }}
           >
             <BookingForm
@@ -344,7 +331,7 @@ export default async function TourDetailPage({
 
         {/* Sección Más para explorar */}
         {relatedTours.length > 0 && (
-          <section style={{ marginTop: '96px' }}>
+          <section style={{ marginTop: '72px' }}>
             <span
               style={{
                 fontFamily: tokens.typography.sans,
@@ -354,7 +341,7 @@ export default async function TourDetailPage({
                 color: tokens.colors.coralInk,
                 textTransform: 'uppercase',
                 display: 'block',
-                marginBottom: '12px',
+                marginBottom: '8px',
               }}
             >
               MÁS PARA EXPLORAR
@@ -366,21 +353,16 @@ export default async function TourDetailPage({
                 fontSize: '34px',
                 fontWeight: 600,
                 color: tokens.colors.brandDark,
-                margin: '0 0 32px 0',
+                lineHeight: '40px',
+                margin: '0 0 30px 0',
               }}
             >
               También te puede gustar
             </h2>
 
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-                gap: '28px',
-              }}
-            >
+            <div className="grid-2" style={{ gap: '24px' }}>
               {relatedTours.map((relTour) => (
-                <TourCard key={relTour.id} tour={relTour} />
+                <TourCardCompact key={relTour.id} tour={relTour} />
               ))}
             </div>
           </section>
