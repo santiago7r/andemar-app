@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Linking,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -23,6 +24,8 @@ import {
 } from 'lucide-react-native';
 import { tokens } from '../../../lib/tokens';
 import { supabase } from '../../../lib/supabase';
+
+const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL?.replace(/\/$/, '') || '';
 import type { Tour } from '../../../lib/types';
 import Input from '../../../components/Input';
 import Button from '../../../components/Button';
@@ -123,37 +126,45 @@ export default function ReservarScreen() {
 
     setSubmitting(true);
 
+    // La reserva la crea el servidor de la web (/api/reservas), igual que en la web: ahí se calcula
+    // el precio, se valida el código de referido y se decide el estado. La app ya no escribe en
+    // la tabla bookings (la base no se lo permite).
+    if (!SITE_URL) {
+      setSubmitting(false);
+      setError('Falta EXPO_PUBLIC_SITE_URL en la configuración de la app.');
+      return;
+    }
+
     try {
-      // Buscar vendedor si se ingresó código
-      let referrerId: string | null = null;
-      if (referralCode.trim().length >= 6) {
-        const { data: sellerProf } = await supabase
-          .from('profiles')
-          .select('id')
-          .eq('referral_code', referralCode.trim().toUpperCase())
-          .maybeSingle();
-        if (sellerProf) {
-          referrerId = sellerProf.id;
-        }
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+
+      const res = await fetch(`${SITE_URL}/api/reservas`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify({
+          tourId: tour?.id ?? id,
+          name: customerName.trim(),
+          phone: customerPhone.trim(),
+          people: peopleCount,
+          ref: referralCode.trim() || null,
+        }),
+      });
+      const result = (await res.json().catch(() => ({}))) as { error?: string; checkoutUrl?: string };
+
+      if (!res.ok || result.error) {
+        setSubmitting(false);
+        setError(result.error ?? 'No pudimos enviar tu reserva. Intenta de nuevo.');
+        return;
       }
 
-      const { data: sessionData } = await supabase.auth.getSession();
-      const travelerId = sessionData.session?.user?.id ?? null;
-
-      const { data: booking, error: bookingErr } = await supabase
-        .from('bookings')
-        .insert({
-          tour_id: tour?.id ?? id,
-          traveler_id: travelerId,
-          referrer_id: referrerId,
-          customer_name: customerName.trim(),
-          customer_phone: customerPhone.trim(),
-          people_count: peopleCount,
-          amount_cop: totalAmount,
-          status: 'pending',
-        })
-        .select()
-        .single();
+      // Con Wompi activo, el servidor devuelve la página de pago
+      if (result.checkoutUrl?.startsWith('https://checkout.wompi.co')) {
+        await Linking.openURL(result.checkoutUrl);
+      }
 
       setSubmitting(false);
 
@@ -169,20 +180,10 @@ export default function ReservarScreen() {
           tourCategory: tour?.category,
         },
       });
-    } catch (e: any) {
+    } catch {
+      // Sin conexión o servidor caído: no se muestra como enviada
       setSubmitting(false);
-      // Navegar a confirmación de todas formas (reserva offline exitosa)
-      router.push({
-        pathname: '/reserva-enviada',
-        params: {
-          tourTitle: tour?.title,
-          customerName: customerName.trim(),
-          customerPhone: customerPhone.trim(),
-          peopleCount: peopleCount.toString(),
-          totalAmount: totalAmount.toString(),
-          tourCategory: tour?.category,
-        },
-      });
+      setError('No pudimos conectar con Andemar. Revisa tu conexión e intenta de nuevo.');
     }
   }
 

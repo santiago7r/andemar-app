@@ -1,6 +1,9 @@
 -- ============================================================
 -- Andemar — Configuración Completa de Perfiles y Reservas
--- Ejecutar en el SQL Editor de supabase.com (un solo clic)
+-- ⚠️ NO USAR: reemplazado por migrations/20261207_admin_y_seguridad.sql.
+--    Su versión original dejaba a cualquier usuario volverse administrador y
+--    crear reservas confirmadas directo en la base. Se dejaron abajo las reglas
+--    seguras solo por si alguien lo corre de todas formas.
 -- ============================================================
 
 -- 1. Asegurar columnas necesarias en profiles y bookings
@@ -84,18 +87,20 @@ drop policy if exists "profiles: cada quien lee su propio perfil" on profiles;
 create policy "profiles: cada quien lee su propio perfil"
   on profiles for select using (auth.uid() = id);
 
+-- Los perfiles los crea el trigger; el usuario solo puede cambiar su nombre
+-- (nunca su rol, su código ni is_admin).
 drop policy if exists "profiles: cada quien crea su propio perfil" on profiles;
-create policy "profiles: cada quien crea su propio perfil"
-  on profiles for insert with check (auth.uid() = id);
-
 drop policy if exists "profiles: cada quien actualiza su propio perfil" on profiles;
 create policy "profiles: cada quien actualiza su propio perfil"
   on profiles for update using (auth.uid() = id);
+revoke insert, update on profiles from anon, authenticated;
+grant update (full_name) on profiles to authenticated;
 
 -- Reservas
+-- Las reservas solo las crea el servidor (/api/reservas)
 drop policy if exists "bookings: permitir crear reservas" on bookings;
-create policy "bookings: permitir crear reservas"
-  on bookings for insert with check (true);
+drop policy if exists "bookings: cualquiera puede reservar (incluye invitados)" on bookings;
+revoke insert, update, delete on bookings from anon, authenticated;
 
 drop policy if exists "bookings: el viajero o el vendedor referente ven sus reservas" on bookings;
 create policy "bookings: el viajero o el vendedor referente ven sus reservas"
