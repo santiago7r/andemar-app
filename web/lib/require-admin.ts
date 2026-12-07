@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { isBanned } from '@/lib/account-status';
 
 type AdminCheck =
   | { ok: true; userId: string }
@@ -16,7 +17,7 @@ export async function requireAdmin(request: Request, admin: SupabaseClient): Pro
 
   const { data: userRes, error: userError } = await admin.auth.getUser(token);
   const userId = userRes?.user?.id;
-  if (userError || !userId) {
+  if (userError || !userId || isBanned(userRes.user)) {
     return { ok: false, response: NextResponse.json({ error: 'Sesión inválida o vencida' }, { status: 401 }) };
   }
 

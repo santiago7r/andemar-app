@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { requireAdmin } from '@/lib/require-admin';
+import { isBanned, setAccountActive } from '@/lib/account-status';
 import type { UserRole } from '@/lib/types';
 
 // Listar usuarios (solo administradores con sesión)
@@ -23,8 +24,10 @@ export async function GET(request: Request) {
     }
 
     const emailMap = new Map<string, string>();
+    const bannedIds = new Set<string>();
     authUsers?.users?.forEach((u) => {
       if (u.id && u.email) emailMap.set(u.id, u.email);
+      if (u.id && isBanned(u)) bannedIds.add(u.id);
     });
 
     // Combinar datos
@@ -35,7 +38,8 @@ export async function GET(request: Request) {
       role: p.role as UserRole,
       referralCode: p.referral_code,
       isAdmin: Boolean(p.is_admin),
-      isActive: p.is_active !== false, // default true
+      // Bloqueado en Auth = desactivado (es lo que de verdad impide entrar)
+      isActive: !bannedIds.has(p.id) && p.is_active !== false,
       createdAt: p.created_at,
     }));
 
@@ -84,6 +88,18 @@ export async function PATCH(request: Request) {
 
     if (Object.keys(updates).length === 0) {
       return NextResponse.json({ error: 'No hay cambios válidos para guardar' }, { status: 400 });
+    }
+
+    // Activar/desactivar de verdad: bloqueo en Supabase Auth (impide iniciar sesión y renovar la sesión)
+    if (typeof body.isActive === 'boolean') {
+      const { error: banError } = await setAccountActive(admin, body.userId, body.isActive);
+      if (banError) {
+        console.error('[admin:users:PATCH:ban]', banError);
+        return NextResponse.json(
+          { error: body.isActive ? 'No se pudo reactivar la cuenta' : 'No se pudo desactivar la cuenta' },
+          { status: 500 }
+        );
+      }
     }
 
     // Actualizar en la tabla profiles

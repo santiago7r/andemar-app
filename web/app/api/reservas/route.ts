@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
+import { isAccountActive, isBanned } from '@/lib/account-status';
 import { buildCheckoutUrl } from '@/lib/wompi';
 
 export async function POST(request: Request) {
@@ -42,7 +43,8 @@ export async function POST(request: Request) {
         .eq('role', 'seller')
         .maybeSingle();
 
-      referrerId = sellerProfile?.id ?? null;
+      // Un vendedor desactivado no gana comisión: la reserva sigue, pero sin vendedor asociado
+      referrerId = sellerProfile?.id && (await isAccountActive(supabase, sellerProfile.id)) ? sellerProfile.id : null;
     }
 
     // Si el viajero tiene sesión activa, asociar la reserva a su cuenta
@@ -51,6 +53,9 @@ export async function POST(request: Request) {
     const token = authHeader?.replace(/^Bearer /, '');
     if (token) {
       const { data } = await supabase.auth.getUser(token);
+      if (data.user && isBanned(data.user)) {
+        return NextResponse.json({ error: 'Tu cuenta está desactivada. No puedes hacer reservas.' }, { status: 403 });
+      }
       travelerId = data.user?.id ?? null;
     }
 

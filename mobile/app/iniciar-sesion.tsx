@@ -41,7 +41,13 @@ export default function IniciarSesionScreen() {
 
     if (signInError || !data.user) {
       setLoading(false);
-      setError(signInError?.message ?? 'No se pudo iniciar sesión.');
+      setError(
+        signInError?.code === 'user_banned' || /banned/i.test(signInError?.message ?? '')
+          ? 'Tu cuenta está desactivada. Si crees que es un error, escríbenos.'
+          : signInError?.message?.includes('Invalid login credentials')
+            ? 'Correo o contraseña incorrectos.'
+            : signInError?.message ?? 'No se pudo iniciar sesión.'
+      );
       return;
     }
 
