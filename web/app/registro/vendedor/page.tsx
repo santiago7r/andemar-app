@@ -95,7 +95,7 @@ export default function RegistroVendedorPage() {
           backgroundColor: tokens.colors.surface200,
           display: 'flex',
           padding: '4px',
-          marginBottom: '36px',
+          marginBottom: '35px',
         }}
       >
         <Link
@@ -145,7 +145,8 @@ export default function RegistroVendedorPage() {
           fontSize: '34px',
           fontWeight: 600,
           color: tokens.colors.brandDark,
-          margin: '0 0 8px 0',
+          lineHeight: '40px',
+          margin: '0 0 6px 0',
         }}
       >
         Vende y gana comisión
@@ -156,15 +157,15 @@ export default function RegistroVendedorPage() {
           fontFamily: tokens.typography.sans,
           fontSize: '15px',
           color: tokens.colors.muted,
-          margin: '0 0 28px 0',
-          lineHeight: 1.5,
+          margin: '0 0 18px 0',
+          lineHeight: '23px',
         }}
       >
         Comparte tu código y recibe un porcentaje de cada reserva confirmada.
       </p>
 
       {/* Formulario */}
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {/* Campo Nombre completo */}
         <div>
           <label
@@ -175,6 +176,7 @@ export default function RegistroVendedorPage() {
               fontSize: '13px',
               fontWeight: 600,
               color: tokens.colors.brand,
+              lineHeight: '18px',
               marginBottom: '8px',
             }}
           >
@@ -219,6 +221,7 @@ export default function RegistroVendedorPage() {
               fontSize: '13px',
               fontWeight: 600,
               color: tokens.colors.ink,
+              lineHeight: '18px',
               marginBottom: '8px',
             }}
           >
@@ -263,6 +266,7 @@ export default function RegistroVendedorPage() {
               fontSize: '13px',
               fontWeight: 600,
               color: tokens.colors.ink,
+              lineHeight: '18px',
               marginBottom: '8px',
             }}
           >
@@ -321,13 +325,13 @@ export default function RegistroVendedorPage() {
           style={{
             backgroundColor: tokens.colors.brandDark,
             borderRadius: '18px',
-            padding: '20px 24px',
+            padding: '12px 22px 4px',
+            marginTop: '12px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '14px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', height: '32px' }}>
             <div
               style={{
                 width: '24px',
@@ -346,7 +350,7 @@ export default function RegistroVendedorPage() {
             <span
               style={{
                 fontFamily: tokens.typography.sans,
-                fontSize: '14px',
+                fontSize: '14.5px',
                 fontWeight: 500,
                 color: tokens.colors.surface100,
               }}
@@ -355,7 +359,7 @@ export default function RegistroVendedorPage() {
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', height: '32px' }}>
             <div
               style={{
                 width: '24px',
@@ -374,7 +378,7 @@ export default function RegistroVendedorPage() {
             <span
               style={{
                 fontFamily: tokens.typography.sans,
-                fontSize: '14px',
+                fontSize: '14.5px',
                 fontWeight: 500,
                 color: tokens.colors.surface100,
               }}
@@ -383,7 +387,7 @@ export default function RegistroVendedorPage() {
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', height: '32px' }}>
             <div
               style={{
                 width: '24px',
@@ -402,7 +406,7 @@ export default function RegistroVendedorPage() {
             <span
               style={{
                 fontFamily: tokens.typography.sans,
-                fontSize: '14px',
+                fontSize: '14.5px',
                 fontWeight: 500,
                 color: tokens.colors.surface100,
               }}
@@ -442,8 +446,7 @@ export default function RegistroVendedorPage() {
             border: 'none',
             cursor: loading ? 'not-allowed' : 'pointer',
             opacity: loading ? 0.7 : 1,
-            boxShadow: '0 4px 14px rgba(14, 124, 144, 0.25)',
-            marginTop: '4px',
+            marginTop: '12px',
             transition: 'background-color 0.15s ease',
           }}
         >
@@ -456,8 +459,9 @@ export default function RegistroVendedorPage() {
             textAlign: 'center',
             fontFamily: tokens.typography.sans,
             fontSize: '12.5px',
+            lineHeight: '18px',
             color: tokens.colors.muted,
-            margin: '4px 0 0 0',
+            margin: '8px 0 0 0',
           }}
         >
           Recibes un código único de 8 caracteres al registrarte.

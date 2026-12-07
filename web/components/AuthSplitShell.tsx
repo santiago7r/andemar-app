@@ -79,10 +79,10 @@ export default function AuthSplitShell({
             <div
               style={{
                 backgroundColor: '#FFFFFF',
-                borderRadius: '20px',
-                padding: '20px 24px',
+                borderRadius: '22px',
+                padding: '24px 24px 21px',
                 maxWidth: '340px',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
+                marginBottom: '52px',
               }}
             >
               <span
@@ -91,9 +91,10 @@ export default function AuthSplitShell({
                   fontSize: '10.5px',
                   fontWeight: 700,
                   letterSpacing: '1.2px',
+                  lineHeight: '16px',
                   color: tokens.colors.muted,
                   display: 'block',
-                  marginBottom: '4px',
+                  marginBottom: '8px',
                 }}
               >
                 COMISIÓN CONFIRMADA
@@ -101,11 +102,11 @@ export default function AuthSplitShell({
               <div
                 style={{
                   fontFamily: tokens.typography.display,
-                  fontSize: '32px',
+                  fontSize: '38px',
                   fontWeight: 600,
                   color: tokens.colors.brandDark,
-                  lineHeight: 1.1,
-                  marginBottom: '12px',
+                  lineHeight: '44px',
+                  marginBottom: '10px',
                 }}
               >
                 $288.900
@@ -114,14 +115,14 @@ export default function AuthSplitShell({
                 style={{
                   height: '1px',
                   backgroundColor: tokens.colors.surface200,
-                  marginBottom: '12px',
+                  marginBottom: '20px',
                 }}
               />
               <div
                 style={{
                   display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
+                  alignItems: 'flex-end',
+                  gap: '20px',
                 }}
               >
                 <div>
@@ -131,8 +132,10 @@ export default function AuthSplitShell({
                       fontSize: '10.5px',
                       fontWeight: 700,
                       letterSpacing: '1.2px',
+                      lineHeight: '16px',
                       color: tokens.colors.muted,
                       display: 'block',
+                      marginBottom: '6px',
                     }}
                   >
                     TU CÓDIGO
@@ -140,9 +143,10 @@ export default function AuthSplitShell({
                   <span
                     style={{
                       fontFamily: tokens.typography.sans,
-                      fontSize: '20px',
+                      fontSize: '24px',
                       fontWeight: 700,
-                      letterSpacing: '2px',
+                      lineHeight: '30px',
+                      letterSpacing: '3px',
                       color: tokens.colors.brandDark,
                     }}
                   >
@@ -156,8 +160,11 @@ export default function AuthSplitShell({
                     fontFamily: tokens.typography.sans,
                     fontSize: '11px',
                     fontWeight: 600,
+                    lineHeight: '18px',
                     padding: '4px 10px',
                     borderRadius: '8px',
+                    marginBottom: '6px',
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   3 confirmadas
@@ -204,8 +211,11 @@ export default function AuthSplitShell({
             <rect x="422.4" y="856.8" width="102.4" height="3" rx="1.5" fill="#D9A441" opacity="0.55" />
             <rect x="451.2" y="880.45" width="70.4" height="3" rx="1.5" fill="#D9A441" opacity="0.47" />
             <rect x="403.2" y="904.1" width="128" height="3" rx="1.5" fill="#D9A441" opacity="0.39" />
+            <rect x="460.8" y="927.75" width="44.8" height="3" rx="1.5" fill="#D9A441" opacity="0.31" />
             <path d="M320,874 q12.8,-7.74 25.6,0 t25.6,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.4" />
             <path d="M192,917 q16,-7.74 32,0 t32,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.4" />
+            <path d="M448,899.8 q12.8,-7.74 25.6,0 t25.6,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.4" />
+            <path d="M38.4,934.2 q14.4,-7.74 28.8,0 t28.8,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.4" />
           </svg>
         </div>
       </div>

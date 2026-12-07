@@ -35,7 +35,7 @@
 - [x] W2: Detalle del tour (Web) (verificado visualmente a 1440 px contra el PNG el 2026-12-07; sin desborde a 390 y 768 px; portada usa la ilustración de tarjeta)
 - [x] W3: Elegir rol (Web) (verificado visualmente a 1440 px contra el PNG el 2026-12-07; sin desborde a 390 y 768 px)
 - [x] W4: Registro de viajero (Web) (verificado visualmente a 1440 px contra el PNG el 2026-12-07; sin desborde a 390 y 768 px)
-- [x] W5: Registro de vendedor (Web) (sin verificar visualmente por limitación de navegador, validado con tsc)
+- [x] W5: Registro de vendedor (Web) (verificado visualmente a 1440 px contra el PNG el 2026-12-07; sin desborde a 390 y 768 px)
 - [x] W6: Iniciar sesión (Web) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] W7: Panel del vendedor (Web) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] F1: Código de referido al registrarse (App y Web) (validación en vivo, asociación en Supabase y migración documentada en supabase/migrations/20261031_referral_system.sql)
