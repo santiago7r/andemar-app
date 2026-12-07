@@ -1,6 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
+import { randomInt } from 'node:crypto';
 import type { UserRole } from '@/lib/types';
+
+// Código de referido de 8 caracteres en mayúsculas, sin letras ni números que se confunden (O/0, I/1).
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newReferralCode(): string {
+  let code = '';
+  for (let i = 0; i < 8; i++) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
+  return code;
+}
 
 export async function POST(request: Request) {
   try {
@@ -16,7 +25,7 @@ export async function POST(request: Request) {
     const password = body?.password;
     const role: UserRole = body?.role === 'seller' ? 'seller' : 'traveler';
 
-    if (!fullName || !email || !password || password.length < 6) {
+    if (!fullName || !email || !password || password.length < 6 || fullName.length > 120 || email.length > 254) {
       return NextResponse.json(
         { error: 'Datos incompletos. La contraseña debe tener al menos 6 caracteres.' },
         { status: 400 }
@@ -44,19 +53,14 @@ export async function POST(request: Request) {
           { status: 409 }
         );
       }
-      return NextResponse.json(
-        { error: authError?.message ?? 'No se pudo crear el usuario.' },
-        { status: 500 }
-      );
+      console.error('[registro:auth]', authError);
+      return NextResponse.json({ error: 'No se pudo crear la cuenta. Intenta de nuevo.' }, { status: 500 });
     }
 
     const userId = authData.user.id;
 
-    // 2. Generar código de referido único para vendedores (8 caracteres alfanuméricos)
-    const referralCode =
-      role === 'seller'
-        ? Math.random().toString(36).substring(2, 10).toUpperCase()
-        : Math.random().toString(36).substring(2, 10).toUpperCase();
+    // 2. El código de referido se genera abajo con crypto (antes Math.random: podía salir más corto)
+    //    y se reintenta si choca con uno existente (la columna es única).
 
     // 2.1 Si viene un código de referido (viajero referido por un vendedor)
     let referredById: string | null = null;
@@ -79,27 +83,31 @@ export async function POST(request: Request) {
       id: userId,
       full_name: fullName,
       role,
-      referral_code: referralCode,
     };
     if (referredById) {
       profilePayload.referred_by_id = referredById;
     }
 
-    let { error: profileError } = await admin
-      .from('profiles')
-      .upsert(profilePayload, { onConflict: 'id' });
+    let profileError: { code?: string; message?: string } | null = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      profilePayload.referral_code = newReferralCode();
+      ({ error: profileError } = await admin.from('profiles').upsert(profilePayload, { onConflict: 'id' }));
 
-    // Si la columna referred_by_id aún no existe en Supabase, reintentar sin ella
-    if (profileError && profileError.message?.includes('referred_by_id')) {
-      delete profilePayload.referred_by_id;
-      const retry = await admin
-        .from('profiles')
-        .upsert(profilePayload, { onConflict: 'id' });
-      profileError = retry.error;
+      // Si la columna referred_by_id aún no existe en Supabase, reintentar sin ella
+      if (profileError && profileError.message?.includes('referred_by_id')) {
+        delete profilePayload.referred_by_id;
+        ({ error: profileError } = await admin.from('profiles').upsert(profilePayload, { onConflict: 'id' }));
+      }
+
+      const codeTaken = profileError?.code === '23505' && profileError.message?.includes('referral_code');
+      if (!codeTaken) break;
     }
 
     if (profileError) {
+      // Sin perfil la cuenta queda a medias (sin rol ni código): se borra para que pueda volver a registrarse
       console.error('[registro:profile]', profileError);
+      await admin.auth.admin.deleteUser(userId);
+      return NextResponse.json({ error: 'No se pudo crear la cuenta. Intenta de nuevo.' }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -113,7 +121,6 @@ export async function POST(request: Request) {
     });
   } catch (err: unknown) {
     console.error('[registro:error]', err);
-    const message = err instanceof Error ? err.message : 'Error interno al registrar usuario.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: 'Error interno al registrar usuario.' }, { status: 500 });
   }
 }

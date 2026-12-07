@@ -89,14 +89,15 @@ export default async function ResultadoPage({
 
     return (
       <main style={{ maxWidth: 560, margin: '40px auto', padding: '32px 24px', textAlign: 'center' }}>
-        <div style={{ fontSize: 52, marginBottom: 16 }}>🎉</div>
+        <div style={{ fontSize: 52, marginBottom: 16 }}>{booking?.status === 'confirmed' ? '🎉' : '📩'}</div>
         <h1 style={{ color: 'var(--brand-dark)', fontSize: 28, margin: '0 0 12px' }}>
-          ¡Reserva Confirmada con Éxito!
+          {booking?.status === 'confirmed' ? '¡Reserva confirmada!' : 'Recibimos tu solicitud de reserva'}
         </h1>
         <p style={{ color: 'var(--muted)', fontSize: 16, lineHeight: 1.6, margin: '0 0 24px' }}>
           Gracias, <strong>{booking?.customer_name ?? 'Viajero'}</strong>. Tu cupo para{' '}
           <strong>{tourTitle}</strong> ({booking?.people_count ?? 1}{' '}
-          {(booking?.people_count ?? 1) === 1 ? 'persona' : 'personas'}) ha sido registrado.
+          {(booking?.people_count ?? 1) === 1 ? 'persona' : 'personas'}){' '}
+          {booking?.status === 'confirmed' ? 'quedó confirmado.' : 'quedó registrado. Te contactaremos para confirmarla.'}
         </p>
 
         {booking && (

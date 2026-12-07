@@ -38,9 +38,19 @@ export function buildCheckoutUrl(reference: string, amountCop: number, redirectU
   return `${CHECKOUT_URL}?${params}`;
 }
 
+// API de Wompi: WOMPI_API_URL si está definida; si no, según la llave pública
+// (pub_prod_… → producción, cualquier otra → sandbox). Antes siempre era sandbox,
+// así que con llaves de producción la consulta fallaba.
+function wompiApiUrl() {
+  if (process.env.WOMPI_API_URL) return process.env.WOMPI_API_URL;
+  return process.env.WOMPI_PUBLIC_KEY?.startsWith('pub_prod_')
+    ? 'https://production.wompi.co/v1'
+    : 'https://sandbox.wompi.co/v1';
+}
+
 // Consulta la transacción directo a la API de Wompi (fuente confiable).
 export async function fetchTransaction(id: string): Promise<WompiTransaction | null> {
-  const apiUrl = process.env.WOMPI_API_URL ?? 'https://sandbox.wompi.co/v1';
+  const apiUrl = wompiApiUrl();
   const res = await fetch(`${apiUrl}/transactions/${encodeURIComponent(id)}`, {
     cache: 'no-store',
   });

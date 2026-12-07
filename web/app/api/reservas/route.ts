@@ -16,7 +16,16 @@ export async function POST(request: Request) {
     const name = body?.name?.trim();
     const phone = body?.phone?.trim();
     const people = Number(body?.people);
-    if (!body?.tourId || !name || !phone || !Number.isInteger(people) || people < 1 || people > 20) {
+    if (
+      !body?.tourId ||
+      !name ||
+      !phone ||
+      name.length > 120 ||
+      phone.length > 30 ||
+      !Number.isInteger(people) ||
+      people < 1 ||
+      people > 20
+    ) {
       return NextResponse.json({ error: 'Datos de reserva inválidos.' }, { status: 400 });
     }
 
@@ -35,12 +44,15 @@ export async function POST(request: Request) {
 
     // Buscar al vendedor por código de referido (si viene ?ref=CODIGO)
     let referrerId: string | null = null;
-    if (body.ref) {
+    const refCode = typeof body.ref === 'string' ? body.ref.trim().slice(0, 32) : '';
+    if (refCode) {
+      // Acepta el código en mayúsculas o minúsculas (los perfiles viejos pueden tener cualquiera)
       const { data: sellerProfile } = await supabase
         .from('profiles')
         .select('id')
-        .eq('referral_code', body.ref)
+        .in('referral_code', [...new Set([refCode, refCode.toUpperCase(), refCode.toLowerCase()])])
         .eq('role', 'seller')
+        .limit(1)
         .maybeSingle();
 
       // Un vendedor desactivado no gana comisión: la reserva sigue, pero sin vendedor asociado
@@ -59,6 +71,11 @@ export async function POST(request: Request) {
       travelerId = data.user?.id ?? null;
     }
 
+    // Un vendedor no gana comisión reservando con su propio código
+    if (referrerId && travelerId === referrerId) {
+      referrerId = null;
+    }
+
     const amountCop = tour.price_cop * people;
 
     // Verificar si Wompi está configurado
@@ -68,9 +85,11 @@ export async function POST(request: Request) {
       Boolean(integritySecret) &&
       Boolean(integritySecret && !integritySecret.includes('xxx'));
 
-    // Si no hay Wompi configurado, la reserva se marca como 'confirmed' (modo simple/demo)
-    // para que tanto el viajero como el vendedor la vean reflejada de inmediato.
-    const initialStatus = hasWompi ? 'pending' : 'confirmed';
+    // Sin Wompi la reserva queda 'pending' (solicitud) hasta que alguien la confirme. Solo en
+    // desarrollo se confirma sola, para probar el panel del vendedor. En producción confirmarla
+    // sola dejaría a cualquiera inflar las comisiones de un vendedor con reservas falsas.
+    const autoConfirm = !hasWompi && process.env.NODE_ENV !== 'production';
+    const initialStatus = autoConfirm ? 'confirmed' : 'pending';
 
     const insertPayload: Record<string, unknown> = {
       tour_id: tour.id,
@@ -117,15 +136,15 @@ export async function POST(request: Request) {
       }
     }
 
-    // Modo simple directo
+    // Sin pago en línea: se muestra el resultado de la solicitud
     return NextResponse.json({
       checkoutUrl: redirectUrl,
       bookingId: booking.id,
-      directConfirmed: true,
+      directConfirmed: initialStatus === 'confirmed',
     });
   } catch (err: unknown) {
+    // El detalle va al registro del servidor; al cliente no (puede revelar configuración)
     console.error('[reservas:fatal]', err);
-    const message = err instanceof Error ? err.message : 'Error interno al procesar la reserva.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: 'Error interno al procesar la reserva.' }, { status: 500 });
   }
 }
