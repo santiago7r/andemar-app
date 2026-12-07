@@ -100,7 +100,7 @@ export default function RegistroViajeroPage() {
       headline={
         <>
           Mira el destino en 360°
-          <br />
+          {' '}<br />
           antes de reservarlo.
         </>
       }
@@ -119,7 +119,7 @@ export default function RegistroViajeroPage() {
           backgroundColor: tokens.colors.surface200,
           display: 'flex',
           padding: '4px',
-          marginBottom: '36px',
+          marginBottom: '37px',
         }}
       >
         <div
@@ -169,7 +169,8 @@ export default function RegistroViajeroPage() {
           fontSize: '34px',
           fontWeight: 600,
           color: tokens.colors.brandDark,
-          margin: '0 0 8px 0',
+          lineHeight: '40px',
+          margin: '0 0 6px 0',
         }}
       >
         Crea tu cuenta de viajero
@@ -179,15 +180,16 @@ export default function RegistroViajeroPage() {
         style={{
           fontFamily: tokens.typography.sans,
           fontSize: '15px',
+          lineHeight: '22px',
           color: tokens.colors.muted,
-          margin: '0 0 28px 0',
+          margin: '0 0 18px 0',
         }}
       >
         Reserva tours y mira cada destino en 360° antes de viajar.
       </p>
 
       {/* Formulario */}
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {/* Campo Nombre completo */}
         <div>
           <label
@@ -198,6 +200,7 @@ export default function RegistroViajeroPage() {
               fontSize: '13px',
               fontWeight: 600,
               color: tokens.colors.brand,
+              lineHeight: '18px',
               marginBottom: '8px',
             }}
           >
@@ -242,6 +245,7 @@ export default function RegistroViajeroPage() {
               fontSize: '13px',
               fontWeight: 600,
               color: tokens.colors.ink,
+              lineHeight: '18px',
               marginBottom: '8px',
             }}
           >
@@ -286,6 +290,7 @@ export default function RegistroViajeroPage() {
               fontSize: '13px',
               fontWeight: 600,
               color: tokens.colors.ink,
+              lineHeight: '18px',
               marginBottom: '8px',
             }}
           >
@@ -349,6 +354,7 @@ export default function RegistroViajeroPage() {
               fontSize: '13px',
               fontWeight: 600,
               color: tokens.colors.ink,
+              lineHeight: '18px',
               marginBottom: '8px',
             }}
           >
@@ -448,8 +454,7 @@ export default function RegistroViajeroPage() {
             border: 'none',
             cursor: loading ? 'not-allowed' : 'pointer',
             opacity: loading ? 0.7 : 1,
-            boxShadow: '0 4px 14px rgba(14, 124, 144, 0.25)',
-            marginTop: '8px',
+            marginTop: '16px',
             transition: 'background-color 0.15s ease',
           }}
         >
@@ -462,8 +467,9 @@ export default function RegistroViajeroPage() {
             textAlign: 'center',
             fontFamily: tokens.typography.sans,
             fontSize: '12.5px',
+            lineHeight: '18px',
             color: tokens.colors.muted,
-            margin: '8px 0 0 0',
+            margin: '6px 0 0 0',
           }}
         >
           Al crear tu cuenta aceptas los Términos y la Política de privacidad.

@@ -74,9 +74,9 @@ export default function RegistroVendedorPage() {
       headline={
         <>
           Convierte tus
-          <br />
+          {' '}<br />
           recomendaciones en
-          <br />
+          {' '}<br />
           comisión.
         </>
       }

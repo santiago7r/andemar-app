@@ -207,3 +207,59 @@ textarea {
     width: 100% !important;
   }
 }
+
+/* Registro e inicio de sesión (W4–W6): panel verde de 640 px + formulario de 440 px centrado */
+.auth-split {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.auth-left {
+  flex: 0 0 640px;
+  padding: 48px 56px 52px;
+}
+
+.auth-right {
+  flex: 1;
+  min-width: 0;
+  padding: 54px 120px 48px;
+}
+
+@media (max-width: 1180px) {
+  .auth-left {
+    flex-basis: 480px;
+  }
+
+  .auth-right {
+    padding: 48px 48px;
+  }
+}
+
+@media (max-width: 900px) {
+  .auth-split {
+    flex-direction: column;
+  }
+
+  .auth-left {
+    flex: none;
+    padding: 32px 24px 24px;
+  }
+
+  /* En celular el paisaje se achica para no tapar el texto, y el título fluye sin saltos forzados */
+  .auth-illustration {
+    height: 200px !important;
+  }
+
+  .auth-left h1 br {
+    display: none;
+  }
+
+  .auth-badge {
+    padding-top: 152px !important;
+  }
+
+  .auth-right {
+    padding: 32px 24px 48px;
+  }
+}

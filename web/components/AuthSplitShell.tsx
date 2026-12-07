@@ -26,29 +26,16 @@ export default function AuthSplitShell({
   children,
 }: AuthSplitShellProps) {
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        width: '100%',
-        backgroundColor: tokens.colors.surface100,
-        display: 'flex',
-        flexWrap: 'wrap',
-      }}
-    >
+    <div className="auth-split" style={{ backgroundColor: tokens.colors.surface100 }}>
       {/* 1. Columna Izquierda: Verde Oscuro con Ilustración */}
       <div
+        className="auth-left"
         style={{
-          width: '100%',
-          maxWidth: '560px',
-          minHeight: '400px',
           backgroundColor: tokens.colors.brandDark,
           position: 'relative',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: '48px 48px 60px',
           overflow: 'hidden',
-          flex: '1 1 400px',
         }}
       >
         {/* Logo superior */}
@@ -57,14 +44,14 @@ export default function AuthSplitShell({
         </div>
 
         {/* Texto central */}
-        <div style={{ position: 'relative', zIndex: 2, margin: '60px 0' }}>
+        <div style={{ position: 'relative', zIndex: 2, marginTop: '66px' }}>
           <h1
             style={{
               fontFamily: tokens.typography.display,
               fontSize: 'clamp(32px, 3.5vw, 42px)',
               fontWeight: 600,
               color: tokens.colors.surface100,
-              lineHeight: 1.15,
+              lineHeight: '48px',
               margin: '0 0 16px 0',
             }}
           >
@@ -75,7 +62,7 @@ export default function AuthSplitShell({
               fontFamily: tokens.typography.sans,
               fontSize: '17px',
               color: tokens.colors.mist,
-              lineHeight: 1.6,
+              lineHeight: '26px',
               margin: 0,
               maxWidth: '440px',
             }}
@@ -85,7 +72,7 @@ export default function AuthSplitShell({
         </div>
 
         {/* Elemento visual inferior izquierdo */}
-        <div style={{ position: 'relative', zIndex: 2 }}>
+        <div className="auth-badge" style={{ position: 'relative', zIndex: 2, marginTop: 'auto', paddingTop: '48px' }}>
           {sideBadge === 'vr' && <Badge360 />}
 
           {sideBadge === 'seller' && (
@@ -182,21 +169,21 @@ export default function AuthSplitShell({
 
         {/* Paisaje SVG decorativo en la base */}
         <div
+          className="auth-illustration"
           style={{
             position: 'absolute',
             bottom: 0,
             left: 0,
             right: 0,
-            height: '360px',
+            height: '420px',
             pointerEvents: 'none',
             zIndex: 1,
-            opacity: 0.85,
           }}
         >
           <svg
-            viewBox="0 600 640 360"
+            viewBox="0 540 640 420"
             fill="none"
-            style={{ width: '100%', height: '100%' }}
+            style={{ width: '100%', height: '100%', display: 'block' }}
             preserveAspectRatio="xMidYMid slice"
           >
             <circle cx="473.6" cy="616" r="61.2" fill="#D9A441" opacity="0.16" />
@@ -224,17 +211,7 @@ export default function AuthSplitShell({
       </div>
 
       {/* 2. Columna Derecha: Formulario de Autenticación */}
-      <div
-        style={{
-          flex: '1 1 500px',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: '40px 48px 48px',
-          maxWidth: '880px',
-          width: '100%',
-        }}
-      >
+      <div className="auth-right" style={{ display: 'flex', flexDirection: 'column' }}>
         {/* Enlace superior derecho */}
         <div
           style={{
@@ -244,7 +221,8 @@ export default function AuthSplitShell({
             gap: '8px',
             fontFamily: tokens.typography.sans,
             fontSize: '14.5px',
-            marginBottom: '40px',
+            lineHeight: '20px',
+            marginBottom: '62px',
           }}
         >
           <span style={{ color: tokens.colors.muted }}>{topRightPrompt}</span>
@@ -263,19 +241,15 @@ export default function AuthSplitShell({
         {/* Contenido centrado del formulario */}
         <div
           style={{
-            maxWidth: '460px',
+            maxWidth: '440px',
             width: '100%',
             margin: '0 auto',
-            flex: 1,
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'center',
           }}
         >
           {children}
         </div>
-
-        <div style={{ height: '24px' }} />
       </div>
     </div>
   );

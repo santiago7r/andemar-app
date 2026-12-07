@@ -57,7 +57,7 @@ export default function IniciarSesionPage() {
       headline={
         <>
           Tu próximo viaje
-          <br />
+          {' '}<br />
           te espera.
         </>
       }

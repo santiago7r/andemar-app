@@ -48,6 +48,11 @@ export default function AuthNav() {
     router.replace('/');
   }
 
+  // Registro e inicio de sesión (W4–W6): pantalla dividida a todo lo alto, sin barra; el logo va en el panel verde.
+  if (pathname === '/registro/viajero' || pathname === '/registro/vendedor' || pathname === '/iniciar-sesion') {
+    return null;
+  }
+
   // Elegir rol (W3): barra simplificada, solo logo e "Iniciar sesión" (no tiene sentido "Crear cuenta").
   if (pathname === '/registro' || pathname === '/elegir-rol') {
     return (
