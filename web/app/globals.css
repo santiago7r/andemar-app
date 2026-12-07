@@ -65,3 +65,95 @@ select,
 textarea {
   font-family: inherit;
 }
+
+/* Inicio (W1): columnas a 1440 px que se apilan en pantallas pequeñas */
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 544px;
+  column-gap: 16px;
+  align-items: start;
+}
+
+/* En el diseño el antetítulo arranca 73 px por debajo del borde superior de la imagen */
+.home-hero > :first-child {
+  padding-top: 70px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 1023px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 48px;
+  }
+
+  .home-hero > :first-child {
+    padding-top: 0;
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-seller-band {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 196px);
+  column-gap: 36px;
+  row-gap: 32px;
+}
+
+@media (max-width: 1023px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Los datos de confianza van en una fila a 1440 px (como en el diseño) y se apilan en pantallas pequeñas */
+.home-trust {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 1023px) {
+  .home-trust {
+    flex-wrap: wrap;
+  }
+}
+
+/* Barra superior: a 1440 px el logo ocupa 212 px para que los enlaces empiecen en x=380 */
+.nav-logo {
+  width: 212px;
+}
+
+.nav-links {
+  display: flex;
+}
+
+@media (max-width: 1023px) {
+  .nav-logo {
+    width: auto;
+  }
+
+  .nav-links {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-login {
+    display: none;
+  }
+}

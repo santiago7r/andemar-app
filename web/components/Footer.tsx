@@ -12,27 +12,20 @@ export default function Footer() {
         width: '100%',
         backgroundColor: tokens.colors.brandDark,
         color: tokens.colors.surface100,
-        paddingTop: '80px',
-        paddingBottom: '40px',
+        paddingTop: '60px',
+        paddingBottom: '24px',
         marginTop: '80px',
       }}
     >
       <div
         style={{
-          maxWidth: '1200px',
+          maxWidth: '1248px',
           margin: '0 auto',
           padding: '0 24px',
         }}
       >
         {/* Fila principal con columnas */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: '48px',
-            marginBottom: '64px',
-          }}
-        >
+        <div className="footer-grid" style={{ marginBottom: '20px' }}>
           {/* Columna Marca */}
           <div style={{ maxWidth: '320px' }}>
             <Logo onDark={true} size="normal" />

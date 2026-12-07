@@ -2,6 +2,7 @@
 
 import React from 'react';
 import tokens from '@/lib/tokens';
+import { formatCOP } from '@/lib/format';
 import Badge360 from './Badge360';
 import { Check, Star } from 'lucide-react';
 import Link from 'next/link';
@@ -17,11 +18,7 @@ export default function HomeHeroLandscape({
   featuredTourTitle = 'Parque Tayrona · 3 días',
   featuredTourSlug = 'parque-tayrona',
 }: HomeHeroLandscapeProps) {
-  const formattedPrice = new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
-  }).format(featuredTourPrice);
+  const formattedPrice = formatCOP(featuredTourPrice);
 
   return (
     <div
@@ -33,7 +30,6 @@ export default function HomeHeroLandscape({
         borderRadius: '28px',
         overflow: 'hidden',
         backgroundColor: tokens.colors.brandDark,
-        boxShadow: '0 20px 40px rgba(27, 77, 62, 0.15)',
       }}
     >
       {/* SVG Paisaje Hero */}
@@ -125,7 +121,7 @@ export default function HomeHeroLandscape({
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+          height: '32px',
         }}
       >
         <div
@@ -159,27 +155,27 @@ export default function HomeHeroLandscape({
         href={`/tours/${featuredTourSlug}`}
         style={{
           position: 'absolute',
-          bottom: '24px',
-          left: '24px',
-          right: '24px',
-          maxWidth: '320px',
+          bottom: '28px',
+          left: '28px',
+          width: '311px',
+          maxWidth: 'calc(100% - 56px)',
+          height: '103px',
           backgroundColor: '#FFFFFF',
           borderRadius: '20px',
           border: `1px solid ${tokens.colors.sand}`,
-          padding: '12px 14px',
+          padding: '0 13px',
           display: 'flex',
           alignItems: 'center',
-          gap: '14px',
+          gap: '16px',
           textDecoration: 'none',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
         }}
       >
         {/* Miniatura Ilustración */}
         <div
           style={{
-            width: '64px',
-            height: '64px',
-            borderRadius: '14px',
+            width: '76px',
+            height: '76px',
+            borderRadius: '12px',
             overflow: 'hidden',
             backgroundColor: '#D6ECEF',
             flexShrink: 0,
@@ -206,7 +202,7 @@ export default function HomeHeroLandscape({
           <div
             style={{
               fontFamily: tokens.typography.sans,
-              fontSize: '14px',
+              fontSize: '15px',
               fontWeight: 600,
               color: tokens.colors.ink,
               overflow: 'hidden',
@@ -222,7 +218,7 @@ export default function HomeHeroLandscape({
             <Star size={13} fill={tokens.colors.accentGold} color={tokens.colors.accentGold} />
             <span
               style={{
-                fontSize: '12px',
+                fontSize: '13px',
                 fontWeight: 600,
                 color: tokens.colors.ink,
                 fontFamily: tokens.typography.sans,
@@ -233,12 +229,12 @@ export default function HomeHeroLandscape({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
-            <span style={{ fontSize: '11px', color: tokens.colors.muted, fontFamily: tokens.typography.sans }}>
+            <span style={{ fontSize: '12px', color: tokens.colors.muted, fontFamily: tokens.typography.sans }}>
               Desde
             </span>
             <span
               style={{
-                fontSize: '14px',
+                fontSize: '15px',
                 fontWeight: 700,
                 color: tokens.colors.coralInk,
                 fontFamily: tokens.typography.sans,

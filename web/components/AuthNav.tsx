@@ -64,9 +64,9 @@ export default function AuthNav() {
     >
       <div
         style={{
-          maxWidth: '1440px',
+          maxWidth: '1248px',
           margin: '0 auto',
-          padding: '0 40px',
+          padding: '0 24px',
           height: '76px',
           display: 'flex',
           alignItems: 'center',
@@ -75,15 +75,16 @@ export default function AuthNav() {
       >
         {/* Izquierda: Logo y Enlaces */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '48px' }}>
-          <Logo />
+          <div className="nav-logo" style={{ flexShrink: 0 }}>
+            <Logo />
+          </div>
 
           <nav
+            className="nav-links"
             style={{
-              display: 'flex',
               alignItems: 'center',
-              gap: '32px',
+              gap: '36px',
             }}
-            className="hidden md:flex"
           >
             <div style={{ position: 'relative', display: 'inline-flex', flexDirection: 'column' }}>
               <Link
@@ -227,6 +228,7 @@ export default function AuthNav() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
               <Link
                 href="/iniciar-sesion"
+                className="nav-login"
                 style={{
                   fontFamily: tokens.typography.sans,
                   fontSize: '15px',

@@ -4,6 +4,7 @@ import React, { useState, useEffect, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { User, Phone, Link2, Minus, Plus, ShieldCheck, Check } from 'lucide-react';
 import tokens from '@/lib/tokens';
+import { formatCOP } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 
 interface BookingFormProps {
@@ -70,17 +71,9 @@ export default function BookingForm({
 
   const total = pricePerPerson * people;
 
-  const formattedPrice = new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
-  }).format(pricePerPerson);
+  const formattedPrice = formatCOP(pricePerPerson);
 
-  const formattedTotal = new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
-  }).format(total);
+  const formattedTotal = formatCOP(total);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();

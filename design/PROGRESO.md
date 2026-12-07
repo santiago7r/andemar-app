@@ -31,7 +31,7 @@
 - [x] A8: Reservar (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A9: Reserva enviada (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A10: Panel del vendedor (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
-- [x] W1: Inicio (Web) (sin verificar visualmente por limitación de navegador, validado con tsc y curl HTTP 200)
+- [x] W1: Inicio (Web) (verificado visualmente a 1440 px contra el PNG el 2026-12-07; sin desborde a 390 y 768 px)
 - [x] W2: Detalle del tour (Web) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] W3: Elegir rol (Web) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] W4: Registro de viajero (Web) (sin verificar visualmente por limitación de navegador, validado con tsc)

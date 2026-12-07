@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight, MapPin, Star, Check, Share2, Heart } from 'lucide-react';
 import tokens from '@/lib/tokens';
+import { categoryLabel } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { Tour } from '@/lib/types';
 import Badge from '@/components/Badge';
@@ -197,7 +198,7 @@ export default async function TourDetailPage({
                 marginBottom: '24px',
               }}
             >
-              <Badge variant="category">{currentTour.category.toUpperCase()}</Badge>
+              <Badge variant="category">{categoryLabel(currentTour.category).toUpperCase()}</Badge>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: tokens.colors.muted }}>
                 <MapPin size={16} />

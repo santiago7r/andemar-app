@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { MapPin, Star, ArrowRight, Heart } from 'lucide-react';
 import tokens from '@/lib/tokens';
+import { formatCOP, categoryLabel } from '@/lib/format';
 import { Tour } from '@/lib/types';
 import Badge360 from './Badge360';
 import Badge from './Badge';
@@ -17,15 +18,11 @@ interface TourCardProps {
 export function TourCard({ tour, style }: TourCardProps) {
   const [isFavorite, setIsFavorite] = useState(false);
 
-  const formattedPrice = new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
-  }).format(tour.price_cop);
+  const formattedPrice = formatCOP(tour.price_cop);
 
   const includesText =
     tour.includes && tour.includes.length > 0
-      ? tour.includes.slice(0, 3).join(' · ')
+      ? tour.includes.join(' · ')
       : 'Transporte ida y vuelta · Guía local';
 
   return (
@@ -38,13 +35,12 @@ export function TourCard({ tour, style }: TourCardProps) {
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
-        boxShadow: '0 4px 20px rgba(30, 42, 36, 0.04)',
         transition: 'transform 0.2s ease, box-shadow 0.2s ease',
         ...style,
       }}
     >
       {/* Portada */}
-      <div style={{ position: 'relative', width: '100%', height: '210px', overflow: 'hidden' }}>
+      <div style={{ position: 'relative', width: '100%', height: '208px', overflow: 'hidden' }}>
         <TourCoverIllustration category={tour.category} width="100%" height="100%" />
 
         {/* Insignia 360° */}
@@ -73,7 +69,6 @@ export function TourCard({ tour, style }: TourCardProps) {
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
           }}
         >
           <Heart
@@ -86,10 +81,10 @@ export function TourCard({ tour, style }: TourCardProps) {
       </div>
 
       {/* Contenido */}
-      <div style={{ padding: '20px 24px 24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+      <div style={{ padding: '24px 24px 17px', display: 'flex', flexDirection: 'column', flex: 1 }}>
         {/* Fila categoría, ubicación y calificación */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-          <Badge variant="category">{tour.category.toUpperCase()}</Badge>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', height: '24px' }}>
+          <Badge variant="category">{categoryLabel(tour.category).toUpperCase()}</Badge>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: tokens.colors.muted, flex: 1, minWidth: 0 }}>
             <MapPin size={15} strokeWidth={1.8} style={{ flexShrink: 0 }} />
@@ -118,12 +113,12 @@ export function TourCard({ tour, style }: TourCardProps) {
         <Link href={`/tours/${tour.slug}`} style={{ textDecoration: 'none' }}>
           <h3
             style={{
-              margin: '0 0 8px 0',
+              margin: '0 0 6px 0',
               fontFamily: tokens.typography.display,
-              fontSize: '22px',
+              fontSize: '24px',
               fontWeight: 600,
               color: tokens.colors.ink,
-              lineHeight: '28px',
+              lineHeight: '30px',
             }}
           >
             {tour.title}
@@ -136,16 +131,21 @@ export function TourCard({ tour, style }: TourCardProps) {
             margin: '0 0 16px 0',
             fontSize: '14px',
             color: tokens.colors.muted,
-            lineHeight: '20px',
+            lineHeight: '21px',
             fontFamily: tokens.typography.sans,
             flex: 1,
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+            alignSelf: 'stretch',
           }}
         >
           {includesText}
         </p>
 
         {/* Divisor */}
-        <div style={{ height: '1px', backgroundColor: tokens.colors.surface200, margin: '8px 0 16px 0' }} />
+        <div style={{ height: '1px', backgroundColor: tokens.colors.surface200, margin: '0 0 17px 0' }} />
 
         {/* Footer: Precio y Botón */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>

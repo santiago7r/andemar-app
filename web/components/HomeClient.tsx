@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Compass, MessageSquare, Ticket, Glasses, ShieldCheck, Check, Copy, CheckCheck } from 'lucide-react';
+import { Compass, MessageCircle, Ticket, RectangleGoggles, ShieldCheck, Check, Copy, CheckCheck, Link2 } from 'lucide-react';
 import tokens from '@/lib/tokens';
 import type { Tour } from '@/lib/types';
 import TourCard from './TourCard';
@@ -36,14 +36,11 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
     <div style={{ backgroundColor: tokens.colors.surface100, minHeight: '100vh' }}>
       {/* 1. SECCIÓN HERO */}
       <section
+        className="home-hero"
         style={{
-          maxWidth: '1240px',
+          maxWidth: '1248px',
           margin: '0 auto',
-          padding: '60px 24px 80px',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-          gap: '64px',
-          alignItems: 'center',
+          padding: '48px 24px 80px',
         }}
       >
         {/* Columna Izquierda Texto y Acciones */}
@@ -69,8 +66,8 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
               fontSize: 'clamp(36px, 5vw, 56px)',
               fontWeight: 600,
               color: tokens.colors.brandDark,
-              lineHeight: 1.12,
-              margin: '0 0 24px 0',
+              lineHeight: '58px',
+              margin: '0 0 16px 0',
             }}
           >
             El Caribe y los Andes,
@@ -81,11 +78,11 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
           <p
             style={{
               fontFamily: tokens.typography.sans,
-              fontSize: '18px',
+              fontSize: '20px',
               fontWeight: 400,
               color: tokens.colors.muted,
-              lineHeight: 1.6,
-              margin: '0 0 36px 0',
+              lineHeight: '32px',
+              margin: '0 0 32px 0',
               maxWidth: '500px',
             }}
           >
@@ -98,7 +95,7 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
               display: 'flex',
               flexWrap: 'wrap',
               gap: '16px',
-              marginBottom: '48px',
+              marginBottom: '24px',
             }}
           >
             <a
@@ -109,13 +106,13 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                 fontFamily: tokens.typography.sans,
                 fontSize: '16px',
                 fontWeight: 600,
-                padding: '16px 36px',
+                height: '56px',
+                width: '200px',
                 borderRadius: '28px',
                 textDecoration: 'none',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 4px 14px rgba(14, 124, 144, 0.25)',
                 transition: 'opacity 0.15s ease',
               }}
             >
@@ -131,34 +128,38 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                 fontFamily: tokens.typography.sans,
                 fontSize: '16px',
                 fontWeight: 600,
-                padding: '15px 28px',
+                height: '56px',
+                padding: '0 28px',
                 borderRadius: '28px',
                 textDecoration: 'none',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '10px',
+                gap: '8px',
                 transition: 'background-color 0.15s ease',
               }}
             >
-              <Glasses size={20} color={tokens.colors.brandDark} />
+              <RectangleGoggles size={20} color={tokens.colors.brandDark} />
               Ver un tour en 360°
             </Link>
           </div>
 
           {/* Datos de confianza */}
           <div
+            className="home-trust"
             style={{
               display: 'flex',
-              flexWrap: 'wrap',
-              gap: '24px',
+              columnGap: '32px',
+              rowGap: '12px',
               fontFamily: tokens.typography.sans,
               fontSize: '14px',
               fontWeight: 500,
+              lineHeight: '20px',
               color: tokens.colors.ink,
+              whiteSpace: 'nowrap',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Glasses size={18} color={tokens.colors.brand} />
+              <RectangleGoggles size={18} color={tokens.colors.brand} />
               <span>Video 360° de cada tour</span>
             </div>
 
@@ -168,7 +169,7 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <MessageSquare size={18} color={tokens.colors.brand} />
+              <MessageCircle size={18} color={tokens.colors.brand} />
               <span>Atención por WhatsApp</span>
             </div>
           </div>
@@ -188,9 +189,9 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
       <section
         id="tours"
         style={{
-          maxWidth: '1240px',
+          maxWidth: '1248px',
           margin: '0 auto',
-          padding: '60px 24px 80px',
+          padding: '0 24px 80px',
         }}
       >
         <span
@@ -214,7 +215,8 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
             fontSize: 'clamp(28px, 4vw, 40px)',
             fontWeight: 600,
             color: tokens.colors.brandDark,
-            margin: '0 0 28px 0',
+            lineHeight: '46px',
+            margin: '0 0 24px 0',
           }}
         >
           Elige tu próximo destino
@@ -225,9 +227,9 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '12px',
+            gap: '10px',
             flexWrap: 'wrap',
-            marginBottom: '40px',
+            marginBottom: '24px',
           }}
         >
           <Chip
@@ -258,13 +260,7 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
 
         {/* Cuadrícula de tours */}
         {filteredTours.length > 0 ? (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-              gap: '28px',
-            }}
-          >
+          <div className="grid-3" style={{ gap: '24px' }}>
             {filteredTours.map((tour) => (
               <TourCard key={tour.id} tour={tour} />
             ))}
@@ -299,7 +295,7 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
         style={{
           width: '100%',
           backgroundColor: tokens.colors.surface200,
-          padding: '80px 24px',
+          padding: '56px 24px 96px',
         }}
       >
         <div
@@ -330,35 +326,23 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
               fontSize: 'clamp(28px, 4vw, 40px)',
               fontWeight: 600,
               color: tokens.colors.brandDark,
-              margin: '0 0 64px 0',
+              lineHeight: '46px',
+              margin: '0 0 40px 0',
             }}
           >
             Reservar es así de simple
           </h2>
 
           {/* 3 Pasos */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: '40px',
-              textAlign: 'left',
-            }}
-          >
+          <div className="grid-3" style={{ columnGap: '0', rowGap: '40px', textAlign: 'left' }}>
             {/* Paso 1 */}
-            <div
-              style={{
-                backgroundColor: tokens.colors.surface100,
-                borderRadius: '24px',
-                padding: '32px 28px',
-                border: `1px solid ${tokens.colors.sand}`,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px' }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px' }}>
                 <div
                   style={{
-                    width: '56px',
-                    height: '56px',
+                    width: '64px',
+                    height: '64px',
+                    flexShrink: 0,
                     borderRadius: '50%',
                     backgroundColor: '#FFFFFF',
                     border: `1px solid ${tokens.colors.sand}`,
@@ -367,7 +351,7 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                     justifyContent: 'center',
                   }}
                 >
-                  <Compass size={28} color={tokens.colors.brand} />
+                  <Compass size={28} strokeWidth={2} color={tokens.colors.brand} />
                 </div>
                 <div>
                   <span
@@ -384,10 +368,11 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                   <h3
                     style={{
                       fontFamily: tokens.typography.sans,
-                      fontSize: '18px',
+                      fontSize: '20px',
                       fontWeight: 600,
                       color: tokens.colors.ink,
-                      margin: '2px 0 0 0',
+                      lineHeight: '26px',
+                      margin: '0',
                     }}
                   >
                     Explora y mira en 360°
@@ -399,8 +384,9 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                   fontFamily: tokens.typography.sans,
                   fontSize: '15px',
                   color: tokens.colors.muted,
-                  lineHeight: 1.6,
+                  lineHeight: '23px',
                   margin: 0,
+                  maxWidth: '340px',
                 }}
               >
                 Elige un tour y recórrelo en video 360° desde tu celular, tu computador o con gafas VR.
@@ -408,19 +394,13 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
             </div>
 
             {/* Paso 2 */}
-            <div
-              style={{
-                backgroundColor: tokens.colors.surface100,
-                borderRadius: '24px',
-                padding: '32px 28px',
-                border: `1px solid ${tokens.colors.sand}`,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px' }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px' }}>
                 <div
                   style={{
-                    width: '56px',
-                    height: '56px',
+                    width: '64px',
+                    height: '64px',
+                    flexShrink: 0,
                     borderRadius: '50%',
                     backgroundColor: '#FFFFFF',
                     border: `1px solid ${tokens.colors.sand}`,
@@ -429,7 +409,7 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                     justifyContent: 'center',
                   }}
                 >
-                  <MessageSquare size={28} color={tokens.colors.brand} />
+                  <MessageCircle size={28} strokeWidth={2} color={tokens.colors.brand} />
                 </div>
                 <div>
                   <span
@@ -446,10 +426,11 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                   <h3
                     style={{
                       fontFamily: tokens.typography.sans,
-                      fontSize: '18px',
+                      fontSize: '20px',
                       fontWeight: 600,
                       color: tokens.colors.ink,
-                      margin: '2px 0 0 0',
+                      lineHeight: '26px',
+                      margin: '0',
                     }}
                   >
                     Envía tu solicitud
@@ -461,8 +442,9 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                   fontFamily: tokens.typography.sans,
                   fontSize: '15px',
                   color: tokens.colors.muted,
-                  lineHeight: 1.6,
+                  lineHeight: '23px',
                   margin: 0,
+                  maxWidth: '340px',
                 }}
               >
                 Déjanos tu nombre, WhatsApp y cuántas personas viajan. No pagas nada todavía.
@@ -470,19 +452,13 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
             </div>
 
             {/* Paso 3 */}
-            <div
-              style={{
-                backgroundColor: tokens.colors.surface100,
-                borderRadius: '24px',
-                padding: '32px 28px',
-                border: `1px solid ${tokens.colors.sand}`,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px' }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px' }}>
                 <div
                   style={{
-                    width: '56px',
-                    height: '56px',
+                    width: '64px',
+                    height: '64px',
+                    flexShrink: 0,
                     borderRadius: '50%',
                     backgroundColor: '#FFFFFF',
                     border: `1px solid ${tokens.colors.sand}`,
@@ -491,7 +467,7 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                     justifyContent: 'center',
                   }}
                 >
-                  <Ticket size={28} color={tokens.colors.brand} />
+                  <Ticket size={28} strokeWidth={2} color={tokens.colors.brand} />
                 </div>
                 <div>
                   <span
@@ -508,10 +484,11 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                   <h3
                     style={{
                       fontFamily: tokens.typography.sans,
-                      fontSize: '18px',
+                      fontSize: '20px',
                       fontWeight: 600,
                       color: tokens.colors.ink,
-                      margin: '2px 0 0 0',
+                      lineHeight: '26px',
+                      margin: '0',
                     }}
                   >
                     Confirmamos contigo
@@ -523,8 +500,9 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                   fontFamily: tokens.typography.sans,
                   fontSize: '15px',
                   color: tokens.colors.muted,
-                  lineHeight: 1.6,
+                  lineHeight: '23px',
                   margin: 0,
+                  maxWidth: '340px',
                 }}
               >
                 Te escribimos por WhatsApp para acordar fecha y pago. Y a empacar maleta.
@@ -538,22 +516,23 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
       <section
         id="vendedores"
         style={{
-          maxWidth: '1240px',
+          maxWidth: '1248px',
           margin: '0 auto',
-          padding: '80px 24px 40px',
+          padding: '80px 24px 0',
         }}
       >
         <div
+          className="home-seller-band"
           style={{
             backgroundColor: tokens.colors.brandDark,
             borderRadius: '32px',
-            padding: ' clamp(36px, 6vw, 64px)',
+            padding: '64px 60px 28px 56px',
             position: 'relative',
             overflow: 'hidden',
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gridTemplateColumns: 'minmax(0, 1fr) 400px',
             gap: '48px',
-            alignItems: 'center',
+            alignItems: 'start',
           }}
         >
           {/* Sol decorativo de fondo */}
@@ -567,7 +546,7 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
               height: '340px',
               borderRadius: '50%',
               backgroundColor: tokens.colors.accentGold,
-              opacity: 0.08,
+              opacity: 0.1,
               pointerEvents: 'none',
             }}
           />
@@ -595,8 +574,9 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                 fontSize: 'clamp(28px, 4vw, 40px)',
                 fontWeight: 600,
                 color: tokens.colors.surface100,
-                lineHeight: 1.15,
-                margin: '0 0 16px 0',
+                lineHeight: '46px',
+                margin: '0 0 8px 0',
+                maxWidth: '560px',
               }}
             >
               Recomienda tours y gana comisión
@@ -605,23 +585,24 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
             <p
               style={{
                 fontFamily: tokens.typography.sans,
-                fontSize: '16px',
+                fontSize: '17px',
                 color: tokens.colors.mist,
-                lineHeight: 1.6,
-                margin: '0 0 28px 0',
-                maxWidth: '460px',
+                lineHeight: '26px',
+                margin: '0 0 12px 0',
+                maxWidth: '560px',
               }}
             >
               Comparte tu código o tu enlace y recibe hasta 15 % de cada reserva confirmada.
             </p>
 
             {/* Lista de beneficios */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '36px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', lineHeight: '22px' }}>
                 <div
                   style={{
                     width: '22px',
                     height: '22px',
+                    flexShrink: 0,
                     borderRadius: '50%',
                     backgroundColor: tokens.colors.accentGold,
                     display: 'flex',
@@ -644,11 +625,12 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                 </span>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', lineHeight: '22px' }}>
                 <div
                   style={{
                     width: '22px',
                     height: '22px',
+                    flexShrink: 0,
                     borderRadius: '50%',
                     backgroundColor: tokens.colors.accentGold,
                     display: 'flex',
@@ -671,11 +653,12 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                 </span>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', lineHeight: '22px' }}>
                 <div
                   style={{
                     width: '22px',
                     height: '22px',
+                    flexShrink: 0,
                     borderRadius: '50%',
                     backgroundColor: tokens.colors.accentGold,
                     display: 'flex',
@@ -708,13 +691,13 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                 fontFamily: tokens.typography.sans,
                 fontSize: '16px',
                 fontWeight: 600,
-                padding: '16px 36px',
+                height: '56px',
+                width: '236px',
                 borderRadius: '28px',
                 textDecoration: 'none',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 4px 14px rgba(255, 107, 74, 0.3)',
                 transition: 'opacity 0.15s ease',
               }}
             >
@@ -727,10 +710,11 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
             style={{
               backgroundColor: '#FFFFFF',
               borderRadius: '24px',
-              padding: '32px',
+              padding: '28px',
               position: 'relative',
               zIndex: 1,
-              boxShadow: '0 12px 32px rgba(0,0,0,0.18)',
+              alignSelf: 'center',
+              marginTop: '-36px',
             }}
           >
             <span
@@ -751,11 +735,11 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
             <div
               style={{
                 fontFamily: tokens.typography.display,
-                fontSize: '40px',
+                fontSize: '46px',
                 fontWeight: 600,
                 color: tokens.colors.brandDark,
-                lineHeight: 1.1,
-                marginBottom: '12px',
+                lineHeight: '52px',
+                marginBottom: '8px',
               }}
             >
               $288.900
@@ -769,9 +753,10 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                 fontFamily: tokens.typography.sans,
                 fontSize: '12px',
                 fontWeight: 600,
-                padding: '4px 12px',
+                padding: '0 10px',
+                lineHeight: '26px',
                 borderRadius: '8px',
-                marginBottom: '24px',
+                marginBottom: '25px',
               }}
             >
               + $28.500 por confirmar
@@ -805,15 +790,15 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                marginBottom: '20px',
+                marginBottom: '16px',
               }}
             >
               <span
                 style={{
                   fontFamily: tokens.typography.sans,
-                  fontSize: '26px',
+                  fontSize: '30px',
                   fontWeight: 700,
-                  letterSpacing: '3px',
+                  letterSpacing: '3.5px',
                   color: tokens.colors.brandDark,
                 }}
               >
@@ -827,7 +812,9 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                   backgroundColor: tokens.colors.surface200,
                   border: 'none',
                   borderRadius: '22px',
-                  padding: '10px 18px',
+                  height: '44px',
+                  width: '104px',
+                  justifyContent: 'center',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
@@ -854,7 +841,7 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
                 gap: '8px',
               }}
             >
-              <span style={{ color: tokens.colors.brand }}>🔗</span>
+              <Link2 size={16} strokeWidth={2} color={tokens.colors.brand} />
               <span>andemar.co/?ref=K7M2X9QA</span>
             </div>
           </div>

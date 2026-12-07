@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Compass, Copy, Check, MessageSquare, Link2, CheckCheck } from 'lucide-react';
 import tokens from '@/lib/tokens';
+import { formatCOP } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { Profile, Booking, Tour } from '@/lib/types';
 import TourCoverIllustration from '@/components/TourCoverIllustration';
@@ -150,13 +151,7 @@ export default function PanelVendedorPage() {
 
   const confirmationRate = totalReferred > 0 ? Math.round((confirmedCount / totalReferred) * 100) : 0;
 
-  const formatCOP = (val: number) =>
-    new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      maximumFractionDigits: 0,
-    }).format(val);
-
+  
   const referralLink = `${origin}/?ref=${profile.referral_code}`;
 
   const copyCode = async () => {
@@ -852,11 +847,7 @@ export default function PanelVendedorPage() {
             }}
           >
             {tours.map((tour) => {
-              const formattedPrice = new Intl.NumberFormat('es-CO', {
-                style: 'currency',
-                currency: 'COP',
-                maximumFractionDigits: 0,
-              }).format(tour.price_cop);
+              const formattedPrice = formatCOP(tour.price_cop);
               const isCopied = copiedTourId === tour.id;
 
               return (
