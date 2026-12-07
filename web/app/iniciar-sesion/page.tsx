@@ -15,10 +15,32 @@ export default function IniciarSesionPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Aviso de "¿Olvidaste tu contraseña?", mostrado dentro del formulario en lugar de una ventana emergente
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const [resetSending, setResetSending] = useState(false);
+
+  async function handleForgotPassword() {
+    setError(null);
+    setResetNotice(null);
+    const address = email.trim().toLowerCase();
+    if (!address) {
+      setError('Escribe tu correo en el campo de arriba y vuelve a tocar "¿Olvidaste tu contraseña?".');
+      return;
+    }
+    setResetSending(true);
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(address);
+    setResetSending(false);
+    if (resetError) {
+      setError('No pudimos enviar el enlace. Intenta de nuevo en unos minutos.');
+      return;
+    }
+    setResetNotice('Si tu correo está registrado, te enviamos un enlace para restablecer tu contraseña.');
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setResetNotice(null);
     setLoading(true);
 
     const { data, error: signInError } = await supabase.auth.signInWithPassword({
@@ -208,14 +230,8 @@ export default function IniciarSesionPage() {
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '3px' }}>
           <button
             type="button"
-            onClick={() => {
-              if (email.trim()) {
-                supabase.auth.resetPasswordForEmail(email.trim());
-                alert('Si tu correo está registrado, recibirás un enlace para restablecer tu contraseña.');
-              } else {
-                alert('Escribe tu correo en el campo superior primero.');
-              }
-            }}
+            onClick={handleForgotPassword}
+            disabled={resetSending}
             style={{
               background: 'none',
               border: 'none',
@@ -223,16 +239,34 @@ export default function IniciarSesionPage() {
               fontSize: '13.5px',
               fontWeight: 600,
               color: tokens.colors.brand,
-              cursor: 'pointer',
+              cursor: resetSending ? 'wait' : 'pointer',
               padding: 0,
             }}
           >
-            ¿Olvidaste tu contraseña?
+            {resetSending ? 'Enviando enlace…' : '¿Olvidaste tu contraseña?'}
           </button>
         </div>
 
+        {resetNotice && (
+          <div
+            role="status"
+            style={{
+              backgroundColor: tokens.colors.brandTint,
+              color: tokens.colors.brandDark,
+              padding: '12px 16px',
+              borderRadius: '12px',
+              fontSize: '13px',
+              lineHeight: '18px',
+              fontFamily: tokens.typography.sans,
+            }}
+          >
+            {resetNotice}
+          </div>
+        )}
+
         {error && (
           <div
+            role="alert"
             style={{
               backgroundColor: tokens.colors.coralTint,
               color: tokens.colors.coralDeep,
