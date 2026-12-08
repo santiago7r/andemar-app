@@ -10,16 +10,20 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { X, RefreshCw } from 'lucide-react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { tokens } from '../../../lib/tokens';
 import { supabase } from '../../../lib/supabase';
 import type { Tour } from '../../../lib/types';
 import Viewer360Landscape, { PANORAMA_PAN } from '../../../components/Viewer360Landscape';
+import Visor360Web from '../../../components/Visor360Web';
+import { SITE_URL } from '../../../lib/site';
 
-// Visor 360° (A7). La app todavía no reproduce el video 360° del tour: muestra la ilustración del
-// diseño, que se puede deslizar, y la brújula sigue el giro. La línea de tiempo, la pausa y el
-// "Modo VR" del diseño no se muestran porque no habría nada real detrás.
+// Visor 360° (A7). El video lo reproduce la web: la app abre ${SITE_URL}/visor/[id] en un WebView, que
+// trae los controles del diseño (línea de tiempo, pausa, giroscopio, reservar) y avisa "cerrar" y
+// "reservar". Si falta EXPO_PUBLIC_SITE_URL o la página no carga, se muestra la ilustración del diseño,
+// que se puede deslizar (sin controles de video, porque no habría video detrás).
 // Medidas de design/app/07-visor-360.svg (390×844, barra de estado de 47).
 
 // Grados que gira la brújula al deslizar de un extremo al otro del panorama
@@ -33,6 +37,7 @@ export default function Visor360Screen() {
 
   const [tour, setTour] = useState<Tour | null>(null);
   const [showHint, setShowHint] = useState(true);
+  const [webFailed, setWebFailed] = useState(false);
 
   // Desplazamiento del panorama, limitado al dibujo extra de cada lado
   const panX = useRef(new Animated.Value(0)).current;
@@ -73,6 +78,20 @@ export default function Visor360Screen() {
 
   // El diseño deja 32 pt bajo los controles (34 de zona del indicador de inicio)
   const controlsBottom = Math.max(insets.bottom, 34) - 2;
+
+  if (SITE_URL && id && !webFailed) {
+    return (
+      <View style={styles.screen}>
+        <StatusBar style="light" />
+        <Visor360Web
+          url={`${SITE_URL}/visor/${encodeURIComponent(id)}`}
+          onClose={() => router.back()}
+          onReserve={() => router.push(`/tour/${id}/reservar`)}
+          onError={() => setWebFailed(true)}
+        />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.screen} {...panResponder.panHandlers}>

@@ -103,6 +103,11 @@ export default function AuthNav() {
   }
 
   // Registro e inicio de sesión (W4–W6): pantalla dividida a todo lo alto, sin barra; el logo va en el panel verde.
+  // El visor 360° de la app (/visor/[id]) ocupa toda la pantalla, sin barra de navegación
+  if (pathname?.startsWith('/visor/')) {
+    return null;
+  }
+
   if (pathname === '/registro/viajero' || pathname === '/registro/vendedor' || pathname === '/iniciar-sesion') {
     return null;
   }

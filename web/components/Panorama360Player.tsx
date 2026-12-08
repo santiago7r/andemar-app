@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Play, Pause, RectangleGoggles, Smartphone, LoaderCircle } from 'lucide-react';
+import { Play, Pause, RectangleGoggles, Smartphone, LoaderCircle, X, RefreshCw } from 'lucide-react';
 import type * as Three from 'three';
 import tokens from '@/lib/tokens';
 
@@ -9,6 +9,13 @@ interface Panorama360PlayerProps {
   /** URL de un video 360° equirectangular (MP4/WebM). El servidor debe permitir CORS. */
   src: string;
   title: string;
+  /**
+   * web: barra de controles del detalle del tour (W2).
+   * app: pantalla completa del visor de la app (A7): cabecera con cerrar y brújula, y tarjeta de controles.
+   */
+  variant?: 'web' | 'app';
+  onClose?: () => void;
+  onReserve?: () => void;
 }
 
 type Status = 'loading' | 'ready' | 'error';
@@ -30,8 +37,11 @@ function formatTime(seconds: number): string {
  * y la cámara queda en el centro. Se gira arrastrando (mouse o dedo), con las flechas
  * del teclado o moviendo el celular; el modo VR usa WebXR si el equipo lo soporta.
  */
-export default function Panorama360Player({ src, title }: Panorama360PlayerProps) {
+export default function Panorama360Player({ src, title, variant = 'web', onClose, onReserve }: Panorama360PlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Brújula (variante app): gira con la dirección real de la cámara, sin pasar por el estado de React.
+  const compassRef = useRef<SVGGElement>(null);
+  const [showHint, setShowHint] = useState(true);
   const mountRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rendererRef = useRef<Three.WebGLRenderer | null>(null);
@@ -95,6 +105,7 @@ export default function Panorama360Player({ src, title }: Panorama360PlayerProps
       const worldTransform = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
       const yawOffset = new THREE.Quaternion();
       const yAxis = new THREE.Vector3(0, 1, 0);
+      const lookDirection = new THREE.Vector3();
 
       renderer.setAnimationLoop(() => {
         const o = orientation.current;
@@ -117,6 +128,11 @@ export default function Panorama360Player({ src, title }: Panorama360PlayerProps
             500 * Math.sin(phi) * Math.sin(theta),
           );
           camera.lookAt(target);
+        }
+        if (compassRef.current) {
+          camera.getWorldDirection(lookDirection);
+          const heading = THREE.MathUtils.radToDeg(Math.atan2(lookDirection.z, lookDirection.x));
+          compassRef.current.setAttribute('transform', `rotate(${heading.toFixed(1)} 22 22)`);
         }
         renderer.render(scene, camera);
       });
@@ -160,7 +176,10 @@ export default function Panorama360Player({ src, title }: Panorama360PlayerProps
     const onError = () => setStatus('error');
     const onPlay = () => setIsPlaying(true);
     const onPause = () => setIsPlaying(false);
-    const onTime = () => setCurrentTime(video.currentTime);
+    const onTime = () => {
+      setCurrentTime(video.currentTime);
+      if (Number.isFinite(video.duration)) setDuration(video.duration);
+    };
     const onMeta = () => setDuration(video.duration);
 
     video.addEventListener('canplay', onCanPlay);
@@ -169,6 +188,9 @@ export default function Panorama360Player({ src, title }: Panorama360PlayerProps
     video.addEventListener('pause', onPause);
     video.addEventListener('timeupdate', onTime);
     video.addEventListener('loadedmetadata', onMeta);
+    // Si el video ya venía cargado (caché), esos eventos pasaron antes de escucharlos
+    if (video.readyState >= 1) onMeta();
+    if (video.readyState >= 3) onCanPlay();
 
     video.play().catch(() => {
       // Si el navegador no deja reproducir con sonido sin un toque, arranca en silencio.
@@ -279,6 +301,7 @@ export default function Panorama360Player({ src, title }: Panorama360PlayerProps
   // Arrastrar para mirar alrededor (mouse y dedo). Un clic sin arrastrar no pausa el video.
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
+    setShowHint(false);
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = {
       x: e.clientX,
@@ -398,7 +421,30 @@ export default function Panorama360Player({ src, title }: Panorama360PlayerProps
         </div>
       )}
 
+      {variant === 'app' && (
+        <AppChrome
+          title={title}
+          compassRef={compassRef}
+          showHint={showHint && status === 'ready'}
+          gyroOn={gyroOn}
+          canUseGyro={canUseGyro}
+          xrSupported={xrSupported}
+          vrActive={vrActive}
+          isPlaying={isPlaying}
+          progress={progress}
+          currentTime={currentTime}
+          duration={duration}
+          onClose={onClose}
+          onReserve={onReserve}
+          onTogglePlay={togglePlay}
+          onToggleGyro={toggleGyro}
+          onToggleVR={toggleVR}
+          onSeek={onSeek}
+        />
+      )}
+
       {/* Barra de controles (diseño W2) */}
+      {variant === 'web' && (
       <div
         className="player-bar"
         style={{
@@ -488,6 +534,286 @@ export default function Panorama360Player({ src, title }: Panorama360PlayerProps
           <span>{vrActive ? 'Salir de VR' : 'Modo VR'}</span>
         </button>
       </div>
+      )}
     </div>
+  );
+}
+
+interface AppChromeProps {
+  title: string;
+  compassRef: React.RefObject<SVGGElement | null>;
+  showHint: boolean;
+  gyroOn: boolean;
+  canUseGyro: boolean;
+  xrSupported: boolean;
+  vrActive: boolean;
+  isPlaying: boolean;
+  progress: number;
+  currentTime: number;
+  duration: number;
+  onClose?: () => void;
+  onReserve?: () => void;
+  onTogglePlay: () => void;
+  onToggleGyro: () => void;
+  onToggleVR: () => void;
+  onSeek: (e: React.MouseEvent<HTMLDivElement>) => void;
+}
+
+// Zonas seguras del teléfono (la página usa viewport-fit=cover). Medidas de design/app/07-visor-360.svg,
+// donde la barra de estado ocupa 47 pt: por eso "arriba" se cuenta desde el borde de la zona segura.
+const SAFE_TOP = 'env(safe-area-inset-top, 0px)';
+const SAFE_BOTTOM_GAP = 'calc(max(env(safe-area-inset-bottom, 0px), 34px) - 2px)';
+
+/** Cabecera, pista y controles del visor 360° de la app (A7), sobre el video. */
+function AppChrome({
+  title,
+  compassRef,
+  showHint,
+  gyroOn,
+  canUseGyro,
+  xrSupported,
+  vrActive,
+  isPlaying,
+  progress,
+  currentTime,
+  duration,
+  onClose,
+  onReserve,
+  onTogglePlay,
+  onToggleGyro,
+  onToggleVR,
+  onSeek,
+}: AppChromeProps) {
+  const cream = tokens.colors.surface100;
+  const sans = tokens.typography.sans;
+  const pill: React.CSSProperties = {
+    height: '44px',
+    borderRadius: '22px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '8px',
+    fontFamily: sans,
+    fontSize: '14px',
+    fontWeight: 600,
+    cursor: 'pointer',
+    boxSizing: 'border-box',
+  };
+  // Con WebXR: Modo VR real. Sin WebXR pero con giroscopio (lo normal en el celular): mirar moviéndolo.
+  const secondary = xrSupported
+    ? { label: vrActive ? 'Salir de VR' : 'Modo VR', icon: <RectangleGoggles size={20} />, onClick: onToggleVR, pressed: vrActive }
+    : canUseGyro
+      ? { label: 'Giroscopio', icon: <Smartphone size={20} />, onClick: onToggleGyro, pressed: gyroOn }
+      : null;
+
+  return (
+    <>
+      {/* Cabecera: cerrar, título y brújula */}
+      <div
+        style={{
+          position: 'absolute',
+          top: `calc(${SAFE_TOP} + 21px)`,
+          left: '24px',
+          right: '24px',
+          display: 'flex',
+          alignItems: 'flex-start',
+          pointerEvents: 'none',
+        }}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar visor 360°"
+          style={{
+            pointerEvents: 'auto',
+            width: '40px',
+            height: '40px',
+            marginTop: '2px',
+            borderRadius: '50%',
+            backgroundColor: '#10201C',
+            border: '1px solid rgba(251, 248, 243, 0.35)',
+            color: cream,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            padding: 0,
+            flexShrink: 0,
+          }}
+        >
+          <X size={20} strokeWidth={2} />
+        </button>
+
+        <div style={{ flex: 1, minWidth: 0, textAlign: 'center', padding: '5px 8px 0', color: cream, fontFamily: sans }}>
+          <div style={{ fontSize: '15px', lineHeight: '19px', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {title} · 360°
+          </div>
+          <div style={{ fontSize: '12px', lineHeight: '16px', opacity: 0.8, marginTop: '2.5px' }}>
+            {gyroOn ? 'Mueve el teléfono para mirar' : 'Arrastra para mirar alrededor'}
+          </div>
+        </div>
+
+        <div style={{ width: '44px', display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
+          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+            <circle cx="22" cy="22" r="22" fill="#10201C" opacity={0.55} />
+            <g ref={compassRef}>
+              <path d="M22,22 L11,5 A20,20 0 0 1 33,5 Z" fill={tokens.colors.accentGold} opacity={0.9} />
+            </g>
+            <circle cx="22" cy="22" r="21.4" fill="none" stroke={cream} strokeWidth="1.2" opacity={0.6} />
+          </svg>
+          <span style={{ marginTop: '3.5px', fontFamily: sans, fontSize: '11px', lineHeight: '13px', fontWeight: 700, color: cream }}>N</span>
+        </div>
+      </div>
+
+      {/* Pista hasta el primer arrastre */}
+      {showHint && (
+        <div
+          style={{
+            position: 'absolute',
+            top: `calc(${SAFE_TOP} + 253px)`,
+            left: 0,
+            right: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            pointerEvents: 'none',
+            color: cream,
+          }}
+        >
+          <div
+            style={{
+              width: '60px',
+              height: '60px',
+              borderRadius: '50%',
+              backgroundColor: 'rgba(16, 32, 28, 0.45)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <RefreshCw size={28} strokeWidth={1.8} />
+          </div>
+          <span style={{ marginTop: '12px', fontFamily: sans, fontSize: '13px', lineHeight: '16px', fontWeight: 500, opacity: 0.9 }}>
+            {gyroOn ? 'Gira el teléfono o desliza' : 'Desliza para mirar alrededor'}
+          </span>
+        </div>
+      )}
+
+      {/* Tarjeta de controles: 358×168, radio 24 */}
+      <div
+        style={{
+          position: 'absolute',
+          left: '16px',
+          right: '16px',
+          bottom: SAFE_BOTTOM_GAP,
+          height: '168px',
+          boxSizing: 'border-box',
+          padding: '24px 20px 0',
+          borderRadius: '24px',
+          backgroundColor: 'rgba(15, 26, 22, 0.78)',
+          color: cream,
+          fontFamily: sans,
+        }}
+      >
+        <div
+          role="slider"
+          aria-label="Avance del video"
+          aria-valuemin={0}
+          aria-valuemax={Math.round(duration)}
+          aria-valuenow={Math.round(currentTime)}
+          onClick={onSeek}
+          style={{ height: '16px', display: 'flex', alignItems: 'center', cursor: 'pointer' }}
+        >
+          <div style={{ position: 'relative', width: '100%', height: '4px', borderRadius: '2px', backgroundColor: 'rgba(251, 248, 243, 0.3)' }}>
+            <div style={{ width: `${progress}%`, height: '100%', borderRadius: '2px', backgroundColor: tokens.colors.accent }} />
+            <div
+              style={{
+                position: 'absolute',
+                left: `${progress}%`,
+                top: '50%',
+                transform: 'translate(-50%, -50%)',
+                width: '14px',
+                height: '14px',
+                borderRadius: '50%',
+                backgroundColor: tokens.colors.accent,
+              }}
+            />
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            marginTop: '9px',
+            fontSize: '11.5px',
+            lineHeight: '14px',
+            fontWeight: 500,
+            opacity: 0.85,
+          }}
+        >
+          <span>{formatTime(currentTime)}</span>
+          <span>{formatTime(duration)}</span>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '21px' }}>
+          <button
+            type="button"
+            onClick={onTogglePlay}
+            aria-label={isPlaying ? 'Pausar' : 'Reproducir'}
+            style={{
+              width: '56px',
+              height: '56px',
+              borderRadius: '50%',
+              border: 'none',
+              backgroundColor: tokens.colors.accent,
+              color: tokens.colors.ink,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              padding: 0,
+              flexShrink: 0,
+            }}
+          >
+            {isPlaying ? <Pause size={24} strokeWidth={3} /> : <Play size={24} fill={tokens.colors.ink} />}
+          </button>
+
+          {secondary && (
+            <button
+              type="button"
+              onClick={secondary.onClick}
+              aria-pressed={secondary.pressed}
+              style={{
+                ...pill,
+                width: '104px',
+                border: `1.5px solid ${cream}`,
+                backgroundColor: secondary.pressed ? 'rgba(251, 248, 243, 0.2)' : 'transparent',
+                color: cream,
+                padding: 0,
+              }}
+            >
+              {secondary.icon}
+              <span>{secondary.label}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onReserve}
+            style={{
+              ...pill,
+              width: '130px',
+              marginLeft: 'auto',
+              border: 'none',
+              backgroundColor: tokens.colors.accent,
+              color: tokens.colors.ink,
+            }}
+          >
+            Reservar
+          </button>
+        </div>
+      </div>
+    </>
   );
 }
