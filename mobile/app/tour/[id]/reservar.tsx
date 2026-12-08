@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  SafeAreaView,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
@@ -12,6 +11,7 @@ import {
   Linking,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ArrowLeft,
   User,
@@ -34,12 +34,14 @@ import TourCoverIllustration from '../../../components/TourCoverIllustration';
 export default function ReservarScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   const [tour, setTour] = useState<Tour | null>(null);
   const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  // Form state
+  // Formulario
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [peopleCount, setPeopleCount] = useState(2);
@@ -48,7 +50,7 @@ export default function ReservarScreen() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Autocargar datos de perfil si está logueado
+    // Con sesión, el nombre se llena solo
     supabase.auth.getSession().then(({ data }) => {
       if (data.session?.user) {
         supabase
@@ -68,46 +70,46 @@ export default function ReservarScreen() {
       .select('*')
       .eq('id', id)
       .maybeSingle()
-      .then(({ data }) => {
-        if (data) {
+      .then(({ data, error: loadError }) => {
+        // Si no existe o no carga se dice así: nunca se reserva un tour de ejemplo
+        if (!loadError && data) {
           setTour(data as Tour);
         } else {
-          setTour({
-            id: id || 'tour-1',
-            slug: 'parque-tayrona',
-            title: 'Parque Tayrona · 3 días',
-            category: 'playa',
-            location: 'Magdalena',
-            price_cop: 450000,
-            rating: 4.9,
-            cover_color: '#0E7C90',
-            video_360_url: 'https://example.com/tayrona-360.mp4',
-            includes: ['Transporte ida y vuelta', 'Alojamiento 2 noches', 'Guía local'],
-            description: 'Recorre senderos entre selva y mar, acampa bajo las palmeras.',
-            commission_pct: 10,
-            active: true,
-            created_at: new Date().toISOString(),
-          });
+          setNotFound(true);
         }
         setLoading(false);
       });
   }, [id]);
 
-  // Si escribe un código de 8 caracteres, validarlo
+  // "Aplicado" solo si el código es de un vendedor de verdad (antes bastaba con escribir 8 caracteres).
+  // RLS no deja leer perfiles ajenos: se usa la función seller_id_for_referral_code de la base.
   useEffect(() => {
-    if (referralCode.trim().length === 8) {
-      setCodeApplied(true);
-    } else {
-      setCodeApplied(false);
-    }
+    const code = referralCode.trim();
+    setCodeApplied(false);
+    if (code.length < 6) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const candidates = Array.from(new Set([code.toUpperCase(), code.toLowerCase()]));
+      for (const candidate of candidates) {
+        const { data } = await supabase.rpc('seller_id_for_referral_code', { code: candidate });
+        if (cancelled) return;
+        if (data) {
+          setCodeApplied(true);
+          return;
+        }
+      }
+    }, 350);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [referralCode]);
 
-  const unitPrice = tour?.price_cop ?? 450000;
+  const unitPrice = tour?.price_cop ?? 0;
   const totalAmount = unitPrice * peopleCount;
-
   const formattedUnitPrice = formatCOP(unitPrice);
-
   const formattedTotal = formatCOP(totalAmount);
+  const peopleLabel = `${peopleCount} ${peopleCount === 1 ? 'persona' : 'personas'}`;
 
   async function handleEnviarReserva() {
     setError(null);
@@ -179,7 +181,7 @@ export default function ReservarScreen() {
     }
   }
 
-  if (loading || !tour) {
+  if (loading) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={tokens.colors.brand} />
@@ -187,17 +189,33 @@ export default function ReservarScreen() {
     );
   }
 
+  if (notFound || !tour) {
+    return (
+      <View style={[styles.loadingContainer, { paddingHorizontal: 24 }]}>
+        <Text style={styles.notFoundTitle}>No encontramos este tour</Text>
+        <Text style={styles.notFoundText}>Puede que ya no esté disponible o que falle la conexión.</Text>
+        <Button variant="primary" onPress={() => router.replace('/')} style={{ marginTop: 16 }}>
+          Ver tours
+        </Button>
+      </View>
+    );
+  }
+
+  const rating = typeof tour.rating === 'number' && tour.rating > 0 ? tour.rating.toFixed(1) : null;
+  // En el resumen va la región ("Playa y selva, Magdalena" → "Magdalena"), como en el diseño
+  const region = tour.location.includes(',') ? tour.location.split(',').pop()!.trim() : tour.location;
+
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+    <View style={styles.screen}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingTop: insets.top + 17, paddingBottom: Math.max(insets.bottom, 34) + 24 },
+          ]}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Cabecera superior con botón atrás y título centrado */}
+          {/* Cabecera: atrás y título centrado */}
           <View style={styles.topBar}>
             <TouchableOpacity
               activeOpacity={0.8}
@@ -207,7 +225,6 @@ export default function ReservarScreen() {
             >
               <ArrowLeft size={20} color={tokens.colors.ink} strokeWidth={2} />
             </TouchableOpacity>
-
             <Text style={styles.headerTitle}>Reservar</Text>
             <View style={{ width: 40 }} />
           </View>
@@ -215,7 +232,7 @@ export default function ReservarScreen() {
           {/* Resumen del tour */}
           <View style={styles.tourSummaryCard}>
             <View style={styles.thumbWrapper}>
-              <TourCoverIllustration category={tour.category} width={60} height={60} />
+              <TourCoverIllustration category={tour.category} variant="thumb" width={60} height={60} />
             </View>
 
             <View style={styles.summaryInfo}>
@@ -223,125 +240,130 @@ export default function ReservarScreen() {
                 {tour.title}
               </Text>
               <View style={styles.summaryMetaRow}>
-                <Star size={12} fill={tokens.colors.accentGold} color={tokens.colors.accentGold} />
-                <Text style={styles.summaryRating}>
-                  {tour.rating ? tour.rating.toFixed(1) : '4.9'}
+                {rating && (
+                  <>
+                    <Star size={14} fill={tokens.colors.accentGold} color={tokens.colors.accentGold} strokeWidth={0} />
+                    <Text style={styles.summaryRating}>{rating}</Text>
+                  </>
+                )}
+                <Text style={[styles.summaryLocation, !rating && { marginLeft: 0 }]} numberOfLines={1}>
+                  {rating ? '· ' : ''}
+                  {region}
                 </Text>
-                <Text style={styles.summaryLocation}> · {tour.location}</Text>
+                <Text style={styles.summaryPrice}>{formattedUnitPrice}</Text>
               </View>
             </View>
-
-            <Text style={styles.summaryPrice}>{formattedUnitPrice}</Text>
           </View>
 
           {/* Formulario */}
-          <View style={styles.form}>
-            <Input
-              label="Nombre completo"
-              placeholder="Camila Rojas"
-              value={customerName}
-              onChangeText={setCustomerName}
-              icon={<User size={18} color={tokens.colors.faint} strokeWidth={1.8} />}
-            />
+          <Input
+            label="Nombre completo"
+            placeholder="Camila Rojas"
+            value={customerName}
+            onChangeText={setCustomerName}
+            autoComplete="name"
+            containerStyle={styles.field}
+            icon={<User size={20} color={tokens.colors.muted} strokeWidth={1.8} />}
+          />
 
-            <Input
-              label="WhatsApp"
-              placeholder="+57 300 123 4567"
-              value={customerPhone}
-              onChangeText={setCustomerPhone}
-              keyboardType="phone-pad"
-              icon={<Phone size={18} color={tokens.colors.faint} strokeWidth={1.8} />}
-            />
+          <Input
+            label="WhatsApp"
+            placeholder="+57 300 123 4567"
+            value={customerPhone}
+            onChangeText={setCustomerPhone}
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            containerStyle={styles.field}
+            icon={<Phone size={20} color={tokens.colors.muted} strokeWidth={1.8} />}
+          />
 
-            {/* Número de personas con selector de cantidad */}
-            <View style={styles.peopleFieldWrapper}>
-              <Text style={styles.fieldLabel}>Número de personas</Text>
-              <View style={styles.peopleInputContainer}>
-                <Text style={styles.peopleCountText}>
-                  {peopleCount} {peopleCount === 1 ? 'persona' : 'personas'}
-                </Text>
+          {/* Número de personas */}
+          <View style={styles.field}>
+            <Text style={styles.fieldLabel}>Número de personas</Text>
+            <View style={styles.peopleInputContainer}>
+              <Text style={styles.peopleCountText}>{peopleLabel}</Text>
 
-                <View style={styles.stepperContainer}>
-                  <TouchableOpacity
-                    activeOpacity={0.7}
-                    onPress={() => setPeopleCount(Math.max(1, peopleCount - 1))}
-                    style={styles.stepperMinus}
-                    disabled={peopleCount <= 1}
-                  >
-                    <Minus size={16} color={tokens.colors.ink} strokeWidth={2.2} />
-                  </TouchableOpacity>
+              <View style={styles.stepperContainer}>
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => setPeopleCount(Math.max(1, peopleCount - 1))}
+                  style={[styles.stepperBtn, styles.stepperMinus, peopleCount <= 1 && { opacity: 0.5 }]}
+                  disabled={peopleCount <= 1}
+                  aria-label="Una persona menos"
+                >
+                  <Minus size={16} color={tokens.colors.ink} strokeWidth={2} />
+                </TouchableOpacity>
 
-                  <Text style={styles.stepperValue}>{peopleCount}</Text>
+                <Text style={styles.stepperValue}>{peopleCount}</Text>
 
-                  <TouchableOpacity
-                    activeOpacity={0.7}
-                    onPress={() => setPeopleCount(peopleCount + 1)}
-                    style={styles.stepperPlus}
-                  >
-                    <Plus size={16} color={tokens.colors.surface100} strokeWidth={2.2} />
-                  </TouchableOpacity>
-                </View>
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => setPeopleCount(Math.min(50, peopleCount + 1))}
+                  style={[styles.stepperBtn, styles.stepperPlus]}
+                  aria-label="Una persona más"
+                >
+                  <Plus size={16} color={tokens.colors.surface100} strokeWidth={2} />
+                </TouchableOpacity>
               </View>
             </View>
-
-            {/* Código de referido */}
-            <View style={styles.referralWrapper}>
-              <Input
-                label="Código de referido (opcional)"
-                placeholder="Ej. K7M2X9QA"
-                value={referralCode}
-                onChangeText={setReferralCode}
-                autoCapitalize="characters"
-                maxLength={8}
-                icon={<LinkIcon size={18} color={tokens.colors.faint} strokeWidth={1.8} />}
-              />
-              {codeApplied && (
-                <View style={styles.appliedBadge}>
-                  <Text style={styles.appliedText}>Aplicado</Text>
-                </View>
-              )}
-            </View>
-
-            {/* Tarjeta Total estimado */}
-            <View style={styles.totalCard}>
-              <View>
-                <Text style={styles.totalCalc}>
-                  {peopleCount} {peopleCount === 1 ? 'persona' : 'personas'} × {formattedUnitPrice}
-                </Text>
-                <Text style={styles.totalLabel}>Total estimado</Text>
-              </View>
-              <Text style={styles.totalAmount}>{formattedTotal}</Text>
-            </View>
-
-            {/* Nota de confirmación WhatsApp */}
-            <View style={styles.noteRow}>
-              <MessageCircle size={16} color={tokens.colors.muted} strokeWidth={1.8} />
-              <Text style={styles.noteText}>
-                Confirmamos fecha y pago contigo por WhatsApp.
-              </Text>
-            </View>
-
-            {error && <Text style={styles.errorText}>{error}</Text>}
-
-            {/* Botón de envío */}
-            <Button
-              variant="primary"
-              fullWidth
-              onPress={handleEnviarReserva}
-              loading={submitting}
-              style={styles.submitBtn}
-            >
-              Enviar solicitud de reserva
-            </Button>
           </View>
+
+          {/* Código de referido */}
+          <View style={styles.referralWrapper}>
+            <Input
+              label="Código de referido (opcional)"
+              placeholder="Ej. K7M2X9QA"
+              value={referralCode}
+              onChangeText={setReferralCode}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={8}
+              containerStyle={{ marginBottom: 0 }}
+              style={referralCode ? styles.referralFilled : undefined}
+              icon={<LinkIcon size={20} color={tokens.colors.muted} strokeWidth={1.8} />}
+            />
+            {codeApplied && (
+              <View style={styles.appliedBadge} pointerEvents="none">
+                <Text style={styles.appliedText}>Aplicado</Text>
+              </View>
+            )}
+          </View>
+
+          {/* Total estimado */}
+          <View style={styles.totalCard}>
+            <View>
+              <Text style={styles.totalCalc}>
+                {peopleLabel} × {formattedUnitPrice}
+              </Text>
+              <Text style={styles.totalLabel}>Total estimado</Text>
+            </View>
+            <Text style={styles.totalAmount}>{formattedTotal}</Text>
+          </View>
+
+          {/* Nota */}
+          <View style={styles.noteRow}>
+            <MessageCircle size={16} color={tokens.colors.muted} strokeWidth={1.8} />
+            <Text style={styles.noteText}>Confirmamos fecha y pago contigo por WhatsApp.</Text>
+          </View>
+
+          {error && (
+            <Text style={styles.errorText} role="alert">
+              {error}
+            </Text>
+          )}
+
+          <Button variant="primary" fullWidth onPress={handleEnviarReserva} loading={submitting} style={styles.submitBtn}>
+            Enviar solicitud de reserva
+          </Button>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
+// Medidas de design/app/08-reservar.svg
 const styles = StyleSheet.create({
-  safeArea: {
+  screen: {
     flex: 1,
     backgroundColor: tokens.colors.surface100,
   },
@@ -351,17 +373,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  notFoundTitle: {
+    fontFamily: tokens.typography.frauncesSemiBold,
+    fontSize: 24,
+    lineHeight: 30,
+    color: tokens.colors.brandDark,
+    textAlign: 'center',
+  },
+  notFoundText: {
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 14,
+    lineHeight: 21,
+    color: tokens.colors.muted,
+    textAlign: 'center',
+    marginTop: 8,
+  },
   scrollContent: {
     paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 40,
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    height: 40,
     marginBottom: 20,
-    marginTop: 4,
   },
   backButton: {
     width: 40,
@@ -374,18 +408,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
+    flex: 1,
+    textAlign: 'center',
     fontFamily: tokens.typography.frauncesSemiBold,
     fontSize: 20,
+    lineHeight: 26,
     color: tokens.colors.brandDark,
   },
+  // Tarjeta de 342×84 con miniatura de 60×60
   tourSummaryCard: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     backgroundColor: '#FFFFFF',
     borderRadius: tokens.radii.md,
     borderWidth: 1,
     borderColor: tokens.colors.sand,
-    padding: 12,
+    padding: 11,
     marginBottom: 24,
   },
   thumbWrapper: {
@@ -393,57 +431,61 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 12,
     overflow: 'hidden',
-    marginRight: 12,
+    marginRight: 14,
   },
   summaryInfo: {
     flex: 1,
-    justifyContent: 'center',
+    marginTop: 5,
   },
   summaryTitle: {
     fontFamily: tokens.typography.interSemiBold,
     fontSize: 15,
-    color: tokens.colors.ink,
+    lineHeight: 19,
     fontWeight: '600',
-    marginBottom: 4,
+    color: tokens.colors.ink,
   },
   summaryMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginTop: 4.5,
   },
   summaryRating: {
     fontFamily: tokens.typography.interSemiBold,
     fontSize: 12,
+    lineHeight: 16,
     fontWeight: '600',
     color: tokens.colors.ink,
     marginLeft: 4,
   },
   summaryLocation: {
+    flex: 1,
     fontFamily: tokens.typography.interRegular,
     fontSize: 12,
+    lineHeight: 16,
     color: tokens.colors.muted,
+    marginLeft: 8,
   },
   summaryPrice: {
     fontFamily: tokens.typography.interBold,
-    fontSize: 14,
+    fontSize: 13,
+    lineHeight: 16,
     fontWeight: '700',
     color: tokens.colors.coralInk,
     marginLeft: 8,
   },
-  form: {
-    width: '100%',
-  },
-  peopleFieldWrapper: {
-    marginBottom: 16,
+  field: {
+    marginBottom: 14,
   },
   fieldLabel: {
+    fontFamily: tokens.typography.interSemiBold,
     fontSize: 13,
     fontWeight: '600',
     color: tokens.colors.ink,
-    marginBottom: 6,
-    fontFamily: tokens.typography.interSemiBold,
+    marginBottom: 7.5,
   },
+  // Caja de 56 de alto con el selector a la derecha
   peopleInputContainer: {
-    height: 54,
+    height: 56,
     backgroundColor: '#FFFFFF',
     borderRadius: tokens.radii.md,
     borderWidth: 1,
@@ -451,7 +493,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingLeft: 15,
+    paddingRight: 12,
   },
   peopleCountText: {
     fontFamily: tokens.typography.interRegular,
@@ -461,43 +504,44 @@ const styles = StyleSheet.create({
   stepperContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
   },
-  stepperMinus: {
+  stepperBtn: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: tokens.colors.surface200,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  stepperMinus: {
+    backgroundColor: tokens.colors.surface200,
+  },
+  stepperPlus: {
+    backgroundColor: tokens.colors.brand,
+  },
   stepperValue: {
+    width: 34,
+    textAlign: 'center',
     fontFamily: tokens.typography.interBold,
     fontSize: 17,
     fontWeight: '700',
     color: tokens.colors.ink,
-    minWidth: 14,
-    textAlign: 'center',
-  },
-  stepperPlus: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: tokens.colors.brand,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   referralWrapper: {
     position: 'relative',
+    marginBottom: 18.5,
+  },
+  referralFilled: {
+    fontFamily: tokens.typography.interSemiBold,
   },
   appliedBadge: {
     position: 'absolute',
-    right: 14,
-    top: 38,
+    right: 43,
+    bottom: 14,
+    height: 24,
+    paddingHorizontal: 10,
+    borderRadius: tokens.radii.sm,
     backgroundColor: tokens.colors.brandTint,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    justifyContent: 'center',
   },
   appliedText: {
     fontFamily: tokens.typography.interSemiBold,
@@ -505,47 +549,55 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: tokens.colors.brandDark,
   },
+  // 342×70, radio 16; el total (Fraunces 26) alineado abajo con "Total estimado"
   totalCard: {
-    backgroundColor: tokens.colors.surface200,
-    borderRadius: tokens.radii.md,
-    padding: 16,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 4,
-    marginBottom: 16,
+    alignItems: 'flex-end',
+    backgroundColor: tokens.colors.surface200,
+    borderRadius: tokens.radii.md,
+    paddingHorizontal: 16,
+    paddingTop: 15.5,
+    paddingBottom: 14,
   },
   totalCalc: {
     fontFamily: tokens.typography.interRegular,
     fontSize: 13,
+    lineHeight: 18,
     color: tokens.colors.muted,
-    marginBottom: 2,
   },
   totalLabel: {
     fontFamily: tokens.typography.interSemiBold,
     fontSize: 15,
+    lineHeight: 19,
     fontWeight: '600',
     color: tokens.colors.ink,
+    marginTop: 3.5,
   },
   totalAmount: {
     fontFamily: tokens.typography.frauncesSemiBold,
     fontSize: 26,
+    lineHeight: 32,
     color: tokens.colors.brandDark,
   },
   noteRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 24,
+    marginTop: 14.5,
+    marginBottom: 14,
   },
   noteText: {
+    flex: 1,
     fontFamily: tokens.typography.interRegular,
     fontSize: 12.5,
+    lineHeight: 16,
     color: tokens.colors.muted,
   },
   errorText: {
     color: tokens.colors.coralInk,
     fontSize: 13,
+    lineHeight: 18,
     marginBottom: 12,
     fontFamily: tokens.typography.interRegular,
   },
