@@ -44,3 +44,6 @@
 - [x] F4: Panel del vendedor en la web: tasa de confirmación y comisión por tour (implementado en web/app/panel-vendedor/page.tsx y documentado en INFORME.md)
 - [x] F5: Cuenta, reservas y panel en la app (implementado en A2, A3, A4, A8, A9, A10 y documentado en INFORME.md; Mis Reservas pendiente de diseño)
 - [x] Informe final: design/INFORME.md
+
+## IDEAS PENDIENTES (fuera del diseño)
+- [ ] Visor 360°: "Modo gafas" para visores donde se mete el celular (tipo Cardboard): pantalla dividida en dos, celular en horizontal. Idea del usuario (2026-12-08) para que el vendedor muestre el tour.
