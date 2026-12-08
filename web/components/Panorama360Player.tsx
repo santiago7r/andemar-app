@@ -42,6 +42,13 @@ export default function Panorama360Player({ src, title, variant = 'web', onClose
   // Brújula (variante app): gira con la dirección real de la cámara, sin pasar por el estado de React.
   const compassRef = useRef<SVGGElement>(null);
   const [showHint, setShowHint] = useState(true);
+  // Movimiento que manda la app (variante app): el celular lee su giroscopio de forma nativa y llama
+  // a window.__andemarMotion(giroEnGrados, inclinacionEnGrados). Sirve aunque la página vaya por http,
+  // donde el navegador no entrega el giroscopio. El dedo sigue sumando giro, como en YouTube.
+  const nativeMotion = useRef({ pendingYaw: 0, targetLat: null as number | null });
+  const [hasNativeMotion, setHasNativeMotion] = useState(false);
+  const [nativeMotionOn, setNativeMotionOn] = useState(true);
+  const nativeMotionOnRef = useRef(true);
   const mountRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rendererRef = useRef<Three.WebGLRenderer | null>(null);
@@ -119,6 +126,17 @@ export default function Panorama360Player({ src, title, variant = 'web', onClose
           camera.quaternion.multiply(screenTransform.setFromAxisAngle(zAxis, -screenAngle));
           camera.quaternion.premultiply(yawOffset.setFromAxisAngle(yAxis, deg(gyroYawOffset.current)));
         } else if (!renderer.xr.isPresenting) {
+          const motion = nativeMotion.current;
+          if (motion.pendingYaw !== 0) {
+            // Se reparte en varios cuadros para que el giro se vea suave (llega ~30 veces por segundo)
+            const step = motion.pendingYaw * 0.5;
+            view.current.lon += step;
+            motion.pendingYaw -= step;
+            if (Math.abs(motion.pendingYaw) < 0.001) motion.pendingYaw = 0;
+          }
+          if (motion.targetLat !== null) {
+            view.current.lat += (motion.targetLat - view.current.lat) * 0.3;
+          }
           const { lon, lat } = view.current;
           const phi = THREE.MathUtils.degToRad(90 - lat);
           const theta = THREE.MathUtils.degToRad(lon);
@@ -208,6 +226,29 @@ export default function Panorama360Player({ src, title, variant = 'web', onClose
       video.pause();
     };
   }, [src]);
+
+  // Movimiento nativo de la app: la primera lectura activa el modo (por defecto encendido).
+  useEffect(() => {
+    if (variant !== 'app') return;
+    const w = window as unknown as { __andemarMotion?: (yawDeg: number, latDeg: number) => void };
+    w.__andemarMotion = (yawDeg, latDeg) => {
+      if (!Number.isFinite(yawDeg) || !Number.isFinite(latDeg)) return;
+      setHasNativeMotion(true);
+      if (!nativeMotionOnRef.current) return;
+      nativeMotion.current.pendingYaw += yawDeg;
+      nativeMotion.current.targetLat = Math.max(-85, Math.min(85, latDeg));
+    };
+    return () => {
+      delete w.__andemarMotion;
+    };
+  }, [variant]);
+
+  const toggleNativeMotion = useCallback(() => {
+    const next = !nativeMotionOnRef.current;
+    nativeMotionOnRef.current = next;
+    setNativeMotionOn(next);
+    nativeMotion.current = { pendingYaw: 0, targetLat: null };
+  }, []);
 
   // Qué puede hacer este equipo: giroscopio (celular) y VR con WebXR.
   useEffect(() => {
@@ -322,6 +363,8 @@ export default function Panorama360Player({ src, title, variant = 'web', onClose
       return;
     }
     view.current.lon = start.lon + dx;
+    // Con el movimiento del celular, arriba/abajo lo decide la inclinación
+    if (hasNativeMotion && nativeMotionOnRef.current) return;
     view.current.lat = Math.max(-85, Math.min(85, start.lat + dy));
   };
 
@@ -426,8 +469,10 @@ export default function Panorama360Player({ src, title, variant = 'web', onClose
           title={title}
           compassRef={compassRef}
           showHint={showHint && status === 'ready'}
-          gyroOn={gyroOn}
+          gyroOn={gyroOn || (hasNativeMotion && nativeMotionOn)}
           canUseGyro={canUseGyro}
+          nativeMotion={hasNativeMotion}
+          onToggleNativeMotion={toggleNativeMotion}
           xrSupported={xrSupported}
           vrActive={vrActive}
           isPlaying={isPlaying}
@@ -545,6 +590,9 @@ interface AppChromeProps {
   showHint: boolean;
   gyroOn: boolean;
   canUseGyro: boolean;
+  /** La app manda el giroscopio del celular: el botón lo enciende y apaga */
+  nativeMotion: boolean;
+  onToggleNativeMotion: () => void;
   xrSupported: boolean;
   vrActive: boolean;
   isPlaying: boolean;
@@ -571,6 +619,8 @@ function AppChrome({
   showHint,
   gyroOn,
   canUseGyro,
+  nativeMotion,
+  onToggleNativeMotion,
   xrSupported,
   vrActive,
   isPlaying,
@@ -602,7 +652,9 @@ function AppChrome({
   // Con WebXR: Modo VR real. Sin WebXR pero con giroscopio (lo normal en el celular): mirar moviéndolo.
   const secondary = xrSupported
     ? { label: vrActive ? 'Salir de VR' : 'Modo VR', icon: <RectangleGoggles size={20} />, onClick: onToggleVR, pressed: vrActive }
-    : canUseGyro
+    : nativeMotion
+      ? { label: 'Giroscopio', icon: <Smartphone size={20} />, onClick: onToggleNativeMotion, pressed: gyroOn }
+      : canUseGyro
       ? { label: 'Giroscopio', icon: <Smartphone size={20} />, onClick: onToggleGyro, pressed: gyroOn }
       : null;
 

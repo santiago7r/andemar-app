@@ -45,7 +45,11 @@ export default function RootLayout() {
       <Stack.Screen name="bienvenida" options={{ headerShown: false }} />
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="tour/[id]" options={{ headerShown: false }} />
-      <Stack.Screen name="tour/[id]/visor-360" options={{ headerShown: false }} />
+      {/* En el visor se arrastra para mirar: el gesto de volver deslizando desde el borde lo cerraba */}
+      <Stack.Screen
+        name="tour/[id]/visor-360"
+        options={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false }}
+      />
       <Stack.Screen name="tour/[id]/reservar" options={{ headerShown: false }} />
       <Stack.Screen name="reserva-enviada" options={{ headerShown: false }} />
       <Stack.Screen name="registro" options={{ headerShown: false }} />
