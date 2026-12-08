@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  SafeAreaView,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
@@ -24,6 +23,7 @@ import {
 } from 'lucide-react-native';
 import { tokens } from '../lib/tokens';
 import { supabase } from '../lib/supabase';
+import { SITE_URL } from '../lib/site';
 import type { UserRole } from '../lib/types';
 import Button from '../components/Button';
 import Input from '../components/Input';
@@ -42,7 +42,6 @@ export default function RegistroScreen() {
   const [referralCode, setReferralCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pendingConfirmation, setPendingConfirmation] = useState(false);
 
   useEffect(() => {
     if (params.role === 'seller') {
@@ -58,48 +57,49 @@ export default function RegistroScreen() {
       setError('Completa todos los campos. La contraseña debe tener al menos 6 caracteres.');
       return;
     }
-
-    setLoading(true);
-    const { data, error: signUpError } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        data: {
-          full_name: fullName.trim(),
-          role,
-          referred_by_code: role === 'traveler' && referralCode.trim() ? referralCode.trim().toUpperCase() : null,
-        },
-      },
-    });
-    setLoading(false);
-
-    if (signUpError) {
-      setError(signUpError.message);
+    if (!SITE_URL) {
+      setError('Falta EXPO_PUBLIC_SITE_URL en la configuración de la app.');
       return;
     }
 
-    if (!data.session) {
-      setPendingConfirmation(true);
+    setLoading(true);
+    const cleanEmail = email.trim().toLowerCase();
+
+    // La cuenta la crea la web (/api/auth/registro), igual que en el registro web: así se guarda
+    // el vendedor que refirió al viajero y el código de referido sale con el mismo formato.
+    try {
+      const res = await fetch(`${SITE_URL}/api/auth/registro`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: cleanEmail,
+          password,
+          role,
+          referralCode: role === 'traveler' && referralCode.trim() ? referralCode.trim().toUpperCase() : undefined,
+        }),
+      });
+      const result = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok || result.error) {
+        setLoading(false);
+        setError(result.error ?? 'No se pudo crear la cuenta. Intenta de nuevo.');
+        return;
+      }
+    } catch {
+      setLoading(false);
+      setError('No pudimos conectar con Andemar. Revisa tu conexión e intenta de nuevo.');
+      return;
+    }
+
+    // Cuenta creada: se inicia sesión de una vez
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+    setLoading(false);
+    if (signInError) {
+      router.replace('/iniciar-sesion');
       return;
     }
 
     router.replace(role === 'seller' ? '/panel-vendedor' : '/');
-  }
-
-  if (pendingConfirmation) {
-    return (
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.confirmationContainer}>
-          <Text style={styles.title}>Revisa tu correo</Text>
-          <Text style={styles.subtitle}>
-            Te enviamos un enlace de confirmación a {email.trim()}. Después de confirmarlo, inicia sesión.
-          </Text>
-          <Button variant="primary" fullWidth onPress={() => router.replace('/iniciar-sesion')}>
-            Ir a iniciar sesión
-          </Button>
-        </View>
-      </SafeAreaView>
-    );
   }
 
   const isTraveler = role === 'traveler';
@@ -307,11 +307,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 24,
     flexGrow: 1,
-  },
-  confirmationContainer: {
-    padding: 24,
-    flex: 1,
-    justifyContent: 'center',
   },
   topBar: {
     flexDirection: 'row',

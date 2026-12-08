@@ -24,8 +24,7 @@ import {
 } from 'lucide-react-native';
 import { tokens } from '../../../lib/tokens';
 import { supabase } from '../../../lib/supabase';
-
-const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL?.replace(/\/$/, '') || '';
+import { SITE_URL } from '../../../lib/site';
 import type { Tour } from '../../../lib/types';
 import Input from '../../../components/Input';
 import Button from '../../../components/Button';
