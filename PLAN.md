@@ -3,29 +3,29 @@
 Marca cada tarea con `[x]` al terminarla. Las etapas van en orden: no empieces la Etapa 5 sin ventas reales.
 
 ## Etapa 0 — Cerrar lo que ya está hecho
-- [ ] Revisar visualmente las 7 pantallas web (W1–W7) contra su PNG a 1440 px y corregir diferencias
-- [ ] Revisar visualmente las 10 pantallas de la app (A1–A10) contra su PNG a 390×844 y corregir diferencias
-- [ ] Aplicar en Supabase la migración `supabase/migrations/20261031_referral_system.sql` (manual, en el SQL Editor)
-- [ ] Decidir qué hacer con los cambios sin commit en `mobile/package-lock.json` y `web/next-env.d.ts`
-- [ ] Pasar `npx tsc --noEmit` y `npm run lint` sin errores en `web/` y `mobile/`
-- [ ] Abrir el PR de `diseno-figma` a `main` y unirlo
+- [x] Revisar visualmente las 7 pantallas web (W1–W7) contra su PNG a 1440 px y corregir diferencias
+- [x] Revisar visualmente las 10 pantallas de la app (A1–A10) contra su PNG a 390×844 y corregir diferencias
+- [x] Aplicar en Supabase la migración `supabase/migrations/20261031_referral_system.sql` (manual, en el SQL Editor) — según el usuario, ya aplicada
+- [x] Decidir qué hacer con los cambios sin commit en `mobile/package-lock.json` y `web/next-env.d.ts`
+- [x] Pasar `npx tsc --noEmit` y `npm run lint` sin errores en `web/` y `mobile/` (la app no tiene script de lint; en web, `.next/dev/types` viejo da un aviso falso que desaparece al correr `npm run dev`)
+- [x] Abrir el PR de `diseno-figma` a `main` y unirlo (PR #1; luego PR #2 con admin y Explorar)
 
 ## Etapa 1 — Publicar la web y vender
-- [ ] Publicar la web en Vercel con las variables de entorno de producción
+- [x] Publicar la web en Vercel con las variables de entorno de producción (https://andemar-app.vercel.app, sin Wompi todavía)
 - [ ] Conectar el dominio propio
 - [ ] Pasar Wompi a llaves de producción y `WOMPI_API_URL` de producción
 - [ ] Configurar el webhook de Wompi: `https://<dominio>/api/wompi/webhook`
 - [ ] Hacer una compra real de punta a punta y confirmar que la reserva queda `confirmed` y la comisión aparece en el panel
 - [ ] Cargar los tours reales desde `/admin`, con fotos y videos 360° reales
 - [ ] Publicar los términos y condiciones, la política de tratamiento de datos (Ley 1581) y la política de cancelación
-- [ ] Quitar la página `/dev/componentes`
+- [ ] Quitar la página `/dev/componentes` (ya da 404 en producción; falta borrarla)
 - [ ] Poner título y descripción a cada página para Google
 - [ ] Conectar una analítica básica
 - [ ] (Opcional) Login con Google
 
 ## Etapa 2 — Completar la app
-- [ ] Diseñar en Figma la pantalla "Mis reservas" de la app
-- [ ] Programar "Mis reservas" y conectarla a la pestaña "Reservas" y al botón "Ver mis reservas"
+- [x] Diseñar en Figma la pantalla "Mis reservas" de la app
+- [x] Programar "Mis reservas" y conectarla a la pestaña "Reservas" y al botón "Ver mis reservas"
 - [ ] Decidir cómo se paga desde la app (checkout de Wompi de la web o solicitud por WhatsApp) e implementarlo
 - [ ] Configurar `EXPO_PUBLIC_SITE_URL` con el dominio real
 - [ ] Quitar la pantalla `mobile/app/dev-componentes.tsx`
