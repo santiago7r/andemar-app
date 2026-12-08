@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ArrowLeft,
   Compass,
@@ -30,6 +31,7 @@ import Input from '../components/Input';
 export default function RegistroScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ role?: string }>();
+  const insets = useSafeAreaInsets();
 
   const [role, setRole] = useState<UserRole>(
     params.role === 'seller' ? 'seller' : 'traveler'
@@ -103,12 +105,20 @@ export default function RegistroScreen() {
   const isTraveler = role === 'traveler';
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.safeArea}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={[
+            styles.scrollContent,
+            // Márgenes reales del teléfono; en el diseño (390×844) la barra empieza 21 pt bajo la de estado
+            // y "¿Ya tienes cuenta?" queda 11 pt sobre la zona del indicador de inicio.
+            { paddingTop: insets.top + 21, paddingBottom: Math.max(insets.bottom, 34) + 11 },
+          ]}
+          keyboardShouldPersistTaps="handled"
+        >
           {/* Barra superior con botón atrás y selector de rol */}
           <View style={styles.topBar}>
             <TouchableOpacity
@@ -285,7 +295,7 @@ export default function RegistroScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -296,8 +306,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 40,
+    flexGrow: 1,
   },
   confirmationContainer: {
     padding: 24,
@@ -308,8 +317,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    marginBottom: 20,
-    marginTop: 4,
+    marginBottom: 25,
   },
   backButton: {
     width: 40,
@@ -345,14 +353,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   header: {
-    marginBottom: 24,
+    marginBottom: 15,
   },
   title: {
     fontFamily: tokens.typography.frauncesSemiBold,
     fontSize: 28,
     lineHeight: 34,
     color: tokens.colors.brandDark,
-    marginBottom: 8,
+    marginBottom: 4,
   },
   subtitle: {
     fontFamily: tokens.typography.interRegular,
@@ -402,12 +410,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 14,
     lineHeight: 16,
+    paddingHorizontal: 50,
   },
   loginRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: 'auto',
   },
   loginQuestion: {
     fontFamily: tokens.typography.interRegular,
