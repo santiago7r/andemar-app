@@ -111,7 +111,8 @@ export default function AdminBookingsTab({ onCountsChange }: { onCountsChange?: 
   }, [onCountsChange]);
 
   useEffect(() => {
-    load();
+    // Se carga en un callback (no dentro del cuerpo del efecto) para no encadenar renders
+    void Promise.resolve().then(load);
   }, [load]);
 
   async function changeStatus(booking: AdminBooking, status: BookingStatus) {

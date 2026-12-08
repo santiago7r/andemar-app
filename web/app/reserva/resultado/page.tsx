@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { applyTransaction, fetchTransaction } from '@/lib/wompi';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
-import type { Tour } from '@/lib/types';
 
 export const revalidate = 0;
 

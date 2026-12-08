@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
 import tokens from '@/lib/tokens';
 import type { Video360Source } from '@/lib/video';
@@ -19,7 +20,7 @@ type VisorMessage = { type: 'close' } | { type: 'reserve'; tourId: string; tourS
  * Avisa a la app que abrió este visor. En el teléfono la página vive en un WebView
  * (window.ReactNativeWebView); en la versión web de la app, dentro de un iframe.
  */
-function sendToApp(message: VisorMessage) {
+function sendToApp(message: VisorMessage, goToTour: (slug: string) => void) {
   const payload = JSON.stringify({ source: 'andemar-visor', ...message });
   const rn = (window as unknown as { ReactNativeWebView?: { postMessage: (data: string) => void } }).ReactNativeWebView;
   if (rn) {
@@ -28,7 +29,7 @@ function sendToApp(message: VisorMessage) {
     window.parent.postMessage(payload, '*');
   } else if (message.type === 'reserve') {
     // Abierta directamente en un navegador: se reserva en la página web
-    window.location.href = `/tours/${message.tourSlug}`;
+    goToTour(message.tourSlug);
   } else {
     window.history.back();
   }
@@ -44,8 +45,10 @@ export default function AppVisor({ tourId, tourSlug, title, source }: AppVisorPr
     };
   }, []);
 
-  const close = () => sendToApp({ type: 'close' });
-  const reserve = () => sendToApp({ type: 'reserve', tourId, tourSlug });
+  const router = useRouter();
+  const goToTour = (slug: string) => router.push(`/tours/${slug}`);
+  const close = () => sendToApp({ type: 'close' }, goToTour);
+  const reserve = () => sendToApp({ type: 'reserve', tourId, tourSlug }, goToTour);
 
   return (
     <div style={{ position: 'fixed', inset: 0, backgroundColor: '#10352F', overflow: 'hidden' }}>

@@ -120,7 +120,11 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
             </a>
 
             <Link
-              href={firstTour ? `/tours/${firstTour.slug}` : '#tours'}
+              href={
+                firstTour
+                  ? `/tours/${firstTour.slug}${refCode ? `?ref=${encodeURIComponent(refCode)}` : ''}`
+                  : '#tours'
+              }
               style={{
                 backgroundColor: 'transparent',
                 color: tokens.colors.brandDark,
@@ -181,6 +185,7 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
             featuredTourTitle={firstTour ? firstTour.title : 'Parque Tayrona · 3 días'}
             featuredTourPrice={firstTour ? firstTour.price_cop : 450000}
             featuredTourSlug={firstTour ? firstTour.slug : 'parque-tayrona'}
+            refCode={refCode}
           />
         </div>
       </section>
@@ -262,7 +267,7 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
         {filteredTours.length > 0 ? (
           <div className="grid-3" style={{ gap: '24px' }}>
             {filteredTours.map((tour) => (
-              <TourCard key={tour.id} tour={tour} />
+              <TourCard key={tour.id} tour={tour} refCode={refCode} />
             ))}
           </div>
         ) : (

@@ -13,9 +13,12 @@ import TourCoverIllustration from './TourCoverIllustration';
 interface TourCardProps {
   tour: Tour;
   style?: React.CSSProperties;
+  /** Código de referido con el que llegó la persona (?ref=): se pasa al tour para que la reserva cuente para el vendedor */
+  refCode?: string;
 }
 
-export function TourCard({ tour, style }: TourCardProps) {
+export function TourCard({ tour, style, refCode }: TourCardProps) {
+  const tourHref = refCode ? `/tours/${tour.slug}?ref=${encodeURIComponent(refCode)}` : `/tours/${tour.slug}`;
   const [isFavorite, setIsFavorite] = useState(false);
 
   const formattedPrice = formatCOP(tour.price_cop);
@@ -110,7 +113,7 @@ export function TourCard({ tour, style }: TourCardProps) {
         </div>
 
         {/* Título */}
-        <Link href={`/tours/${tour.slug}`} style={{ textDecoration: 'none' }}>
+        <Link href={tourHref} style={{ textDecoration: 'none' }}>
           <h3
             style={{
               margin: '0 0 6px 0',
@@ -172,7 +175,7 @@ export function TourCard({ tour, style }: TourCardProps) {
           </div>
 
           <Link
-            href={`/tours/${tour.slug}`}
+            href={tourHref}
             aria-label={`Ver tour ${tour.title}`}
             style={{
               width: '48px',

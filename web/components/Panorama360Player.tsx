@@ -1,10 +1,13 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Play, Pause, RectangleGoggles, Smartphone, LoaderCircle, X, RefreshCw } from 'lucide-react';
 import type * as Three from 'three';
 import tokens from '@/lib/tokens';
 
+
+// Valor que no cambia mientras la página está abierta (para useSyncExternalStore)
+const noopSubscribe = () => () => {};
 interface Panorama360PlayerProps {
   /** URL de un video 360° equirectangular (MP4/WebM). El servidor debe permitir CORS. */
   src: string;
@@ -66,7 +69,12 @@ export default function Panorama360Player({ src, title, variant = 'web', onClose
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [gyroOn, setGyroOn] = useState(false);
-  const [canUseGyro, setCanUseGyro] = useState(false);
+  // Solo en el navegador (en el servidor es false): así no cambia el HTML de la primera carga
+  const canUseGyro = useSyncExternalStore(
+    noopSubscribe,
+    () => 'DeviceOrientationEvent' in window && navigator.maxTouchPoints > 0,
+    () => false
+  );
   const [vrActive, setVrActive] = useState(false);
   const [xrSupported, setXrSupported] = useState(false);
 
@@ -252,7 +260,6 @@ export default function Panorama360Player({ src, title, variant = 'web', onClose
 
   // Qué puede hacer este equipo: giroscopio (celular) y VR con WebXR.
   useEffect(() => {
-    setCanUseGyro(typeof window !== 'undefined' && 'DeviceOrientationEvent' in window && navigator.maxTouchPoints > 0);
     navigator.xr
       ?.isSessionSupported('immersive-vr')
       .then(setXrSupported)

@@ -8,22 +8,14 @@ import Chip from '@/components/Chip';
 import Badge360 from '@/components/Badge360';
 import Badge from '@/components/Badge';
 import TourCard from '@/components/TourCard';
-import TourCoverIllustration from '@/components/TourCoverIllustration';
 import Logo from '@/components/Logo';
 import { Tour } from '@/lib/types';
 import {
   User,
   Mail,
   Lock,
-  Search,
-  Eye,
-  Check,
   Shield,
   Copy,
-  Heart,
-  Star,
-  MapPin,
-  ArrowRight,
   Compass,
 } from 'lucide-react';
 

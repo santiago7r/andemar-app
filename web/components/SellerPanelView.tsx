@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import { Compass, Copy, CheckCheck, MessageCircle, Link2 } from 'lucide-react';
 import tokens from '@/lib/tokens';
 import { formatCOP } from '@/lib/format';
@@ -55,15 +55,19 @@ const eyebrow: React.CSSProperties = {
 const cardBorder = `1px solid ${tokens.colors.sand}`;
 
 // Vista del panel de vendedor (W7). Solo presenta datos: la carga y el control de acceso viven en app/panel-vendedor/page.tsx.
+// Valor que no cambia mientras la página está abierta (para useSyncExternalStore)
+const noopSubscribe = () => () => {};
+
 export default function SellerPanelView({ profile, sales, tours }: SellerPanelViewProps) {
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedTourId, setCopiedTourId] = useState<string | null>(null);
-  const [origin, setOrigin] = useState('');
-
-  useEffect(() => {
-    setOrigin(window.location.origin);
-  }, []);
+  // El dominio solo se conoce en el navegador; en el servidor queda vacío
+  const origin = useSyncExternalStore(
+    noopSubscribe,
+    () => window.location.origin,
+    () => ''
+  );
 
   // Métricas reales a partir de las reservas referidas
   const confirmedSales = sales.filter((s) => s.status === 'confirmed');

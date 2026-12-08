@@ -90,7 +90,7 @@ export default function RegistroForm({ initialRole = 'traveler' }: { initialRole
         {/* Pestaña Viajero */}
         <Link
           href="/registro?rol=viajero"
-          onClick={(e) => {
+          onClick={() => {
             setRole('traveler');
           }}
           style={{
@@ -134,7 +134,7 @@ export default function RegistroForm({ initialRole = 'traveler' }: { initialRole
         {/* Pestaña Vendedor */}
         <Link
           href="/registro?rol=vendedor"
-          onClick={(e) => {
+          onClick={() => {
             setRole('seller');
           }}
           style={{

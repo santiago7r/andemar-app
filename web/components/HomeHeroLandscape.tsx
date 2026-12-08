@@ -8,12 +8,15 @@ import { Check, Star } from 'lucide-react';
 import Link from 'next/link';
 
 interface HomeHeroLandscapeProps {
+  /** Código de referido (?ref=) que se pasa al tour */
+  refCode?: string;
   featuredTourPrice?: number;
   featuredTourTitle?: string;
   featuredTourSlug?: string;
 }
 
 export default function HomeHeroLandscape({
+  refCode,
   featuredTourPrice = 450000,
   featuredTourTitle = 'Parque Tayrona · 3 días',
   featuredTourSlug = 'parque-tayrona',
@@ -152,7 +155,7 @@ export default function HomeHeroLandscape({
 
       {/* Tarjeta flotante inferior */}
       <Link
-        href={`/tours/${featuredTourSlug}`}
+        href={`/tours/${featuredTourSlug}${refCode ? `?ref=${encodeURIComponent(refCode)}` : ''}`}
         style={{
           position: 'absolute',
           bottom: '28px',
