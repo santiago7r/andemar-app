@@ -147,7 +147,11 @@ export default function ReservarScreen() {
           ref: referralCode.trim() || null,
         }),
       });
-      const result = (await res.json().catch(() => ({}))) as { error?: string; checkoutUrl?: string };
+      const result = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        checkoutUrl?: string;
+        bookingId?: string;
+      };
 
       if (!res.ok || result.error) {
         setSubmitting(false);
@@ -166,12 +170,12 @@ export default function ReservarScreen() {
       router.push({
         pathname: '/reserva-enviada',
         params: {
+          bookingId: result.bookingId ?? '',
           tourTitle: tour?.title,
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
           peopleCount: peopleCount.toString(),
           totalAmount: totalAmount.toString(),
-          tourCategory: tour?.category,
         },
       });
     } catch {
