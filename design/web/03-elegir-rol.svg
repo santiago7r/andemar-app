@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1058" viewBox="0 0 1440 1058" fill="none">
+  <title>Andemar · Web · Elegir rol</title>
+  <defs>
+    <clipPath id="Recorte-ilustracion-vendedor"><path d="M760,308 H1292 A28,28 0 0 1 1320,336 V476 H732 V336 A28,28 0 0 1 760,308 Z"/></clipPath>
+  </defs>
+  <rect id="Fondo" x="0" y="0" width="1440" height="1058" fill="#FBF8F3"/>
+  <g id="Barra-de-navegacion">
+    <rect id="Fondo-2" x="0" y="0" width="1440" height="76" fill="#FBF8F3"/>
+    <line id="Borde" x1="0" y1="76" x2="1440" y2="76" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Logo">
+      <g id="Isotipo">
+        <circle id="Fondo-3" cx="136.12" cy="38" r="16.12" fill="#1B4D3E"/>
+        <g id="Trazo" transform="translate(125.07 25.21) scale(0.35)">
+          <path d="M4,40 C14,20 22,20 32,34 C42,20 50,20 60,40 C60,50 46,52 32,48 C18,52 4,50 4,40 Z" fill="#FBF8F3"/>
+        </g>
+      </g>
+      <text id="Andemar" x="162.24" y="46.58" font-family="Fraunces" font-size="26" font-weight="600" fill="#1B4D3E">Andemar</text>
+    </g>
+    <g id="Acciones">
+      <text x="1008.3" y="43.1" font-family="Inter" font-size="14" font-weight="400" fill="#4A5A52">¿Ya tienes cuenta?</text>
+      <g id="Boton-Iniciar-sesion">
+        <rect id="Fondo-4" x="1152.75" y="16.75" width="166.5" height="42.5" rx="21.25" fill="none" stroke="#1B4D3E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="1188.09" y="43.46" font-family="Inter" font-size="15" font-weight="600" fill="#1B4D3E">Iniciar sesión</text>
+      </g>
+    </g>
+  </g>
+  <text id="Antetitulo" x="664.34" y="148" font-family="Inter" font-size="12" font-weight="700" letter-spacing="1.6" fill="#C73E1D">CREAR CUENTA</text>
+  <g id="Titulo-de-seccion">
+    <text x="359.66" y="208.97" font-family="Fraunces" font-size="48" font-weight="600" fill="#1B4D3E">Elige cómo vas a usar Andemar</text>
+  </g>
+  <g id="Subtitulo">
+    <text x="403.94" y="263.19" font-family="Inter" font-size="17" font-weight="400" fill="#4A5A52">Tu rol define lo que verás al entrar: tours para reservar o un panel para vender.</text>
+  </g>
+  <g id="Tarjeta-viajero">
+    <rect id="Fondo-5" x="120.5" y="308.5" width="587" height="551" rx="27.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Ilustracion">
+      <path id="Cielo" d="M148,309 H680 A27,27 0 0 1 707,336 V477 H121 V336 A27,27 0 0 1 148,309 Z" fill="#D6ECEF"/>
+      <circle id="Sol-halo" cx="589.8" cy="376.2" r="33.6" fill="#D9A441" opacity="0.28"/>
+      <circle id="Sol" cx="589.8" cy="376.2" r="20.16" fill="#D9A441"/>
+      <path id="Selva" d="M 121 426.6 C 167.88 396.36 214.76 382.92 261.64 386.28 C 308.52 389.64 331.96 369.48 384.7 366.12 C 437.44 362.76 472.6 393 531.2 409.8 L 531.2 429.96 L 121 429.96 Z" fill="#1B4D3E"/>
+      <rect id="Mar" x="121" y="409.8" width="586" height="67.2" fill="#0E7C90"/>
+      <path id="Ola" d="M179.6,429.96 q23.44,-5.04 46.88,0 t46.88,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Ola-2" d="M367.12,440.04 q29.3,-5.04 58.6,0 t58.6,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Ola-3" d="M531.2,424.92 q20.51,-5.04 41.02,0 t41.02,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Orilla" d="M 121 460.2 C 238.2 450.12 331.96 465.24 449.16 456.84 C 566.36 448.44 648.4 460.2 707 453.48 L 707 477 L 121 477 Z" fill="#EAD5A2"/>
+    </g>
+    <circle id="Icono-fondo" cx="176" cy="476" r="28" fill="#0E7C90" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Icono-compass" transform="translate(163 463) scale(1.08)">
+      <path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M15.8 8.2l-2 5.6-5.6 2 2-5.6z" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text id="Titulo" x="160" y="552" font-family="Fraunces" font-size="32" font-weight="600" fill="#1B4D3E">Soy viajero</text>
+    <g id="Descripcion">
+      <text x="160" y="587.82" font-family="Inter" font-size="16" font-weight="400" fill="#4A5A52">Explora tours, míralos en 360° y envía tu solicitud de reserva.</text>
+    </g>
+    <circle id="Check-fondo" cx="171" cy="654" r="11" fill="#E3F1F3"/>
+    <g id="Icono-check" transform="translate(165 648) scale(0.5)">
+      <path d="M20 6L9 17l-5-5" fill="none" stroke="#0E7C90" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="192" y="659.46" font-family="Inter" font-size="15" font-weight="500" fill="#1E2A24">Video 360° de cada destino</text>
+    <circle id="Check-fondo-2" cx="171" cy="686" r="11" fill="#E3F1F3"/>
+    <g id="Icono-check-2" transform="translate(165 680) scale(0.5)">
+      <path d="M20 6L9 17l-5-5" fill="none" stroke="#0E7C90" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="192" y="691.46" font-family="Inter" font-size="15" font-weight="500" fill="#1E2A24">Reserva sin pago anticipado</text>
+    <circle id="Check-fondo-3" cx="171" cy="718" r="11" fill="#E3F1F3"/>
+    <g id="Icono-check-3" transform="translate(165 712) scale(0.5)">
+      <path d="M20 6L9 17l-5-5" fill="none" stroke="#0E7C90" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="192" y="723.46" font-family="Inter" font-size="15" font-weight="500" fill="#1E2A24">Sigue el estado de tus reservas</text>
+    <g id="Boton-Crear-cuenta-de-viajero">
+      <rect id="Fondo-6" x="160" y="764" width="508" height="56" rx="28" fill="#0E7C90"/>
+      <text x="323.98" y="797.82" font-family="Inter" font-size="16" font-weight="600" fill="#FBF8F3">Crear cuenta de viajero</text>
+    </g>
+  </g>
+  <g id="Tarjeta-vendedor">
+    <rect id="Fondo-7" x="732" y="308" width="588" height="552" rx="28" fill="#1B4D3E"/>
+    <g id="Ilustracion-2" clip-path="url(#Recorte-ilustracion-vendedor)">
+      <rect id="Cielo-2" x="732" y="308" width="588" height="168" fill="#1B4D3E"/>
+      <g id="Paisaje">
+        <circle id="Sol-halo-2" cx="1225.92" cy="341.6" r="37.4" fill="#D9A441" opacity="0.16"/>
+        <circle id="Sol-2" cx="1225.92" cy="341.6" r="22" fill="#D9A441"/>
+        <path id="Cordillera-lejana" d="M 732 432.32 C 779.04 402.08 826.08 375.2 890.76 385.28 C 949.56 395.36 973.08 358.4 1043.64 351.68 C 1114.2 344.96 1149.48 375.2 1208.28 381.92 C 1255.32 386.96 1290.6 375.2 1320 371.84 L 1320 439.04 L 732 439.04 Z" fill="#2F6F5B"/>
+        <path id="Cordillera-media" d="M 732 442.4 C 802.56 412.16 873.12 402.08 937.8 413.84 C 1008.36 425.6 1067.16 392 1137.72 398.72 C 1208.28 405.44 1267.08 418.88 1320 408.8 L 1320 442.4 L 732 442.4 Z" fill="#25604D"/>
+        <rect id="Mar-2" x="732" y="428.96" width="588" height="48.04" fill="#0E7C90"/>
+        <path id="Cabo" d="M 732 405.44 C 773.16 400.4 826.08 408.8 879 420.56 C 902.52 425.6 920.16 428.96 931.92 430.64 L 732 430.64 Z" fill="#143F36"/>
+        <rect id="Reflejo" x="1178.88" y="435.68" width="94.08" height="3" rx="1.5" fill="#D9A441" opacity="0.55"/>
+        <rect id="Reflejo-2" x="1205.34" y="444.92" width="64.68" height="3" rx="1.5" fill="#D9A441" opacity="0.47"/>
+        <rect id="Reflejo-3" x="1161.24" y="454.16" width="117.6" height="3" rx="1.5" fill="#D9A441" opacity="0.39"/>
+        <rect id="Reflejo-4" x="1214.16" y="463.4" width="41.16" height="3" rx="1.5" fill="#D9A441" opacity="0.31"/>
+        <path id="Ola-4" d="M1026,442.4 q11.76,-3.02 23.52,0 t23.52,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+        <path id="Ola-5" d="M908.4,459.2 q14.7,-3.02 29.4,0 t29.4,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+        <path id="Ola-6" d="M1143.6,452.48 q11.76,-3.02 23.52,0 t23.52,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+        <path id="Ola-7" d="M767.28,465.92 q13.23,-3.02 26.46,0 t26.46,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+      </g>
+    </g>
+    <circle id="Icono-fondo-2" cx="788" cy="476" r="28" fill="#FF6B4A" stroke="#1B4D3E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Icono-percent" transform="translate(775 463) scale(1.08)">
+      <path d="M19 5L5 19" fill="none" stroke="#1E2A24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M7.5 4.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill="none" stroke="#1E2A24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M16.5 13.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill="none" stroke="#1E2A24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text id="Titulo-2" x="772" y="552" font-family="Fraunces" font-size="32" font-weight="600" fill="#FBF8F3">Soy vendedor</text>
+    <g id="Descripcion-2">
+      <text x="772" y="587.82" font-family="Inter" font-size="16" font-weight="400" fill="#BFD3CB">Comparte tu código y gana comisión por cada reserva confirmada.</text>
+    </g>
+    <circle id="Check-fondo-4" cx="783" cy="654" r="11" fill="#D9A441"/>
+    <g id="Icono-check-4" transform="translate(777 648) scale(0.5)">
+      <path d="M20 6L9 17l-5-5" fill="none" stroke="#1E2A24" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="804" y="659.46" font-family="Inter" font-size="15" font-weight="500" fill="#FBF8F3">Código y enlace propios</text>
+    <circle id="Check-fondo-5" cx="783" cy="686" r="11" fill="#D9A441"/>
+    <g id="Icono-check-5" transform="translate(777 680) scale(0.5)">
+      <path d="M20 6L9 17l-5-5" fill="none" stroke="#1E2A24" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="804" y="691.46" font-family="Inter" font-size="15" font-weight="500" fill="#FBF8F3">Hasta 15 % por reserva confirmada</text>
+    <circle id="Check-fondo-6" cx="783" cy="718" r="11" fill="#D9A441"/>
+    <g id="Icono-check-6" transform="translate(777 712) scale(0.5)">
+      <path d="M20 6L9 17l-5-5" fill="none" stroke="#1E2A24" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="804" y="723.46" font-family="Inter" font-size="15" font-weight="500" fill="#FBF8F3">Panel con tus ventas en vivo</text>
+    <g id="Boton-Crear-cuenta-de-vendedor">
+      <rect id="Fondo-8" x="772" y="764" width="508" height="56" rx="28" fill="#FF6B4A"/>
+      <text x="925.12" y="797.82" font-family="Inter" font-size="16" font-weight="600" fill="#1E2A24">Crear cuenta de vendedor</text>
+    </g>
+  </g>
+  <g id="Enlace">
+    <text x="606.65" y="909.46" font-family="Inter" font-size="15" font-weight="400" fill="#4A5A52">¿Ya tienes cuenta?</text>
+    <text x="743.48" y="909.46" font-family="Inter" font-size="15" font-weight="600" fill="#0E7C90">Inicia sesión</text>
+  </g>
+  <g id="Pie-simple">
+    <line x1="120" y1="990" x2="1320" y2="990" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="120" y="1026" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">© 2026 Andemar. Todos los derechos reservados.</text>
+    <text x="1182.25" y="1026" font-family="Inter" font-size="13" font-weight="500" fill="#4A5A52">Términos y privacidad</text>
+  </g>
+</svg>

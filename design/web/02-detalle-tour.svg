@@ -1,0 +1,391 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="2263" viewBox="0 0 1440 2263" fill="none">
+  <title>Andemar · Web · Detalle del tour</title>
+  <defs>
+    <clipPath id="Recorte-portada"><path d="M148,140 H812 A28,28 0 0 1 840,168 V552 A28,28 0 0 1 812,580 H148 A28,28 0 0 1 120,552 V168 A28,28 0 0 1 148,140 Z"/></clipPath>
+    <clipPath id="Recorte-video"><path d="M144,1078 H816 A24,24 0 0 1 840,1102 V1459 A24,24 0 0 1 816,1483 H144 A24,24 0 0 1 120,1459 V1102 A24,24 0 0 1 144,1078 Z"/></clipPath>
+    <linearGradient id="Cielo-video" x1="0" y1="1078" x2="0" y2="1361.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0F3A34"/><stop offset="0.5" stop-color="#13695F"/><stop offset="0.85" stop-color="#E58B63"/><stop offset="1" stop-color="#F6C48A"/></linearGradient>
+    <linearGradient id="Mar-video" x1="0" y1="1353.4" x2="0" y2="1483" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1B8CA0"/><stop offset="0.5" stop-color="#0E7C90"/><stop offset="1" stop-color="#0A3F4A"/></linearGradient>
+    <clipPath id="Recorte-Portada"><path d="M152,1699 H320 A16,16 0 0 1 336,1715 V1851 A16,16 0 0 1 320,1867 H152 A16,16 0 0 1 136,1851 V1715 A16,16 0 0 1 152,1699 Z"/></clipPath>
+    <clipPath id="Recorte-Portada-2"><path d="M764,1699 H932 A16,16 0 0 1 948,1715 V1851 A16,16 0 0 1 932,1867 H764 A16,16 0 0 1 748,1851 V1715 A16,16 0 0 1 764,1699 Z"/></clipPath>
+  </defs>
+  <rect id="Fondo" x="0" y="0" width="1440" height="2263" fill="#FBF8F3"/>
+  <g id="Barra-de-navegacion">
+    <rect id="Fondo-2" x="0" y="0" width="1440" height="76" fill="#FBF8F3"/>
+    <line id="Borde" x1="0" y1="76" x2="1440" y2="76" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Logo">
+      <g id="Isotipo">
+        <circle id="Fondo-3" cx="136.12" cy="38" r="16.12" fill="#1B4D3E"/>
+        <g id="Trazo" transform="translate(125.07 25.21) scale(0.35)">
+          <path d="M4,40 C14,20 22,20 32,34 C42,20 50,20 60,40 C60,50 46,52 32,48 C18,52 4,50 4,40 Z" fill="#FBF8F3"/>
+        </g>
+      </g>
+      <text id="Andemar" x="162.24" y="46.58" font-family="Fraunces" font-size="26" font-weight="600" fill="#1B4D3E">Andemar</text>
+    </g>
+    <g id="Enlaces">
+      <text id="Enlace-Tours" x="380" y="43.46" font-family="Inter" font-size="15" font-weight="600" fill="#1B4D3E">Tours</text>
+      <rect id="Activo" x="380" y="57" width="41.25" height="3" rx="1.5" fill="#FF6B4A"/>
+      <text id="Enlace-Como-funciona" x="457.25" y="43.46" font-family="Inter" font-size="15" font-weight="500" fill="#4A5A52">Cómo funciona</text>
+      <text id="Enlace-Vender-con-Andemar" x="602.5" y="43.46" font-family="Inter" font-size="15" font-weight="500" fill="#4A5A52">Vender con Andemar</text>
+    </g>
+    <g id="Acciones">
+      <text x="1048.17" y="43.46" font-family="Inter" font-size="15" font-weight="600" fill="#1B4D3E">Iniciar sesión</text>
+      <g id="Boton-Crear-cuenta">
+        <rect id="Fondo-4" x="1172" y="16" width="148" height="44" rx="22" fill="#0E7C90"/>
+        <text x="1199.01" y="43.46" font-family="Inter" font-size="15" font-weight="600" fill="#FBF8F3">Crear cuenta</text>
+      </g>
+    </g>
+  </g>
+  <g id="Migas-de-pan">
+    <text x="120" y="113.1" font-family="Inter" font-size="14" font-weight="500" fill="#4A5A52">Tours</text>
+    <g id="Icono-chevron-right" transform="translate(167.89 100) scale(0.67)">
+      <path d="M9 18l6-6-6-6" fill="none" stroke="#6B7872" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="191.89" y="113.1" font-family="Inter" font-size="14" font-weight="500" fill="#4A5A52">Playa</text>
+    <g id="Icono-chevron-right-2" transform="translate(238.05 100) scale(0.67)">
+      <path d="M9 18l6-6-6-6" fill="none" stroke="#6B7872" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="262.05" y="113.1" font-family="Inter" font-size="14" font-weight="600" fill="#1E2A24">Parque Tayrona · 3 días</text>
+  </g>
+  <g id="Portada" clip-path="url(#Recorte-portada)">
+    <g id="Ilustracion">
+      <path id="Cielo" d="M120,140 H840 V580 H120 V140 Z" fill="#D6ECEF"/>
+      <circle id="Sol-halo" cx="696" cy="324.8" r="88" fill="#D9A441" opacity="0.28"/>
+      <circle id="Sol" cx="696" cy="324.8" r="52.8" fill="#D9A441"/>
+      <path id="Selva" d="M 120 448 C 177.6 368.8 235.2 333.6 292.8 342.4 C 350.4 351.2 379.2 298.4 444 289.6 C 508.8 280.8 552 360 624 404 L 624 456.8 L 120 456.8 Z" fill="#1B4D3E"/>
+      <rect id="Mar" x="120" y="404" width="720" height="176" fill="#0E7C90"/>
+      <path id="Ola" d="M192,456.8 q28.8,-13.2 57.6,0 t57.6,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Ola-2" d="M422.4,483.2 q36,-13.2 72,0 t72,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Ola-3" d="M624,443.6 q25.2,-13.2 50.4,0 t50.4,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Orilla" d="M 120 536 C 264 509.6 379.2 549.2 523.2 527.2 C 667.2 505.2 768 536 840 518.4 L 840 580 L 120 580 Z" fill="#EAD5A2"/>
+    </g>
+  </g>
+  <g id="Insignia-360">
+    <rect id="Fondo-5" x="144" y="164" width="64.75" height="24" rx="8" fill="#D9A441"/>
+    <text x="154" y="180" font-family="Inter" font-size="11" font-weight="700" fill="#1E2A24">360° VR</text>
+  </g>
+  <g id="Acciones-portada">
+    <circle id="Boton-share-fondo" cx="794" cy="186" r="22" fill="#FFFFFF" opacity="0.94"/>
+    <g id="Icono-share" transform="translate(784 176) scale(0.83)">
+      <path d="M12 15V4" fill="none" stroke="#1E2A24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M8 7.5L12 3.5l4 4" fill="none" stroke="#1E2A24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12" fill="none" stroke="#1E2A24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <circle id="Boton-heart-fondo" cx="738" cy="186" r="22" fill="#FFFFFF" opacity="0.94"/>
+    <g id="Icono-heart" transform="translate(728 176) scale(0.83)">
+      <path d="M12 21s-7-4.35-9.5-8.5C1 9 2.5 5.5 6 5.5c2 0 3.5 1.2 4 2.5.5-1.3 2-2.5 4-2.5 3.5 0 5 3.5 3.5 7C19 16.65 12 21 12 21z" fill="none" stroke="#1E2A24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g id="Titulo">
+    <text x="120" y="667.74" font-family="Fraunces" font-size="46" font-weight="600" fill="#1B4D3E">Parque Tayrona · 3 días</text>
+  </g>
+  <g id="Datos-del-tour">
+    <g id="Categoria">
+      <rect id="Fondo-6" x="120" y="688" width="57.7" height="28" rx="8" fill="#E3F1F3"/>
+      <text x="130" y="706.19" font-family="Inter" font-size="11.5" font-weight="700" fill="#1B4D3E">PLAYA</text>
+    </g>
+    <g id="Icono-map-pin" transform="translate(193.7 694) scale(0.71)">
+      <path d="M12 21s7-6.2 7-11.2A7 7 0 0 0 5 9.8C5 14.8 12 21 12 21z" fill="none" stroke="#4A5A52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 7.3a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z" fill="none" stroke="#4A5A52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="215.7" y="707.28" font-family="Inter" font-size="14.5" font-weight="400" fill="#4A5A52">Playa y selva, Magdalena</text>
+    <line x1="399.92" y1="692" x2="399.92" y2="712" fill="none" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Icono-star" transform="translate(410.92 695) scale(0.58)">
+      <path d="M12 2.5l2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.4 6 20.8l1.4-6.7-5-4.6 6.7-.8z" fill="#D9A441"/>
+    </g>
+    <text x="428.92" y="707.28" font-family="Inter" font-size="14.5" font-weight="600" fill="#1E2A24">4.9</text>
+    <line x1="462.84" y1="692" x2="462.84" y2="712" fill="none" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="473.84" y="707.28" font-family="Inter" font-size="14.5" font-weight="400" fill="#4A5A52">Reserva ahora, paga después</text>
+  </g>
+  <g id="Descripcion">
+    <text x="120" y="761.05" font-family="Inter" font-size="18" font-weight="400" fill="#1E2A24">Tres días recorriendo playas vírgenes y senderos de selva dentro del Parque</text>
+    <text x="120" y="790.05" font-family="Inter" font-size="18" font-weight="400" fill="#1E2A24">Tayrona, con noches de camping frente al mar.</text>
+  </g>
+  <text id="Titulo-incluye" x="120" y="858" font-family="Fraunces" font-size="26" font-weight="600" fill="#1B4D3E">Qué incluye</text>
+  <g id="Incluye">
+    <g id="Item-1">
+      <rect id="Fondo-7" x="120.5" y="886.5" width="228.33" height="95" rx="17.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle id="Check-fondo" cx="148" cy="916" r="14" fill="#E3F1F3"/>
+      <g id="Icono-check" transform="translate(141 909) scale(0.58)">
+        <path d="M20 6L9 17l-5-5" fill="none" stroke="#0E7C90" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="Texto">
+        <text x="138" y="951.96" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">Transporte ida y vuelta</text>
+      </g>
+    </g>
+    <g id="Item-2">
+      <rect id="Fondo-8" x="365.83" y="886.5" width="228.33" height="95" rx="17.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle id="Check-fondo-2" cx="393.33" cy="916" r="14" fill="#E3F1F3"/>
+      <g id="Icono-check-2" transform="translate(386.33 909) scale(0.58)">
+        <path d="M20 6L9 17l-5-5" fill="none" stroke="#0E7C90" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="Texto-2">
+        <text x="383.33" y="951.96" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">Alojamiento 2 noches</text>
+      </g>
+    </g>
+    <g id="Item-3">
+      <rect id="Fondo-9" x="611.17" y="886.5" width="228.33" height="95" rx="17.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle id="Check-fondo-3" cx="638.67" cy="916" r="14" fill="#E3F1F3"/>
+      <g id="Icono-check-3" transform="translate(631.67 909) scale(0.58)">
+        <path d="M20 6L9 17l-5-5" fill="none" stroke="#0E7C90" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="Texto-3">
+        <text x="628.67" y="951.96" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">Guía local</text>
+      </g>
+    </g>
+  </g>
+  <text id="Titulo-360" x="120" y="1050" font-family="Fraunces" font-size="26" font-weight="600" fill="#1B4D3E">Míralo en 360° antes de reservar</text>
+  <g id="Reproductor-360" clip-path="url(#Recorte-video)">
+    <rect id="Cielo-2" x="120" y="1078" width="720" height="405" fill="url(#Cielo-video)"/>
+    <circle id="Sol-halo-2" cx="520" cy="1353.4" r="90" fill="#D9A441" opacity="0.22"/>
+    <circle id="Sol-2" cx="520" cy="1353.4" r="56" fill="#FFD58A"/>
+    <rect id="Mar-2" x="120" y="1353.4" width="720" height="130.6" fill="url(#Mar-video)"/>
+    <rect id="Reflejo" x="460" y="1365.4" width="120" height="3" rx="1.5" fill="#FFD58A" opacity="0.55"/>
+    <rect id="Reflejo-2" x="476" y="1380.4" width="84" height="3" rx="1.5" fill="#FFD58A" opacity="0.47"/>
+    <rect id="Reflejo-3" x="446" y="1395.4" width="140" height="3" rx="1.5" fill="#FFD58A" opacity="0.39"/>
+    <rect id="Reflejo-4" x="488" y="1410.4" width="60" height="3" rx="1.5" fill="#FFD58A" opacity="0.31"/>
+    <path id="Selva-izquierda" d="M120,1235.4 C180,1225.4 230,1249.4 280,1287.4 C320,1317.4 370,1341.4 420,1353.4 L120,1353.4 Z" fill="#0C2E28"/>
+    <path id="Selva-derecha" d="M840,1269.4 C780,1257.4 720,1279.4 670,1307.4 C630,1329.4 590,1345.4 550,1353.4 L840,1353.4 Z" fill="#143F36"/>
+    <path id="Tronco" d="M180,1241.4 q5,-64.0 0,-128" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma" d="M180,1113.4 q-17.0,-4 -34,14" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-2" d="M180,1113.4 q17.0,-4 34,14" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-3" d="M180,1113.4 q-12.0,-28 -24,-10" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-4" d="M180,1113.4 q12.0,-28 24,-10" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-5" d="M180,1113.4 q0.0,-40 0,-22" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Tronco-2" d="M224,1257.4 q5,-45.0 0,-90" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-6" d="M224,1167.4 q-17.0,-4 -34,14" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-7" d="M224,1167.4 q17.0,-4 34,14" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-8" d="M224,1167.4 q-12.0,-28 -24,-10" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-9" d="M224,1167.4 q12.0,-28 24,-10" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-10" d="M224,1167.4 q0.0,-40 0,-22" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Tronco-3" d="M770,1273.4 q5,-50.0 0,-100" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-11" d="M770,1173.4 q-17.0,-4 -34,14" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-12" d="M770,1173.4 q17.0,-4 34,14" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-13" d="M770,1173.4 q-12.0,-28 -24,-10" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-14" d="M770,1173.4 q12.0,-28 24,-10" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Hoja-palma-15" d="M770,1173.4 q0.0,-40 0,-22" fill="none" stroke="#071C18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Barra" x="120" y="1419" width="720" height="64" fill="#0F1A16" opacity="0.72"/>
+  </g>
+  <circle id="Boton-play-fondo" cx="480" cy="1256.5" r="36" fill="#FBF8F3" opacity="0.92"/>
+  <g id="Icono-play" transform="translate(469 1243.5) scale(1.08)">
+    <path d="M8 5.5v13l10.5-6.5z" fill="#1B4D3E"/>
+  </g>
+  <g id="Controles">
+    <g id="Icono-pause" transform="translate(144 1439) scale(1)">
+      <path d="M8.5 5.5v13" fill="none" stroke="#FBF8F3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M15.5 5.5v13" fill="none" stroke="#FBF8F3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="184" y="1457" font-family="Inter" font-size="13" font-weight="500" fill="#FBF8F3">01:12</text>
+    <rect id="Linea-de-tiempo" x="240" y="1449" width="360" height="4" rx="2" fill="#FBF8F3" opacity="0.3"/>
+    <rect id="Progreso" x="240" y="1449" width="118.8" height="4" rx="2" fill="#FF6B4A"/>
+    <circle id="Control" cx="358.8" cy="1451" r="7" fill="#FF6B4A"/>
+    <text x="608" y="1457" font-family="Inter" font-size="13" font-weight="500" fill="#FBF8F3">03:40</text>
+    <g id="Boton-modo-VR">
+      <rect id="Fondo-10" x="688.75" y="1429.75" width="130.5" height="38.5" rx="19.25" fill="none" stroke="#FBF8F3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="Icono-vr" transform="translate(710.32 1439) scale(0.83)">
+        <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5v7a1.5 1.5 0 0 1-1.5 1.5h-4l-1.6-2.5h-3.8L8.5 17h-4A1.5 1.5 0 0 1 3 15.5z" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="738.32" y="1453.91" font-family="Inter" font-size="13.5" font-weight="600" fill="#FBF8F3">Modo VR</text>
+    </g>
+  </g>
+  <text id="Pie-de-video" x="120" y="1513" font-family="Inter" font-size="14" font-weight="400" fill="#4A5A52">Video 360° · Arrastra para mirar alrededor. Compatible con gafas VR.</text>
+  <g id="Tarjeta-de-reserva">
+    <rect id="Fondo-11" x="880.5" y="140.5" width="439" height="729" rx="27.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="912" y="186" font-family="Inter" font-size="13" font-weight="500" fill="#4A5A52">Desde</text>
+    <text id="Precio" x="912" y="236" font-family="Fraunces" font-size="44" font-weight="600" fill="#C73E1D">$450.000</text>
+    <text x="1132.77" y="233.1" font-family="Inter" font-size="14" font-weight="400" fill="#4A5A52">por persona</text>
+    <line x1="912" y1="264" x2="1288" y2="264" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Campo-Nombre-completo">
+      <text x="912" y="298" font-family="Inter" font-size="13" font-weight="600" fill="#1E2A24">Nombre completo</text>
+      <rect id="Caja" x="912.5" y="308.5" width="375" height="55" rx="15.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="Icono-user" transform="translate(928 326) scale(0.83)">
+        <path d="M12 12.5a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4z" fill="none" stroke="#6B7872" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4.5 20.5c.6-3.7 3.7-6 7.5-6s6.9 2.3 7.5 6" fill="none" stroke="#6B7872" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="958" y="341.82" font-family="Inter" font-size="16" font-weight="400" fill="#1E2A24">Camila Rojas</text>
+    </g>
+    <g id="Campo-WhatsApp">
+      <text x="912" y="390" font-family="Inter" font-size="13" font-weight="600" fill="#0E7C90">WhatsApp</text>
+      <rect id="Caja-enfocada" x="913" y="401" width="374" height="54" rx="15" fill="#FFFFFF" stroke="#0E7C90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="Icono-phone" transform="translate(928 418) scale(0.83)">
+        <path d="M7.2 3.5h2.6l1.5 4-2 1.4a11 11 0 0 0 5.8 5.8l1.4-2 4 1.5v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 5.2 5.7a2 2 0 0 1 2-2.2z" fill="none" stroke="#0E7C90" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="958" y="433.82" font-family="Inter" font-size="16" font-weight="400" fill="#1E2A24">+57 300 123 4567</text>
+    </g>
+    <g id="Campo-Personas">
+      <text x="912" y="482" font-family="Inter" font-size="13" font-weight="600" fill="#1E2A24">Número de personas</text>
+      <rect id="Caja-2" x="912.5" y="492.5" width="375" height="55" rx="15.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="928" y="525.82" font-family="Inter" font-size="16" font-weight="400" fill="#1E2A24">2 personas</text>
+      <circle id="Menos-fondo" cx="1180" cy="520" r="17" fill="#F1E9D8"/>
+      <g id="Icono-minus" transform="translate(1172 512) scale(0.67)">
+        <path d="M5 12h14" fill="none" stroke="#1E2A24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="1212.65" y="526.19" font-family="Inter" font-size="17" font-weight="700" fill="#1E2A24">2</text>
+      <circle id="Mas-fondo" cx="1254" cy="520" r="17" fill="#0E7C90"/>
+      <g id="Icono-plus" transform="translate(1246 512) scale(0.67)">
+        <path d="M12 5v14" fill="none" stroke="#FBF8F3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5 12h14" fill="none" stroke="#FBF8F3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+    <g id="Campo-Codigo">
+      <text x="912" y="574" font-family="Inter" font-size="13" font-weight="600" fill="#1E2A24">Código de referido (opcional)</text>
+      <rect id="Caja-3" x="912.5" y="584.5" width="375" height="55" rx="15.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="Icono-link" transform="translate(928 602) scale(0.83)">
+        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" fill="none" stroke="#6B7872" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="#6B7872" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="958" y="617.82" font-family="Inter" font-size="16" font-weight="600" fill="#1E2A24">K7M2X9QA</text>
+      <g id="Insignia-aplicado">
+        <rect id="Fondo-12" x="1194" y="600" width="69.16" height="24" rx="8" fill="#E3F1F3"/>
+        <text x="1204" y="616.19" font-family="Inter" font-size="11.5" font-weight="600" fill="#1B4D3E">Aplicado</text>
+      </g>
+    </g>
+    <g id="Total">
+      <rect id="Fondo-13" x="912" y="656" width="376" height="76" rx="16" fill="#F1E9D8"/>
+      <text x="930" y="686.73" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">2 personas × $450.000</text>
+      <text x="930" y="711.46" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">Total estimado</text>
+      <text x="1133.59" y="708" font-family="Fraunces" font-size="28" font-weight="600" fill="#1B4D3E">$900.000</text>
+    </g>
+    <g id="Boton-Enviar-solicitud-de-reserva">
+      <rect id="Fondo-14" x="912" y="752" width="376" height="56" rx="28" fill="#0E7C90"/>
+      <text x="997.71" y="785.82" font-family="Inter" font-size="16" font-weight="600" fill="#FBF8F3">Enviar solicitud de reserva</text>
+    </g>
+    <g id="Icono-shield" transform="translate(920 826) scale(0.67)">
+      <path d="M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6z" fill="none" stroke="#4A5A52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M8.8 12l2.2 2.2 4.2-4.4" fill="none" stroke="#4A5A52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="944" y="838.55" font-family="Inter" font-size="12.5" font-weight="400" fill="#4A5A52">Reserva ahora, paga después. Te escribimos por WhatsApp.</text>
+  </g>
+  <g id="Tarjeta-de-ayuda">
+    <rect id="Fondo-15" x="880" y="890" width="440" height="92" rx="24" fill="#F1E9D8"/>
+    <circle id="Icono-fondo" cx="928" cy="936" r="22" fill="#FFFFFF"/>
+    <g id="Icono-message" transform="translate(917 925) scale(0.92)">
+      <path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.1-4.4A8.5 8.5 0 1 1 20.5 12z" fill="none" stroke="#0E7C90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="966" y="929.46" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">¿Tienes dudas sobre este tour?</text>
+    <text x="966" y="952.73" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">Escríbenos por WhatsApp y te respondemos.</text>
+  </g>
+  <text id="Antetitulo" x="120" y="1599" font-family="Inter" font-size="12" font-weight="700" letter-spacing="1.6" fill="#C73E1D">MÁS PARA EXPLORAR</text>
+  <g id="Titulo-de-seccion">
+    <text x="120" y="1644.88" font-family="Fraunces" font-size="34" font-weight="600" fill="#1B4D3E">También te puede gustar</text>
+  </g>
+  <g id="Tarjeta-Cocora">
+    <rect id="Fondo-16" x="120.5" y="1683.5" width="587" height="199" rx="23.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Portada-2" clip-path="url(#Recorte-Portada)">
+      <path id="Cielo-3" d="M152,1699 H320 A16,16 0 0 1 336,1715 V1851 A16,16 0 0 1 320,1867 H152 A16,16 0 0 1 136,1851 V1715 A16,16 0 0 1 152,1699 Z" fill="#E6EFE3"/>
+      <circle id="Sol-halo-3" cx="296" cy="1742.68" r="33.6" fill="#D9A441" opacity="0.28"/>
+      <circle id="Sol-3" cx="296" cy="1742.68" r="20.16" fill="#D9A441"/>
+      <path id="Cordillera-lejana" d="M 136 1796.44 C 160 1769.56 180 1762.84 204 1776.28 C 224 1786.36 236 1752.76 260 1756.12 C 284 1759.48 300 1779.64 336 1769.56 L 336 1867 L 136 1867 Z" fill="#8DB8A4"/>
+      <path id="Cordillera-media" d="M 136 1823.32 C 166 1799.8 192 1794.76 216 1806.52 C 240 1818.28 260 1786.36 288 1793.08 C 308 1798.12 324 1806.52 336 1803.16 L 336 1867 L 136 1867 Z" fill="#2E6B59"/>
+      <path id="Palma-de-cera" d="M 176 1850.2 L 176 1793.08" fill="none" stroke="#D8CBA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="Copa" d="M 172 1796.44 Q 176 1784.68 180 1796.44 Z" fill="#1B4D3E"/>
+      <path id="Palma-de-cera-2" d="M 196 1853.56 L 196 1776.28" fill="none" stroke="#D8CBA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="Copa-2" d="M 192 1779.64 Q 196 1767.88 200 1779.64 Z" fill="#1B4D3E"/>
+      <path id="Palma-de-cera-3" d="M 220 1850.2 L 220 1799.8" fill="none" stroke="#D8CBA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="Copa-3" d="M 216 1803.16 Q 220 1791.4 224 1803.16 Z" fill="#1B4D3E"/>
+      <path id="Cordillera-cercana" d="M 136 1846.84 C 176 1830.04 204 1840.12 236 1836.76 C 272 1833.4 300 1819.96 336 1833.4 L 336 1867 L 136 1867 Z" fill="#1B4D3E"/>
+    </g>
+    <g id="Insignia-360-2">
+      <rect id="Fondo-17" x="148" y="1711" width="64.75" height="24" rx="8" fill="#D9A441"/>
+      <text x="158" y="1727" font-family="Inter" font-size="11" font-weight="700" fill="#1E2A24">360° VR</text>
+    </g>
+    <g id="Categoria-2">
+      <rect id="Fondo-18" x="360" y="1705" width="78.3" height="24" rx="8" fill="#E3F1F3"/>
+      <text x="370" y="1721" font-family="Inter" font-size="11" font-weight="700" fill="#1B4D3E">MONTAÑA</text>
+    </g>
+    <g id="Icono-map-pin-2" transform="translate(450.3 1709) scale(0.67)">
+      <path d="M12 21s7-6.2 7-11.2A7 7 0 0 0 5 9.8C5 14.8 12 21 12 21z" fill="none" stroke="#4A5A52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 7.3a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z" fill="none" stroke="#4A5A52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="470.3" y="1721.73" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">Montaña, Eje Cafetero</text>
+    <g id="Titulo-2">
+      <text x="360" y="1763.01" font-family="Fraunces" font-size="22" font-weight="600" fill="#1E2A24">Valle de Cocora · trekking</text>
+    </g>
+    <g id="Icono-star-2" transform="translate(360 1840) scale(0.58)">
+      <path d="M12 2.5l2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.4 6 20.8l1.4-6.7-5-4.6 6.7-.8z" fill="#D9A441"/>
+    </g>
+    <text x="378" y="1851.73" font-family="Inter" font-size="13" font-weight="600" fill="#1E2A24">4.8</text>
+    <text x="599.03" y="1854.28" font-family="Inter" font-size="20" font-weight="700" fill="#C73E1D">$95.000</text>
+    <text x="554.7" y="1851.37" font-family="Inter" font-size="12" font-weight="400" fill="#4A5A52">Desde</text>
+  </g>
+  <g id="Tarjeta-Rosario">
+    <rect id="Fondo-19" x="732.5" y="1683.5" width="587" height="199" rx="23.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Portada-3" clip-path="url(#Recorte-Portada-2)">
+      <path id="Cielo-4" d="M764,1699 H932 A16,16 0 0 1 948,1715 V1851 A16,16 0 0 1 932,1867 H764 A16,16 0 0 1 748,1851 V1715 A16,16 0 0 1 764,1699 Z" fill="#FFE3D4"/>
+      <circle id="Sol-halo-4" cx="788" cy="1749.4" r="33.6" fill="#FF6B4A" opacity="0.22"/>
+      <circle id="Sol-4" cx="788" cy="1749.4" r="20.16" fill="#FF6B4A"/>
+      <rect id="Mar-claro" x="748" y="1793.08" width="200" height="23.52" fill="#7CCAD5"/>
+      <rect id="Mar-3" x="748" y="1816.6" width="200" height="50.4" fill="#3AA3B5"/>
+      <path id="Isla-lejana" d="M 760 1806.52 C 768 1796.44 784 1796.44 796 1806.52 Z" fill="#2E6B59"/>
+      <path id="Isla" d="M 828 1808.2 C 840 1793.08 856 1788.04 872 1788.04 C 892 1788.04 908 1796.44 922 1808.2 Z" fill="#1B4D3E"/>
+      <path id="Tronco-4" d="M 872 1788.04 Q 878 1766.2 886 1752.76" fill="none" stroke="#1B4D3E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="Palma" d="M 886 1752.76 Q 872 1737.64 858 1749.4 Q 872 1746.04 886 1752.76 Z" fill="#1B4D3E"/>
+      <path id="Palma-2" d="M 886 1752.76 Q 900 1737.64 914 1749.4 Q 900 1746.04 886 1752.76 Z" fill="#1B4D3E"/>
+      <path id="Palma-3" d="M 886 1752.76 Q 884 1735.96 892 1725.88 Q 894 1739.32 886 1752.76 Z" fill="#1B4D3E"/>
+      <path id="Palma-4" d="M 886 1752.76 Q 868 1752.76 862 1766.2 Q 874 1757.8 886 1752.76 Z" fill="#1B4D3E"/>
+      <path id="Palma-5" d="M 886 1752.76 Q 904 1752.76 910 1766.2 Q 898 1757.8 886 1752.76 Z" fill="#1B4D3E"/>
+      <path id="Ola-4" d="M764,1830.04 q8,-5.04 16,0 t16,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Ola-5" d="M848,1843.48 q10,-5.04 20,0 t20,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Ola-6" d="M896,1826.68 q7,-5.04 14,0 t14,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    </g>
+    <g id="Insignia-360-3">
+      <rect id="Fondo-20" x="760" y="1711" width="64.75" height="24" rx="8" fill="#D9A441"/>
+      <text x="770" y="1727" font-family="Inter" font-size="11" font-weight="700" fill="#1E2A24">360° VR</text>
+    </g>
+    <g id="Categoria-3">
+      <rect id="Fondo-21" x="972" y="1705" width="44.73" height="24" rx="8" fill="#E3F1F3"/>
+      <text x="982" y="1721" font-family="Inter" font-size="11" font-weight="700" fill="#1B4D3E">ISLA</text>
+    </g>
+    <g id="Icono-map-pin-3" transform="translate(1028.73 1709) scale(0.67)">
+      <path d="M12 21s7-6.2 7-11.2A7 7 0 0 0 5 9.8C5 14.8 12 21 12 21z" fill="none" stroke="#4A5A52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 7.3a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z" fill="none" stroke="#4A5A52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="1048.73" y="1721.73" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">Isla, Cartagena</text>
+    <g id="Titulo-3">
+      <text x="972" y="1763.01" font-family="Fraunces" font-size="22" font-weight="600" fill="#1E2A24">Islas del Rosario · día</text>
+      <text x="972" y="1791.01" font-family="Fraunces" font-size="22" font-weight="600" fill="#1E2A24">completo</text>
+    </g>
+    <g id="Icono-star-3" transform="translate(972 1840) scale(0.58)">
+      <path d="M12 2.5l2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.4 6 20.8l1.4-6.7-5-4.6 6.7-.8z" fill="#D9A441"/>
+    </g>
+    <text x="990" y="1851.73" font-family="Inter" font-size="13" font-weight="600" fill="#1E2A24">4.8</text>
+    <text x="1201.8" y="1854.28" font-family="Inter" font-size="20" font-weight="700" fill="#C73E1D">$180.000</text>
+    <text x="1157.47" y="1851.37" font-family="Inter" font-size="12" font-weight="400" fill="#4A5A52">Desde</text>
+  </g>
+  <g id="Pie-de-pagina">
+    <rect id="Fondo-22" x="0" y="1963" width="1440" height="300" fill="#1B4D3E"/>
+    <g id="Logo-2">
+      <g id="Isotipo-2">
+        <circle id="Fondo-23" cx="136.12" cy="2039" r="16.12" fill="#FBF8F3"/>
+        <g id="Trazo-2" transform="translate(125.07 2026.21) scale(0.35)">
+          <path d="M4,40 C14,20 22,20 32,34 C42,20 50,20 60,40 C60,50 46,52 32,48 C18,52 4,50 4,40 Z" fill="#1B4D3E"/>
+        </g>
+      </g>
+      <text id="Andemar-2" x="162.24" y="2047.58" font-family="Fraunces" font-size="26" font-weight="600" fill="#FBF8F3">Andemar</text>
+    </g>
+    <g id="Lema">
+      <text x="120" y="2087.46" font-family="Inter" font-size="15" font-weight="400" fill="#BFD3CB">El Caribe y los Andes, en un mismo viaje.</text>
+    </g>
+    <g id="Columna-Explorar">
+      <text x="660" y="2043" font-family="Inter" font-size="11" font-weight="700" letter-spacing="1.4" fill="#E8C57F">EXPLORAR</text>
+      <text x="660" y="2077" font-family="Inter" font-size="14.5" font-weight="400" fill="#FBF8F3">Tours</text>
+      <text x="660" y="2109" font-family="Inter" font-size="14.5" font-weight="400" fill="#FBF8F3">Playa</text>
+      <text x="660" y="2141" font-family="Inter" font-size="14.5" font-weight="400" fill="#FBF8F3">Isla</text>
+      <text x="660" y="2173" font-family="Inter" font-size="14.5" font-weight="400" fill="#FBF8F3">Montaña</text>
+    </g>
+    <g id="Columna-Cuenta">
+      <text x="892" y="2043" font-family="Inter" font-size="11" font-weight="700" letter-spacing="1.4" fill="#E8C57F">CUENTA</text>
+      <text x="892" y="2077" font-family="Inter" font-size="14.5" font-weight="400" fill="#FBF8F3">Crear cuenta</text>
+      <text x="892" y="2109" font-family="Inter" font-size="14.5" font-weight="400" fill="#FBF8F3">Iniciar sesión</text>
+      <text x="892" y="2141" font-family="Inter" font-size="14.5" font-weight="400" fill="#FBF8F3">Vender con Andemar</text>
+    </g>
+    <g id="Columna-Andemar">
+      <text x="1124" y="2043" font-family="Inter" font-size="11" font-weight="700" letter-spacing="1.4" fill="#E8C57F">ANDEMAR</text>
+      <text x="1124" y="2077" font-family="Inter" font-size="14.5" font-weight="400" fill="#FBF8F3">Cómo funciona</text>
+      <text x="1124" y="2109" font-family="Inter" font-size="14.5" font-weight="400" fill="#FBF8F3">Contacto</text>
+      <text x="1124" y="2141" font-family="Inter" font-size="14.5" font-weight="400" fill="#FBF8F3">Términos y privacidad</text>
+    </g>
+    <line x1="120" y1="2197" x2="1320" y2="2197" fill="none" stroke="#FBF8F3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.16"/>
+    <text x="120" y="2233" font-family="Inter" font-size="13" font-weight="400" fill="#BFD3CB">© 2026 Andemar. Todos los derechos reservados.</text>
+    <text x="1199.23" y="2233" font-family="Inter" font-size="13" font-weight="400" fill="#BFD3CB">Hecho en Colombia</text>
+  </g>
+</svg>

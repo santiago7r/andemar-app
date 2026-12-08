@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none">
+  <title>Andemar · App · Visor 360°</title>
+  <defs>
+    <linearGradient id="Cielo-degradado" x1="0" y1="0" x2="0" y2="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0F3A34"/><stop offset="0.42" stop-color="#13695F"/><stop offset="0.78" stop-color="#E58B63"/><stop offset="1" stop-color="#F6C48A"/></linearGradient>
+    <linearGradient id="Mar-degradado" x1="0" y1="548" x2="0" y2="844" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1B8CA0"/><stop offset="0.4" stop-color="#0E7C90"/><stop offset="1" stop-color="#0A3F4A"/></linearGradient>
+  </defs>
+  <rect id="Fondo" x="0" y="0" width="390" height="844" fill="#10352F"/>
+  <rect id="Cielo" x="0" y="0" width="390" height="560" fill="url(#Cielo-degradado)"/>
+  <path id="Nube" d="M-6,226 Q80,217 166,226 Q80,235 -6,226 Z" fill="#FBF8F3" opacity="0.12"/>
+  <path id="Nube-2" d="M246,176 Q310,169 374,176 Q310,183 246,176 Z" fill="#FBF8F3" opacity="0.12"/>
+  <path id="Nube-3" d="M149,440 Q245,431 341,440 Q245,449 149,440 Z" fill="#FBF8F3" opacity="0.12"/>
+  <path id="Nube-4" d="M8,470 Q60,464 112,470 Q60,476 8,470 Z" fill="#FBF8F3" opacity="0.12"/>
+  <circle id="Sol-halo" cx="215" cy="548" r="64" fill="#D9A441" opacity="0.22"/>
+  <circle id="Sol" cx="215" cy="548" r="40" fill="#FFD58A"/>
+  <rect id="Mar" x="0" y="548" width="390" height="296" fill="url(#Mar-degradado)"/>
+  <rect id="Reflejo" x="165" y="556" width="100" height="3" rx="1.5" fill="#FFD58A" opacity="0.55"/>
+  <rect id="Reflejo-2" x="180" y="570" width="70" height="3" rx="1.5" fill="#FFD58A" opacity="0.48"/>
+  <rect id="Reflejo-3" x="150" y="584" width="120" height="3" rx="1.5" fill="#FFD58A" opacity="0.41"/>
+  <rect id="Reflejo-4" x="190" y="598" width="50" height="3" rx="1.5" fill="#FFD58A" opacity="0.34"/>
+  <rect id="Reflejo-5" x="172" y="612" width="86" height="3" rx="1.5" fill="#FFD58A" opacity="0.27"/>
+  <path id="Ola" d="M30,600 q15.0,-6 30.0,0 t30.0,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.32"/>
+  <path id="Ola-2" d="M300,640 q14.0,-6 28.0,0 t28.0,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.32"/>
+  <path id="Ola-3" d="M60,690 q17.5,-6 35.0,0 t35.0,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.32"/>
+  <path id="Ola-4" d="M310,720 q12.0,-6 24.0,0 t24.0,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.32"/>
+  <path id="Selva-izquierda" d="M0,430 C40,420 70,440 96,470 C120,495 140,520 170,548 L0,548 Z" fill="#0C2E28"/>
+  <path id="Selva-izquierda-2" d="M0,470 C30,462 54,476 80,500 C100,520 120,536 150,548 L0,548 Z" fill="#143F36"/>
+  <path id="Selva-derecha" d="M390,500 C350,486 322,500 296,520 C280,534 270,542 258,548 L390,548 Z" fill="#0C2E28"/>
+  <path id="Roca" d="M300,548 C310,510 330,498 352,504 C372,510 382,530 390,548 Z" fill="#143F36"/>
+  <path id="Tronco" d="M34,470 q4,-50.0 0,-100" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma" d="M34,370 q-13.0,-2 -26,12" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-2" d="M34,370 q13.0,-2 26,12" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-3" d="M34,370 q-9.0,-22 -18,-8" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-4" d="M34,370 q9.0,-22 18,-8" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-5" d="M34,370 q0.0,-32 0,-18" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Tronco-2" d="M62,470 q4,-35.0 0,-70" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-6" d="M62,400 q-13.0,-2 -26,12" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-7" d="M62,400 q13.0,-2 26,12" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-8" d="M62,400 q-9.0,-22 -18,-8" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-9" d="M62,400 q9.0,-22 18,-8" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-10" d="M62,400 q0.0,-32 0,-18" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Tronco-3" d="M350,504 q4,-30.0 0,-60" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-11" d="M350,444 q-13.0,-2 -26,12" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-12" d="M350,444 q13.0,-2 26,12" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-13" d="M350,444 q-9.0,-22 -18,-8" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-14" d="M350,444 q9.0,-22 18,-8" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="Hoja-palma-15" d="M350,444 q0.0,-32 0,-18" fill="none" stroke="#071C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g id="Barra-de-estado">
+    <text x="28" y="29.46" font-family="Inter" font-size="15" font-weight="600" fill="#FBF8F3">9:41</text>
+    <rect x="290" y="25.5" width="3" height="4" rx="1" fill="#FBF8F3"/>
+    <rect x="295" y="23" width="3" height="6.5" rx="1" fill="#FBF8F3"/>
+    <rect x="300" y="20.5" width="3" height="9" rx="1" fill="#FBF8F3"/>
+    <rect x="305" y="18" width="3" height="11.5" rx="1" fill="#FBF8F3"/>
+    <path d="M318,22 a7.5,7.5 0 0 1 12,0" fill="none" stroke="#FBF8F3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M320.2,25.2 a4.2,4.2 0 0 1 7.6,0" fill="none" stroke="#FBF8F3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="324" cy="28.2" r="1.3" fill="#FBF8F3"/>
+    <rect x="338" y="18" width="24" height="12" rx="3.5" fill="none" stroke="#FBF8F3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <rect x="340" y="20" width="17" height="8" rx="2" fill="#FBF8F3"/>
+    <rect x="363.5" y="21.5" width="2" height="5" rx="1" fill="#FBF8F3" opacity="0.5"/>
+  </g>
+  <g id="Boton-cerrar">
+    <circle id="Fondo-2" cx="44" cy="90" r="20" fill="#10201C"/>
+    <g id="Icono-x" transform="translate(34 80) scale(0.83)">
+      <path d="M18 6L6 18" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M6 6l12 12" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <rect id="Borde-cerrar" x="24" y="70" width="40" height="40" rx="20" fill="none" stroke="#FBF8F3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
+  <text x="124.11" y="87.46" font-family="Inter" font-size="15" font-weight="600" fill="#FBF8F3">Parque Tayrona · 360°</text>
+  <text x="122.57" y="106.37" font-family="Inter" font-size="12" font-weight="400" fill="#FBF8F3" opacity="0.8">Arrastra para mirar alrededor</text>
+  <g id="Brujula">
+    <circle id="Fondo-3" cx="344" cy="90" r="22" fill="#10201C" opacity="0.55"/>
+    <path id="Campo-de-vision" d="M344,90 L333,73 A20,20 0 0 1 355,73 Z" fill="#D9A441" opacity="0.9"/>
+    <circle id="Borde" cx="344" cy="90" r="22" fill="none" stroke="#FBF8F3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+    <text x="339.8" y="126" font-family="Inter" font-size="11" font-weight="700" fill="#FBF8F3">N</text>
+  </g>
+  <g id="Pista-de-giro">
+    <circle id="Fondo-4" cx="195" cy="330" r="30" fill="#10201C" opacity="0.45"/>
+    <g id="Icono-rotate" transform="translate(181 316) scale(1.17)">
+      <path d="M20 11a8 8 0 0 0-14.5-4.2L3 9.5" fill="none" stroke="#FBF8F3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M3 4.5v5h5" fill="none" stroke="#FBF8F3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M4 13a8 8 0 0 0 14.5 4.2L21 14.5" fill="none" stroke="#FBF8F3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M21 19.5v-5h-5" fill="none" stroke="#FBF8F3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="118.56" y="384" font-family="Inter" font-size="13" font-weight="500" fill="#FBF8F3" opacity="0.9">Gira el teléfono o desliza</text>
+  </g>
+  <g id="Controles">
+    <rect id="Fondo-5" x="16" y="644" width="358" height="168" rx="24" fill="#0F1A16" opacity="0.78"/>
+    <rect id="Linea-de-tiempo" x="36" y="674" width="318" height="4" rx="2" fill="#FBF8F3" opacity="0.3"/>
+    <rect id="Progreso" x="36" y="674" width="104.94" height="4" rx="2" fill="#FF6B4A"/>
+    <circle id="Control" cx="140.94" cy="676" r="7" fill="#FF6B4A"/>
+    <text x="36" y="704" font-family="Inter" font-size="11.5" font-weight="500" fill="#FBF8F3" opacity="0.85">01:12</text>
+    <text x="320.92" y="704" font-family="Inter" font-size="11.5" font-weight="500" fill="#FBF8F3" opacity="0.85">03:40</text>
+    <g id="Botones">
+      <circle id="Pausa-fondo" cx="64" cy="756" r="28" fill="#FF6B4A"/>
+      <g id="Icono-pause" transform="translate(52 744) scale(1)">
+        <path d="M8.5 5.5v13" fill="none" stroke="#1E2A24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15.5 5.5v13" fill="none" stroke="#1E2A24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="Boton-modo-VR">
+        <rect id="Fondo-6" x="108.75" y="734.75" width="102.5" height="42.5" rx="21.25" fill="none" stroke="#FBF8F3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <g id="Icono-vr" transform="translate(115.22 746) scale(0.83)">
+          <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5v7a1.5 1.5 0 0 1-1.5 1.5h-4l-1.6-2.5h-3.8L8.5 17h-4A1.5 1.5 0 0 1 3 15.5z" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="143.22" y="761.1" font-family="Inter" font-size="14" font-weight="600" fill="#FBF8F3">Modo VR</text>
+      </g>
+      <g id="Boton-reservar">
+        <rect id="Fondo-7" x="224" y="734" width="130" height="44" rx="22" fill="#FF6B4A"/>
+        <text x="258.64" y="761.1" font-family="Inter" font-size="14" font-weight="600" fill="#1E2A24">Reservar</text>
+      </g>
+    </g>
+  </g>
+  <rect id="Indicador-de-inicio" x="128" y="831" width="134" height="5" rx="2.5" fill="#FBF8F3"/>
+</svg>

@@ -1,12 +1,35 @@
 :root {
-  --surface-100: #fbf8f3;
-  --surface-200: #f1e9d8;
-  --ink: #1e2a24;
-  --muted: #4a5a52;
-  --brand: #0e7c90;
-  --brand-dark: #1b4d3e;
-  --accent: #ff6b4a;
-  --accent-gold: #d9a441;
+  /* Marca */
+  --surface-100: #FBF8F3;
+  --surface-200: #F1E9D8;
+  --ink: #1E2A24;
+  --muted: #4A5A52;
+  --brand: #0E7C90;
+  --brand-dark: #1B4D3E;
+  --accent: #FF6B4A;
+  --accent-gold: #D9A441;
+
+  /* Derivados */
+  --sand: #E3D7BE;
+  --faint: #6B7872;
+  --brand-tint: #E3F1F3;
+  --gold-tint: #F7EBCD;
+  --coral-tint: #FFE8E0;
+  --coral-ink: #C73E1D;
+  --coral-deep: #A8330F;
+  --gold-light: #E8C57F;
+  --mist: #BFD3CB;
+
+  /* Radios */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+
+  /* Espaciado */
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-8: 32px;
+  --space-12: 48px;
 }
 
 * {
@@ -17,13 +40,10 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: var(--surface-100);
+  background-color: var(--surface-100);
   color: var(--ink);
-  font-family:
-    Inter,
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -33,6 +53,253 @@ a {
 
 h1,
 h2,
-h3 {
-  font-family: Georgia, serif;
+h3,
+.font-display {
+  font-family: var(--font-fraunces), Fraunces, Georgia, serif;
+  font-weight: 600;
+}
+
+input,
+button,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* Inicio (W1): columnas a 1440 px que se apilan en pantallas pequeñas */
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 544px;
+  column-gap: 16px;
+  align-items: start;
+}
+
+/* En el diseño el antetítulo arranca 73 px por debajo del borde superior de la imagen */
+.home-hero > :first-child {
+  padding-top: 70px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 1023px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 48px;
+  }
+
+  .home-hero > :first-child {
+    padding-top: 0;
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-seller-band {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 196px);
+  column-gap: 36px;
+  row-gap: 32px;
+}
+
+@media (max-width: 1023px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Los datos de confianza van en una fila a 1440 px (como en el diseño) y se apilan en pantallas pequeñas */
+.home-trust {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 1023px) {
+  .home-trust {
+    flex-wrap: wrap;
+  }
+}
+
+/* Barra superior: a 1440 px el logo ocupa 212 px para que los enlaces empiecen en x=380 */
+.nav-logo {
+  width: 212px;
+}
+
+.nav-links {
+  display: flex;
+}
+
+@media (max-width: 1023px) {
+  .nav-logo {
+    width: auto;
+  }
+
+  .nav-links {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-login {
+    display: none;
+  }
+}
+
+/* Icono de carga del visor 360° */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Barra del visor 360° en celulares: menos relleno para que quepan los controles */
+@media (max-width: 480px) {
+  .player-bar {
+    padding: 0 16px !important;
+    gap: 10px !important;
+  }
+}
+
+/* Detalle del tour (W2): contenido de 720 px + tarjeta de reserva de 440 px */
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  column-gap: 40px;
+  row-gap: 48px;
+  align-items: start;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1023px) {
+  .detail-grid,
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .tour-card-compact {
+    flex-direction: column;
+  }
+
+  .tour-card-compact > :first-child {
+    width: 100% !important;
+  }
+}
+
+/* Registro e inicio de sesión (W4–W6): panel verde de 640 px + formulario de 440 px centrado */
+.auth-split {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.auth-left {
+  flex: 0 0 640px;
+  padding: 48px 56px 52px;
+}
+
+.auth-right {
+  flex: 1;
+  min-width: 0;
+  padding: 54px 120px 48px;
+}
+
+@media (max-width: 1180px) {
+  .auth-left {
+    flex-basis: 480px;
+  }
+
+  .auth-right {
+    padding: 48px 48px;
+  }
+}
+
+@media (max-width: 900px) {
+  .auth-split {
+    flex-direction: column;
+  }
+
+  .auth-left {
+    flex: none;
+    padding: 32px 24px 24px;
+  }
+
+  /* En celular el paisaje se achica para no tapar el texto, y el título fluye sin saltos forzados */
+  .auth-illustration {
+    height: 200px !important;
+  }
+
+  .auth-left h1 br {
+    display: none;
+  }
+
+  /* Inicio de sesión: en escritorio el título baja para alinearse con el diseño; en celular no */
+  .auth-login-title {
+    margin-top: 0 !important;
+  }
+
+  .auth-badge {
+    padding-top: 152px !important;
+  }
+
+  .auth-right {
+    padding: 32px 24px 48px;
+  }
+}
+
+/* Panel de vendedor (W7): 4 métricas, columna de código de 472 px + tabla, y filas de la tabla */
+.panel-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.panel-main {
+  display: grid;
+  grid-template-columns: 472px minmax(0, 1fr);
+}
+
+.panel-table-row {
+  display: grid;
+  grid-template-columns: 204px 160px 100px minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+@media (max-width: 1179px) {
+  .panel-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .panel-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .panel-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

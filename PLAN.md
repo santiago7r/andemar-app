@@ -1,0 +1,51 @@
+# Plan de trabajo — Andemar (web y app)
+
+Marca cada tarea con `[x]` al terminarla. Las etapas van en orden: no empieces la Etapa 5 sin ventas reales.
+
+## Etapa 0 — Cerrar lo que ya está hecho
+- [ ] Revisar visualmente las 7 pantallas web (W1–W7) contra su PNG a 1440 px y corregir diferencias
+- [ ] Revisar visualmente las 10 pantallas de la app (A1–A10) contra su PNG a 390×844 y corregir diferencias
+- [ ] Aplicar en Supabase la migración `supabase/migrations/20261031_referral_system.sql` (manual, en el SQL Editor)
+- [ ] Decidir qué hacer con los cambios sin commit en `mobile/package-lock.json` y `web/next-env.d.ts`
+- [ ] Pasar `npx tsc --noEmit` y `npm run lint` sin errores en `web/` y `mobile/`
+- [ ] Abrir el PR de `diseno-figma` a `main` y unirlo
+
+## Etapa 1 — Publicar la web y vender
+- [ ] Publicar la web en Vercel con las variables de entorno de producción
+- [ ] Conectar el dominio propio
+- [ ] Pasar Wompi a llaves de producción y `WOMPI_API_URL` de producción
+- [ ] Configurar el webhook de Wompi: `https://<dominio>/api/wompi/webhook`
+- [ ] Hacer una compra real de punta a punta y confirmar que la reserva queda `confirmed` y la comisión aparece en el panel
+- [ ] Cargar los tours reales desde `/admin`, con fotos y videos 360° reales
+- [ ] Publicar los términos y condiciones, la política de tratamiento de datos (Ley 1581) y la política de cancelación
+- [ ] Quitar la página `/dev/componentes`
+- [ ] Poner título y descripción a cada página para Google
+- [ ] Conectar una analítica básica
+- [ ] (Opcional) Login con Google
+
+## Etapa 2 — Completar la app
+- [ ] Diseñar en Figma la pantalla "Mis reservas" de la app
+- [ ] Programar "Mis reservas" y conectarla a la pestaña "Reservas" y al botón "Ver mis reservas"
+- [ ] Decidir cómo se paga desde la app (checkout de Wompi de la web o solicitud por WhatsApp) e implementarlo
+- [ ] Configurar `EXPO_PUBLIC_SITE_URL` con el dominio real
+- [ ] Quitar la pantalla `mobile/app/dev-componentes.tsx`
+- [ ] Probar el flujo completo en un Android real con Expo Go
+- [ ] Probar el flujo completo en un iPhone real con Expo Go
+
+## Etapa 3 — Validar el negocio
+- [ ] Conseguir los primeros 5–10 vendedores
+- [ ] Definir cómo y cada cuánto se les paga la comisión a los vendedores
+- [ ] Medir durante un mes: reservas, tasa de confirmación y comisiones generadas
+
+## Etapa 4 — Publicar la app en las tiendas
+- [ ] Crear la cuenta de desarrollador de Google Play (US$25, un solo pago)
+- [ ] Crear la cuenta de desarrollador de Apple (US$99 al año)
+- [ ] Generar las versiones con `eas build` (Android e iOS)
+- [ ] Preparar capturas, la ficha de cada tienda y la política de privacidad
+- [ ] Enviar a revisión en Google Play
+- [ ] Enviar a revisión en App Store
+
+## Etapa 5 — Pulir (solo con ventas reales)
+- [ ] Notificaciones push: reserva nueva y comisión confirmada o pagada
+- [ ] Visor 360° con contenido real y modo VR
+- [ ] Mejoras pedidas por vendedores y viajeros

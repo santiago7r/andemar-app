@@ -1,0 +1,306 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1300" viewBox="0 0 1440 1300" fill="none">
+  <title>Andemar · Web · Panel del vendedor</title>
+  <defs>
+    <clipPath id="Recorte-Miniatura"><path d="M156,988 H216 A16,16 0 0 1 232,1004 V1064 A16,16 0 0 1 216,1080 H156 A16,16 0 0 1 140,1064 V1004 A16,16 0 0 1 156,988 Z"/></clipPath>
+    <clipPath id="Recorte-Miniatura-2"><path d="M564,988 H624 A16,16 0 0 1 640,1004 V1064 A16,16 0 0 1 624,1080 H564 A16,16 0 0 1 548,1064 V1004 A16,16 0 0 1 564,988 Z"/></clipPath>
+    <clipPath id="Recorte-Miniatura-3"><path d="M972,988 H1032 A16,16 0 0 1 1048,1004 V1064 A16,16 0 0 1 1032,1080 H972 A16,16 0 0 1 956,1064 V1004 A16,16 0 0 1 972,988 Z"/></clipPath>
+  </defs>
+  <rect id="Fondo" x="0" y="0" width="1440" height="1300" fill="#FBF8F3"/>
+  <g id="Barra-de-navegacion">
+    <rect id="Fondo-2" x="0" y="0" width="1440" height="76" fill="#FBF8F3"/>
+    <line id="Borde" x1="0" y1="76" x2="1440" y2="76" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Logo">
+      <g id="Isotipo">
+        <circle id="Fondo-3" cx="136.12" cy="38" r="16.12" fill="#1B4D3E"/>
+        <g id="Trazo" transform="translate(125.07 25.21) scale(0.35)">
+          <path d="M4,40 C14,20 22,20 32,34 C42,20 50,20 60,40 C60,50 46,52 32,48 C18,52 4,50 4,40 Z" fill="#FBF8F3"/>
+        </g>
+      </g>
+      <text id="Andemar" x="162.24" y="46.58" font-family="Fraunces" font-size="26" font-weight="600" fill="#1B4D3E">Andemar</text>
+    </g>
+    <g id="Enlaces">
+      <text id="Enlace-Panel" x="380" y="43.46" font-family="Inter" font-size="15" font-weight="600" fill="#1B4D3E">Panel</text>
+      <rect id="Activo" x="380" y="57" width="40.12" height="3" rx="1.5" fill="#FF6B4A"/>
+      <text id="Enlace-Tours" x="456.12" y="43.46" font-family="Inter" font-size="15" font-weight="500" fill="#4A5A52">Tours</text>
+    </g>
+    <g id="Acciones">
+      <g id="Icono-salir" transform="translate(1300 28) scale(0.83)">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" fill="none" stroke="#4A5A52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 17l5-5-5-5" fill="none" stroke="#4A5A52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M21 12H9" fill="none" stroke="#4A5A52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="1261.94" y="43.1" font-family="Inter" font-size="14" font-weight="600" fill="#4A5A52">Salir</text>
+      <line id="Divisor" x1="1241.94" y1="26" x2="1241.94" y2="50" fill="none" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="1169.77" y="43.46" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">Andrés</text>
+      <g id="Avatar">
+        <circle id="Fondo-4" cx="1139.77" cy="38" r="18" fill="#0E7C90"/>
+        <text x="1126.93" y="43.57" font-family="Inter" font-size="15.3" font-weight="700" fill="#FBF8F3">AM</text>
+      </g>
+    </g>
+  </g>
+  <g id="Titulo-de-seccion">
+    <text x="120" y="149.56" font-family="Fraunces" font-size="40" font-weight="600" fill="#1B4D3E">Hola, Andrés</text>
+  </g>
+  <text id="Subtitulo" x="120" y="189.82" font-family="Inter" font-size="16" font-weight="400" fill="#4A5A52">Así van tus ventas hasta hoy.</text>
+  <g id="Boton-Ver-tours-para-compartir">
+    <rect id="Fondo-5" x="1076.75" y="116.75" width="242.5" height="50.5" rx="25.25" fill="none" stroke="#1B4D3E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Icono-compass" transform="translate(1095.35 132) scale(0.83)">
+      <path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z" fill="none" stroke="#1B4D3E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M15.8 8.2l-2 5.6-5.6 2 2-5.6z" fill="none" stroke="#1B4D3E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="1123.35" y="147.46" font-family="Inter" font-size="15" font-weight="600" fill="#1B4D3E">Ver tours para compartir</text>
+  </g>
+  <g id="Metrica-Comision-Confirmada">
+    <rect id="Fondo-6" x="120" y="216" width="282" height="144" rx="24" fill="#1B4D3E"/>
+    <text id="Etiqueta" x="144" y="254" font-family="Inter" font-size="11" font-weight="700" letter-spacing="1.2" fill="#BFD3CB">COMISIÓN CONFIRMADA</text>
+    <text id="Valor" x="144" y="302" font-family="Fraunces" font-size="44" font-weight="600" fill="#FBF8F3">$288.900</text>
+    <text x="144" y="340.73" font-family="Inter" font-size="13" font-weight="400" fill="#BFD3CB">3 reservas confirmadas</text>
+  </g>
+  <g id="Metrica-Por-Confirmar">
+    <rect id="Fondo-7" x="426.5" y="216.5" width="281" height="143" rx="23.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="Etiqueta-2" x="450" y="254" font-family="Inter" font-size="11" font-weight="700" letter-spacing="1.2" fill="#4A5A52">POR CONFIRMAR</text>
+    <text id="Valor-2" x="450" y="302" font-family="Fraunces" font-size="44" font-weight="600" fill="#1B4D3E">$28.500</text>
+    <circle id="Punto" cx="455" cy="336" r="5" fill="#D9A441"/>
+    <text x="468" y="340.73" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">1 reserva pendiente</text>
+  </g>
+  <g id="Metrica-Reservas-Referidas">
+    <rect id="Fondo-8" x="732.5" y="216.5" width="281" height="143" rx="23.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="Etiqueta-3" x="756" y="254" font-family="Inter" font-size="11" font-weight="700" letter-spacing="1.2" fill="#4A5A52">RESERVAS REFERIDAS</text>
+    <text id="Valor-3" x="756" y="302" font-family="Fraunces" font-size="44" font-weight="600" fill="#1B4D3E">5</text>
+    <text x="756" y="340.73" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">Llegaron con tu código</text>
+  </g>
+  <g id="Metrica-Tasa-De-Confirmacion">
+    <rect id="Fondo-9" x="1038.5" y="216.5" width="281" height="143" rx="23.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="Etiqueta-4" x="1062" y="254" font-family="Inter" font-size="11" font-weight="700" letter-spacing="1.2" fill="#4A5A52">TASA DE CONFIRMACIÓN</text>
+    <text id="Valor-4" x="1062" y="302" font-family="Fraunces" font-size="44" font-weight="600" fill="#1B4D3E">60 %</text>
+    <circle id="Punto-2" cx="1067" cy="336" r="5" fill="#0E7C90"/>
+    <text x="1080" y="340.73" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">3 de 5 reservas</text>
+  </g>
+  <g id="Tarjeta-de-codigo">
+    <rect id="Fondo-10" x="120.5" y="384.5" width="471" height="451" rx="27.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="152" y="432" font-family="Inter" font-size="11" font-weight="700" letter-spacing="1.2" fill="#4A5A52">TU CÓDIGO DE VENDEDOR</text>
+    <text id="Codigo" x="152" y="492" font-family="Inter" font-size="44" font-weight="700" letter-spacing="4.5" fill="#1B4D3E">K7M2X9QA</text>
+    <g id="Boton-copiar-codigo">
+      <rect id="Fondo-11" x="452" y="460" width="108" height="44" rx="22" fill="#F1E9D8"/>
+      <g id="Icono-copy" transform="translate(469.57 472) scale(0.83)">
+        <path d="M10.5 8.5h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 9 18v-8a1.5 1.5 0 0 1 1.5-1.5z" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15 8.5V6A1.5 1.5 0 0 0 13.5 4.5H6A1.5 1.5 0 0 0 4.5 6v7.5A1.5 1.5 0 0 0 6 15h2.5" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="497.57" y="487.1" font-family="Inter" font-size="14" font-weight="600" fill="#1E2A24">Copiar</text>
+    </g>
+    <line x1="152" y1="528" x2="560" y2="528" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="152" y="564" font-family="Inter" font-size="11" font-weight="700" letter-spacing="1.2" fill="#4A5A52">TU ENLACE</text>
+    <g id="Enlace">
+      <rect id="Fondo-12" x="152" y="578" width="408" height="52" rx="14" fill="#F1E9D8"/>
+      <g id="Icono-link" transform="translate(168 594) scale(0.83)">
+        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" fill="none" stroke="#0E7C90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="#0E7C90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="198" y="609.28" font-family="Inter" font-size="14.5" font-weight="500" fill="#1E2A24">andemar.co/?ref=K7M2X9QA</text>
+    </g>
+    <g id="Boton-Copiar-enlace">
+      <rect id="Fondo-13" x="152" y="650" width="408" height="52" rx="26" fill="#0E7C90"/>
+      <g id="Icono-copy-2" transform="translate(292 666) scale(0.83)">
+        <path d="M10.5 8.5h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 9 18v-8a1.5 1.5 0 0 1 1.5-1.5z" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15 8.5V6A1.5 1.5 0 0 0 13.5 4.5H6A1.5 1.5 0 0 0 4.5 6v7.5A1.5 1.5 0 0 0 6 15h2.5" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="320" y="681.46" font-family="Inter" font-size="15" font-weight="600" fill="#FBF8F3">Copiar enlace</text>
+    </g>
+    <g id="Boton-Compartir-por-WhatsApp">
+      <rect id="Fondo-14" x="152.75" y="714.75" width="406.5" height="50.5" rx="25.25" fill="none" stroke="#1B4D3E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="Icono-message" transform="translate(251.34 730) scale(0.83)">
+        <path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.1-4.4A8.5 8.5 0 1 1 20.5 12z" fill="none" stroke="#1B4D3E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="279.34" y="745.46" font-family="Inter" font-size="15" font-weight="600" fill="#1B4D3E">Compartir por WhatsApp</text>
+    </g>
+    <g id="Nota">
+      <text x="152" y="796.23" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">Cada reserva que llegue con tu código queda asociada a ti.</text>
+    </g>
+  </g>
+  <g id="Tabla-de-reservas">
+    <rect id="Fondo-15" x="616.5" y="384.5" width="703" height="451" rx="27.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="Titulo" x="644" y="430" font-family="Inter" font-size="20" font-weight="600" fill="#1E2A24">Reservas referidas</text>
+    <text id="Ver-todas" x="1227.45" y="430" font-family="Inter" font-size="14" font-weight="600" fill="#0E7C90">Ver todas</text>
+    <rect id="Encabezado-de-tabla" x="617" y="452" width="702" height="36" fill="#FBF8F3"/>
+    <text x="644" y="474" font-family="Inter" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#4A5A52">CLIENTE</text>
+    <text x="848" y="474" font-family="Inter" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#4A5A52">TOUR</text>
+    <text x="1008" y="474" font-family="Inter" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#4A5A52">PERSONAS</text>
+    <text x="1108" y="474" font-family="Inter" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#4A5A52">ESTADO</text>
+    <text x="1229.78" y="474" font-family="Inter" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#4A5A52">COMISIÓN</text>
+    <g id="Fila-Maria-Gomez">
+      <circle id="Avatar-fondo" cx="662" cy="520" r="18" fill="#E3F1F3"/>
+      <text x="651.49" y="524.55" font-family="Inter" font-size="12.5" font-weight="700" fill="#1B4D3E">MG</text>
+      <text x="692" y="525.46" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">María Gómez</text>
+      <text x="848" y="525.1" font-family="Inter" font-size="14" font-weight="400" fill="#1E2A24">Parque Tayrona</text>
+      <text x="1008" y="525.1" font-family="Inter" font-size="14" font-weight="400" fill="#4A5A52">2 personas</text>
+      <g id="Estado-Confirmada">
+        <rect id="Fondo-16" x="1108" y="509" width="82.62" height="22" rx="8" fill="#E3F1F3"/>
+        <text x="1118" y="524" font-family="Inter" font-size="11" font-weight="600" fill="#1B4D3E">Confirmada</text>
+      </g>
+      <text x="1221.86" y="525.46" font-family="Inter" font-size="15" font-weight="700" fill="#1E2A24">$135.000</text>
+    </g>
+    <g id="Fila-Carlos-Ruiz">
+      <line x1="644" y1="552" x2="1292" y2="552" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle id="Avatar-fondo-2" cx="662" cy="584" r="18" fill="#E3F1F3"/>
+      <text x="653.27" y="588.55" font-family="Inter" font-size="12.5" font-weight="700" fill="#1B4D3E">CR</text>
+      <text x="692" y="589.46" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">Carlos Ruiz</text>
+      <text x="848" y="589.1" font-family="Inter" font-size="14" font-weight="400" fill="#1E2A24">Islas del Rosario</text>
+      <text x="1008" y="589.1" font-family="Inter" font-size="14" font-weight="400" fill="#4A5A52">4 personas</text>
+      <g id="Estado-Confirmada-2">
+        <rect id="Fondo-17" x="1108" y="573" width="82.62" height="22" rx="8" fill="#E3F1F3"/>
+        <text x="1118" y="588" font-family="Inter" font-size="11" font-weight="600" fill="#1B4D3E">Confirmada</text>
+      </g>
+      <text x="1227.75" y="589.46" font-family="Inter" font-size="15" font-weight="700" fill="#1E2A24">$86.400</text>
+    </g>
+    <g id="Fila-Laura-Perez">
+      <line x1="644" y1="616" x2="1292" y2="616" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle id="Avatar-fondo-3" cx="662" cy="648" r="18" fill="#F7EBCD"/>
+      <text x="654.42" y="652.55" font-family="Inter" font-size="12.5" font-weight="700" fill="#1B4D3E">LP</text>
+      <text x="692" y="653.46" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">Laura Pérez</text>
+      <text x="848" y="653.1" font-family="Inter" font-size="14" font-weight="400" fill="#1E2A24">Valle de Cocora</text>
+      <text x="1008" y="653.1" font-family="Inter" font-size="14" font-weight="400" fill="#4A5A52">2 personas</text>
+      <g id="Estado-Pendiente">
+        <rect id="Fondo-18" x="1108" y="637" width="73.5" height="22" rx="8" fill="#F7EBCD"/>
+        <text x="1118" y="652" font-family="Inter" font-size="11" font-weight="600" fill="#5C3F06">Pendiente</text>
+      </g>
+      <text x="1228.53" y="653.46" font-family="Inter" font-size="15" font-weight="700" fill="#1E2A24">$28.500</text>
+    </g>
+    <g id="Fila-Andres-Mora">
+      <line x1="644" y1="680" x2="1292" y2="680" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle id="Avatar-fondo-4" cx="662" cy="712" r="18" fill="#E3F1F3"/>
+      <text x="651.52" y="716.55" font-family="Inter" font-size="12.5" font-weight="700" fill="#1B4D3E">AM</text>
+      <text x="692" y="717.46" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">Andrés Mora</text>
+      <text x="848" y="717.1" font-family="Inter" font-size="14" font-weight="400" fill="#1E2A24">Parque Tayrona</text>
+      <text x="1008" y="717.1" font-family="Inter" font-size="14" font-weight="400" fill="#4A5A52">1 persona</text>
+      <g id="Estado-Confirmada-3">
+        <rect id="Fondo-19" x="1108" y="701" width="82.62" height="22" rx="8" fill="#E3F1F3"/>
+        <text x="1118" y="716" font-family="Inter" font-size="11" font-weight="600" fill="#1B4D3E">Confirmada</text>
+      </g>
+      <text x="1230.86" y="717.46" font-family="Inter" font-size="15" font-weight="700" fill="#1E2A24">$67.500</text>
+    </g>
+    <g id="Fila-Sofia-Herrera">
+      <line x1="644" y1="744" x2="1292" y2="744" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle id="Avatar-fondo-5" cx="662" cy="776" r="18" fill="#FFE8E0"/>
+      <text x="653.23" y="780.55" font-family="Inter" font-size="12.5" font-weight="700" fill="#1B4D3E">SH</text>
+      <text x="692" y="781.46" font-family="Inter" font-size="15" font-weight="600" fill="#1E2A24">Sofía Herrera</text>
+      <text x="848" y="781.1" font-family="Inter" font-size="14" font-weight="400" fill="#1E2A24">Islas del Rosario</text>
+      <text x="1008" y="781.1" font-family="Inter" font-size="14" font-weight="400" fill="#4A5A52">2 personas</text>
+      <g id="Estado-Cancelada">
+        <rect id="Fondo-20" x="1108" y="765" width="76.42" height="22" rx="8" fill="#FFE8E0"/>
+        <text x="1118" y="780" font-family="Inter" font-size="11" font-weight="600" fill="#A8330F">Cancelada</text>
+      </g>
+      <text x="1277" y="781.46" font-family="Inter" font-size="15" font-weight="700" fill="#1E2A24">—</text>
+    </g>
+  </g>
+  <text id="Antetitulo" x="120" y="892" font-family="Inter" font-size="12" font-weight="700" letter-spacing="1.6" fill="#C73E1D">TOURS PARA COMPARTIR</text>
+  <g id="Titulo-de-seccion-2">
+    <text x="120" y="933.92" font-family="Fraunces" font-size="30" font-weight="600" fill="#1B4D3E">Comisión por tour</text>
+  </g>
+  <text x="1089.02" y="935.28" font-family="Inter" font-size="14.5" font-weight="400" fill="#4A5A52">Cada enlace ya incluye tu código.</text>
+  <g id="Comision-Tayrona">
+    <rect id="Fondo-21" x="120.5" y="968.5" width="383" height="195" rx="23.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Miniatura" clip-path="url(#Recorte-Miniatura)">
+      <path id="Cielo" d="M156,988 H216 A16,16 0 0 1 232,1004 V1064 A16,16 0 0 1 216,1080 H156 A16,16 0 0 1 140,1064 V1004 A16,16 0 0 1 156,988 Z" fill="#D6ECEF"/>
+      <circle id="Sol-halo" cx="206.24" cy="1015.6" r="18.4" fill="#D9A441" opacity="0.28"/>
+      <circle id="Sol" cx="206.24" cy="1015.6" r="11.04" fill="#D9A441"/>
+      <path id="Selva" d="M 140 1052.4 C 147.36 1035.84 154.72 1028.48 162.08 1030.32 C 169.44 1032.16 173.12 1021.12 181.4 1019.28 C 189.68 1017.44 195.2 1034 204.4 1043.2 L 204.4 1054.24 L 140 1054.24 Z" fill="#1B4D3E"/>
+      <rect id="Mar" x="140" y="1043.2" width="92" height="36.8" fill="#0E7C90"/>
+      <path id="Ola" d="M149.2,1054.24 q3.68,-2.76 7.36,0 t7.36,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Ola-2" d="M178.64,1059.76 q4.6,-2.76 9.2,0 t9.2,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Ola-3" d="M204.4,1051.48 q3.22,-2.76 6.44,0 t6.44,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Orilla" d="M 140 1070.8 C 158.4 1065.28 173.12 1073.56 191.52 1068.96 C 209.92 1064.36 222.8 1070.8 232 1067.12 L 232 1080 L 140 1080 Z" fill="#EAD5A2"/>
+    </g>
+    <g id="Titulo-2">
+      <text x="252" y="1002.82" font-family="Inter" font-size="16" font-weight="600" fill="#1E2A24">Parque Tayrona · 3 días</text>
+    </g>
+    <g id="Comision">
+      <rect id="Fondo-22" x="252" y="1036" width="102.33" height="26" rx="8" fill="#F7EBCD"/>
+      <text x="262" y="1053.19" font-family="Inter" font-size="11.5" font-weight="700" fill="#5C3F06">Comisión 15 %</text>
+    </g>
+    <text x="252" y="1082.55" font-family="Inter" font-size="12.5" font-weight="400" fill="#4A5A52">Desde $450.000</text>
+    <g id="Boton-copiar">
+      <rect id="Fondo-23" x="140" y="1104" width="344" height="40" rx="20" fill="#F1E9D8"/>
+      <g id="Icono-link-2" transform="translate(205.52 1114) scale(0.83)">
+        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="233.52" y="1128.91" font-family="Inter" font-size="13.5" font-weight="600" fill="#1E2A24">Copiar enlace con mi código</text>
+    </g>
+  </g>
+  <g id="Comision-Cocora">
+    <rect id="Fondo-24" x="528.5" y="968.5" width="383" height="195" rx="23.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Miniatura-2" clip-path="url(#Recorte-Miniatura-2)">
+      <path id="Cielo-2" d="M564,988 H624 A16,16 0 0 1 640,1004 V1064 A16,16 0 0 1 624,1080 H564 A16,16 0 0 1 548,1064 V1004 A16,16 0 0 1 564,988 Z" fill="#E6EFE3"/>
+      <circle id="Sol-halo-2" cx="621.6" cy="1011.92" r="18.4" fill="#D9A441" opacity="0.28"/>
+      <circle id="Sol-2" cx="621.6" cy="1011.92" r="11.04" fill="#D9A441"/>
+      <path id="Cordillera-lejana" d="M 548 1041.36 C 559.04 1026.64 568.24 1022.96 579.28 1030.32 C 588.48 1035.84 594 1017.44 605.04 1019.28 C 616.08 1021.12 623.44 1032.16 640 1026.64 L 640 1080 L 548 1080 Z" fill="#8DB8A4"/>
+      <path id="Cordillera-media" d="M 548 1056.08 C 561.8 1043.2 573.76 1040.44 584.8 1046.88 C 595.84 1053.32 605.04 1035.84 617.92 1039.52 C 627.12 1042.28 634.48 1046.88 640 1045.04 L 640 1080 L 548 1080 Z" fill="#2E6B59"/>
+      <path id="Palma-de-cera" d="M 566.4 1070.8 L 566.4 1039.52" fill="none" stroke="#D8CBA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="Copa" d="M 564.56 1041.36 Q 566.4 1034.92 568.24 1041.36 Z" fill="#1B4D3E"/>
+      <path id="Palma-de-cera-2" d="M 575.6 1072.64 L 575.6 1030.32" fill="none" stroke="#D8CBA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="Copa-2" d="M 573.76 1032.16 Q 575.6 1025.72 577.44 1032.16 Z" fill="#1B4D3E"/>
+      <path id="Palma-de-cera-3" d="M 586.64 1070.8 L 586.64 1043.2" fill="none" stroke="#D8CBA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="Copa-3" d="M 584.8 1045.04 Q 586.64 1038.6 588.48 1045.04 Z" fill="#1B4D3E"/>
+      <path id="Cordillera-cercana" d="M 548 1068.96 C 566.4 1059.76 579.28 1065.28 594 1063.44 C 610.56 1061.6 623.44 1054.24 640 1061.6 L 640 1080 L 548 1080 Z" fill="#1B4D3E"/>
+    </g>
+    <g id="Titulo-3">
+      <text x="660" y="1002.82" font-family="Inter" font-size="16" font-weight="600" fill="#1E2A24">Valle de Cocora · trekking</text>
+    </g>
+    <g id="Comision-2">
+      <rect id="Fondo-25" x="660" y="1036" width="102.33" height="26" rx="8" fill="#F7EBCD"/>
+      <text x="670" y="1053.19" font-family="Inter" font-size="11.5" font-weight="700" fill="#5C3F06">Comisión 15 %</text>
+    </g>
+    <text x="660" y="1082.55" font-family="Inter" font-size="12.5" font-weight="400" fill="#4A5A52">Desde $95.000</text>
+    <g id="Boton-copiar-2">
+      <rect id="Fondo-26" x="548" y="1104" width="344" height="40" rx="20" fill="#F1E9D8"/>
+      <g id="Icono-link-3" transform="translate(613.52 1114) scale(0.83)">
+        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="641.52" y="1128.91" font-family="Inter" font-size="13.5" font-weight="600" fill="#1E2A24">Copiar enlace con mi código</text>
+    </g>
+  </g>
+  <g id="Comision-Rosario">
+    <rect id="Fondo-27" x="936.5" y="968.5" width="383" height="195" rx="23.5" fill="#FFFFFF" stroke="#E3D7BE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Miniatura-3" clip-path="url(#Recorte-Miniatura-3)">
+      <path id="Cielo-3" d="M972,988 H1032 A16,16 0 0 1 1048,1004 V1064 A16,16 0 0 1 1032,1080 H972 A16,16 0 0 1 956,1064 V1004 A16,16 0 0 1 972,988 Z" fill="#FFE3D4"/>
+      <circle id="Sol-halo-3" cx="974.4" cy="1015.6" r="18.4" fill="#FF6B4A" opacity="0.22"/>
+      <circle id="Sol-3" cx="974.4" cy="1015.6" r="11.04" fill="#FF6B4A"/>
+      <rect id="Mar-claro" x="956" y="1039.52" width="92" height="12.88" fill="#7CCAD5"/>
+      <rect id="Mar-2" x="956" y="1052.4" width="92" height="27.6" fill="#3AA3B5"/>
+      <path id="Isla-lejana" d="M 961.52 1046.88 C 965.2 1041.36 972.56 1041.36 978.08 1046.88 Z" fill="#2E6B59"/>
+      <path id="Isla" d="M 992.8 1047.8 C 998.32 1039.52 1005.68 1036.76 1013.04 1036.76 C 1022.24 1036.76 1029.6 1041.36 1036.04 1047.8 Z" fill="#1B4D3E"/>
+      <path id="Tronco" d="M 1013.04 1036.76 Q 1015.8 1024.8 1019.48 1017.44" fill="none" stroke="#1B4D3E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="Palma" d="M 1019.48 1017.44 Q 1013.04 1009.16 1006.6 1015.6 Q 1013.04 1013.76 1019.48 1017.44 Z" fill="#1B4D3E"/>
+      <path id="Palma-2" d="M 1019.48 1017.44 Q 1025.92 1009.16 1032.36 1015.6 Q 1025.92 1013.76 1019.48 1017.44 Z" fill="#1B4D3E"/>
+      <path id="Palma-3" d="M 1019.48 1017.44 Q 1018.56 1008.24 1022.24 1002.72 Q 1023.16 1010.08 1019.48 1017.44 Z" fill="#1B4D3E"/>
+      <path id="Palma-4" d="M 1019.48 1017.44 Q 1011.2 1017.44 1008.44 1024.8 Q 1013.96 1020.2 1019.48 1017.44 Z" fill="#1B4D3E"/>
+      <path id="Palma-5" d="M 1019.48 1017.44 Q 1027.76 1017.44 1030.52 1024.8 Q 1025 1020.2 1019.48 1017.44 Z" fill="#1B4D3E"/>
+      <path id="Ola-4" d="M963.36,1059.76 q3.68,-2.76 7.36,0 t7.36,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Ola-5" d="M1002,1067.12 q4.6,-2.76 9.2,0 t9.2,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+      <path id="Ola-6" d="M1024.08,1057.92 q3.22,-2.76 6.44,0 t6.44,0" fill="none" stroke="#FBF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    </g>
+    <g id="Titulo-4">
+      <text x="1068" y="1002.82" font-family="Inter" font-size="16" font-weight="600" fill="#1E2A24">Islas del Rosario · día</text>
+      <text x="1068" y="1024.82" font-family="Inter" font-size="16" font-weight="600" fill="#1E2A24">completo</text>
+    </g>
+    <g id="Comision-3">
+      <rect id="Fondo-28" x="1068" y="1036" width="102.23" height="26" rx="8" fill="#F7EBCD"/>
+      <text x="1078" y="1053.19" font-family="Inter" font-size="11.5" font-weight="700" fill="#5C3F06">Comisión 12 %</text>
+    </g>
+    <text x="1068" y="1082.55" font-family="Inter" font-size="12.5" font-weight="400" fill="#4A5A52">Desde $180.000</text>
+    <g id="Boton-copiar-3">
+      <rect id="Fondo-29" x="956" y="1104" width="344" height="40" rx="20" fill="#F1E9D8"/>
+      <g id="Icono-link-4" transform="translate(1021.52 1114) scale(0.83)">
+        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="#1E2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="1049.52" y="1128.91" font-family="Inter" font-size="13.5" font-weight="600" fill="#1E2A24">Copiar enlace con mi código</text>
+    </g>
+  </g>
+  <g id="Pie-simple">
+    <line x1="120" y1="1228" x2="1320" y2="1228" fill="none" stroke="#F1E9D8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="120" y="1264" font-family="Inter" font-size="13" font-weight="400" fill="#4A5A52">© 2026 Andemar. Todos los derechos reservados.</text>
+    <text x="1182.25" y="1264" font-family="Inter" font-size="13" font-weight="500" fill="#4A5A52">Términos y privacidad</text>
+  </g>
+</svg>

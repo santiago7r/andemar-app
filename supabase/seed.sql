@@ -1,5 +1,5 @@
 -- Datos de ejemplo — los mismos 3 tours usados en los mockups.
--- Reemplaza los video_360_url por los links reales de YouTube 360 cuando los tengas.
+-- video_360_url usa un video 360° de prueba (panorama de ejemplo de three.js): reemplázalo por el MP4 360° real de cada tour (p. ej. subido a Supabase Storage).
 
 insert into tours
   (slug, title, category, location, price_cop, rating, cover_color, video_360_url, includes, description, commission_pct)
@@ -12,7 +12,7 @@ values
     450000,
     4.9,
     '#0E7C90',
-    'https://www.youtube.com/watch?v=REEMPLAZAR',
+    'https://threejs.org/examples/textures/pano.mp4',
     array['Transporte ida y vuelta', 'Alojamiento 2 noches', 'Guía local'],
     'Tres días recorriendo playas vírgenes y senderos de selva dentro del Parque Tayrona, con noches de camping frente al mar.',
     15
@@ -25,7 +25,7 @@ values
     95000,
     4.8,
     '#1B4D3E',
-    'https://www.youtube.com/watch?v=REEMPLAZAR',
+    'https://threejs.org/examples/textures/pano.mp4',
     array['Transporte ida y vuelta', 'Guía bilingüe'],
     'Caminata guiada por el Valle de Cocora, entre las palmas de cera más altas del mundo.',
     15
@@ -38,7 +38,7 @@ values
     180000,
     4.8,
     '#D9A441',
-    'https://www.youtube.com/watch?v=REEMPLAZAR',
+    'https://threejs.org/examples/textures/pano.mp4',
     array['Transporte ida y vuelta', 'Almuerzo típico', 'Equipo de snorkel', 'Guía bilingüe'],
     'Un día completo navegando y haciendo snorkel en los arrecifes de coral de las Islas del Rosario.',
     12

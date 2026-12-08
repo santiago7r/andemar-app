@@ -1,23 +1,32 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
-  Pressable,
+  ScrollView,
   StyleSheet,
-  ActivityIndicator,
+  TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { Mail, Lock, Compass, Percent } from 'lucide-react-native';
+import { tokens } from '../lib/tokens';
 import { supabase } from '../lib/supabase';
+import Button from '../components/Button';
+import Input from '../components/Input';
+import Logo from '../components/Logo';
+import LoginLandscapeIllustration from '../components/LoginLandscapeIllustration';
 
-export default function IniciarSesion() {
+export default function IniciarSesionScreen() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const [resetSending, setResetSending] = useState(false);
+  const insets = useSafeAreaInsets();
 
   async function handleSubmit() {
     setError(null);
@@ -27,14 +36,20 @@ export default function IniciarSesion() {
     }
 
     setLoading(true);
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
     });
 
-    if (error || !data.user) {
+    if (signInError || !data.user) {
       setLoading(false);
-      setError(error?.message ?? 'No se pudo iniciar sesión.');
+      setError(
+        signInError?.code === 'user_banned' || /banned/i.test(signInError?.message ?? '')
+          ? 'Tu cuenta está desactivada. Si crees que es un error, escríbenos.'
+          : signInError?.message?.includes('Invalid login credentials')
+            ? 'Correo o contraseña incorrectos.'
+            : signInError?.message ?? 'No se pudo iniciar sesión.'
+      );
       return;
     }
 
@@ -48,77 +63,258 @@ export default function IniciarSesion() {
     router.replace(profile?.role === 'seller' ? '/panel-vendedor' : '/');
   }
 
+  async function handleForgotPassword() {
+    setError(null);
+    setResetNotice(null);
+    if (!email.trim()) {
+      setResetNotice('Escribe tu correo arriba y vuelve a tocar "¿Olvidaste tu contraseña?" para enviarte el enlace.');
+      return;
+    }
+    setResetSending(true);
+    const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
+    setResetSending(false);
+    if (resetErr) {
+      setError('No pudimos enviar el enlace. Revisa el correo e intenta de nuevo.');
+      return;
+    }
+    setResetNotice(`Si ${email.trim()} tiene una cuenta, te enviamos un enlace para crear una contraseña nueva.`);
+  }
+
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <Text style={styles.title}>Inicia sesión</Text>
-      <Text style={[styles.muted, { marginBottom: 8 }]}>Bienvenido de vuelta a Andemar.</Text>
+    <View style={styles.screen}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          bounces={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Ilustración superior compacta */}
+          {/* En el diseño (390×844) la hoja empieza en y=232, 185 pt bajo la barra de estado */}
+          <View style={[styles.topLandscape, { height: insets.top + 185 }]}>
+            {/* El paisaje sigue bajo las esquinas redondeadas de la hoja, como en el SVG */}
+            <View style={[styles.landscapeArt, { top: insets.top - 47 }]}>
+              <LoginLandscapeIllustration />
+            </View>
 
-      <Text style={styles.label}>Correo</Text>
-      <TextInput
-        value={email}
-        onChangeText={setEmail}
-        style={styles.input}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoComplete="email"
-        placeholder="tu@correo.com"
-        placeholderTextColor="#9AA59F"
-      />
+            <View style={[styles.logoRow, { paddingTop: insets.top + 17 }]}>
+              <Logo onDark={true} size="sm" />
+            </View>
+          </View>
 
-      <Text style={styles.label}>Contraseña</Text>
-      <TextInput
-        value={password}
-        onChangeText={setPassword}
-        style={styles.input}
-        secureTextEntry
-        autoComplete="password"
-        placeholder="Tu contraseña"
-        placeholderTextColor="#9AA59F"
-      />
+          {/* Hoja de formulario */}
+          <View style={[styles.sheet, { paddingBottom: insets.bottom + 24 }]}>
+            <Text style={styles.title}>Qué bueno verte</Text>
+            <Text style={styles.subtitle}>
+              Entra para ver tus reservas o tu panel de vendedor.
+            </Text>
 
-      {error && <Text style={styles.error}>{error}</Text>}
+            <View style={styles.form}>
+              <Input
+                label="Correo electrónico"
+                placeholder="camila@correo.com"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                icon={<Mail size={18} color={tokens.colors.faint} strokeWidth={1.8} />}
+              />
 
-      <Pressable onPress={handleSubmit} disabled={loading} style={styles.button}>
-        {loading ? (
-          <ActivityIndicator color="#FBF8F3" />
-        ) : (
-          <Text style={styles.buttonText}>Entrar</Text>
-        )}
-      </Pressable>
+              <Input
+                label="Contraseña"
+                placeholder="••••••••••"
+                secureTextEntry
+                value={password}
+                onChangeText={setPassword}
+                autoComplete="current-password"
+                icon={<Lock size={18} color={tokens.colors.faint} strokeWidth={1.8} />}
+              />
 
-      <View style={{ marginTop: 16 }}>
-        <Pressable onPress={() => router.replace('/registro')}>
-          <Text style={styles.link}>¿No tienes cuenta? Regístrate</Text>
-        </Pressable>
-      </View>
-    </KeyboardAvoidingView>
+              {/* Enlace Olvidaste tu contraseña */}
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={handleForgotPassword}
+                disabled={resetSending}
+                style={styles.forgotPasswordWrapper}
+              >
+                <Text style={styles.forgotPasswordText}>
+                  {resetSending ? 'Enviando enlace…' : '¿Olvidaste tu contraseña?'}
+                </Text>
+              </TouchableOpacity>
+
+              {resetNotice && (
+                <Text style={styles.noticeText} role="status">
+                  {resetNotice}
+                </Text>
+              )}
+              {error && (
+                <Text style={styles.errorText} role="alert">
+                  {error}
+                </Text>
+              )}
+
+              <Button
+                variant="primary"
+                fullWidth
+                onPress={handleSubmit}
+                loading={loading}
+                style={styles.submitBtn}
+              >
+                Iniciar sesión
+              </Button>
+
+              {/* Separador con texto */}
+              <View style={styles.dividerRow}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerText}>¿Eres nuevo en Andemar?</Text>
+                <View style={styles.dividerLine} />
+              </View>
+
+              {/* Botones de registro por rol */}
+              <View style={styles.roleButtonsRow}>
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={() => router.push('/registro?role=traveler')}
+                  style={styles.roleBtn}
+                >
+                  <Compass size={18} color={tokens.colors.ink} strokeWidth={2} />
+                  <Text style={styles.roleBtnText}>Soy viajero</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={() => router.push('/registro?role=seller')}
+                  style={styles.roleBtn}
+                >
+                  <Percent size={18} color={tokens.colors.ink} strokeWidth={2} />
+                  <Text style={styles.roleBtnText}>Soy vendedor</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FBF8F3', padding: 20 },
-  title: { fontSize: 22, fontWeight: '600', color: '#1E2A24', marginBottom: 6 },
-  muted: { color: '#4A5A52', fontSize: 13, lineHeight: 19 },
-  label: { color: '#1E2A24', fontWeight: '600', marginTop: 14, marginBottom: 6 },
-  input: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#F1E9D8',
-    borderRadius: 12,
+  screen: {
+    flex: 1,
+    backgroundColor: tokens.colors.brandDark,
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  topLandscape: {
+    position: 'relative',
+    zIndex: 1,
+  },
+  landscapeArt: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 321,
+  },
+  logoRow: {
+    paddingHorizontal: 28,
+  },
+  sheet: {
+    flex: 1,
+    backgroundColor: tokens.colors.surface100,
+    borderTopLeftRadius: tokens.radii.lg,
+    borderTopRightRadius: tokens.radii.lg,
+    paddingHorizontal: 24,
+    paddingTop: 31,
+    zIndex: 2,
+  },
+  title: {
+    fontFamily: tokens.typography.frauncesSemiBold,
+    fontSize: 28,
+    lineHeight: 34,
+    color: tokens.colors.brandDark,
+    marginBottom: 4,
+  },
+  subtitle: {
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 14,
+    color: tokens.colors.muted,
+    marginBottom: 15,
+    lineHeight: 21,
+  },
+  form: {
+    width: '100%',
+  },
+  forgotPasswordWrapper: {
+    alignSelf: 'flex-end',
+    marginTop: -4,
+    marginBottom: 16,
+    paddingVertical: 4,
+  },
+  forgotPasswordText: {
+    fontFamily: tokens.typography.interSemiBold,
+    fontSize: 13,
+    color: tokens.colors.brand,
+    fontWeight: '600',
+  },
+  errorText: {
+    color: tokens.colors.coralInk,
+    fontSize: 13,
+    marginBottom: 12,
+    fontFamily: tokens.typography.interRegular,
+  },
+  noticeText: {
+    backgroundColor: tokens.colors.brandTint,
+    color: tokens.colors.brandDark,
+    borderRadius: tokens.radii.sm,
     padding: 12,
-    color: '#1E2A24',
+    fontSize: 13,
+    lineHeight: 18,
+    marginBottom: 12,
+    fontFamily: tokens.typography.interRegular,
   },
-  error: { color: '#C0392B', marginTop: 12 },
-  button: {
-    backgroundColor: '#0E7C90',
-    borderRadius: 14,
-    padding: 14,
+  submitBtn: {
+    height: 54,
+    marginBottom: 20,
+  },
+  dividerRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 20,
   },
-  buttonText: { color: '#FBF8F3', fontWeight: '600' },
-  link: { color: '#0E7C90', fontWeight: '600', textAlign: 'center' },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: tokens.colors.sand,
+  },
+  dividerText: {
+    fontFamily: tokens.typography.interMedium,
+    fontSize: 12.5,
+    color: tokens.colors.muted,
+    lineHeight: 15,
+    paddingHorizontal: 12,
+  },
+  roleButtonsRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 16,
+  },
+  roleBtn: {
+    flex: 1,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: tokens.colors.surface200,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  roleBtnText: {
+    fontFamily: tokens.typography.interSemiBold,
+    fontSize: 14.5,
+    fontWeight: '600',
+    color: tokens.colors.ink,
+  },
 });

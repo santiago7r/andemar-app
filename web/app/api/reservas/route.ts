@@ -1,71 +1,150 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
+import { isAccountActive, isBanned } from '@/lib/account-status';
 import { buildCheckoutUrl } from '@/lib/wompi';
 
-// Crea la reserva (en 'pending') con el precio calculado aquí en el servidor
-// y devuelve la URL del checkout de Wompi.
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as {
-    tourId?: string;
-    name?: string;
-    phone?: string;
-    people?: number;
-    ref?: string | null;
-  } | null;
+  try {
+    const body = (await request.json().catch(() => null)) as {
+      tourId?: string;
+      name?: string;
+      phone?: string;
+      people?: number;
+      ref?: string | null;
+    } | null;
 
-  const name = body?.name?.trim();
-  const phone = body?.phone?.trim();
-  const people = Number(body?.people);
-  if (!body?.tourId || !name || !phone || !Number.isInteger(people) || people < 1 || people > 20) {
-    return NextResponse.json({ error: 'Datos de reserva inválidos.' }, { status: 400 });
-  }
+    const name = body?.name?.trim();
+    const phone = body?.phone?.trim();
+    const people = Number(body?.people);
+    if (
+      !body?.tourId ||
+      !name ||
+      !phone ||
+      name.length > 120 ||
+      phone.length > 30 ||
+      !Number.isInteger(people) ||
+      people < 1 ||
+      people > 20
+    ) {
+      return NextResponse.json({ error: 'Datos de reserva inválidos.' }, { status: 400 });
+    }
 
-  const supabase = getSupabaseAdmin();
+    const supabase = getSupabaseAdmin();
 
-  const { data: tour } = await supabase
-    .from('tours')
-    .select('id, price_cop')
-    .eq('id', body.tourId)
-    .eq('active', true)
-    .maybeSingle();
-  if (!tour) {
-    return NextResponse.json({ error: 'Tour no disponible.' }, { status: 404 });
-  }
+    const { data: tour } = await supabase
+      .from('tours')
+      .select('id, title, price_cop, commission_pct')
+      .eq('id', body.tourId)
+      .eq('active', true)
+      .maybeSingle();
 
-  let referrerId: string | null = null;
-  if (body.ref) {
-    const { data } = await supabase.rpc('seller_id_for_referral_code', { code: body.ref });
-    referrerId = (data as string | null) ?? null;
-  }
+    if (!tour) {
+      return NextResponse.json({ error: 'Tour no disponible o inactivo.' }, { status: 404 });
+    }
 
-  // Si el viajero tiene sesión, la reserva queda asociada a su cuenta
-  let travelerId: string | null = null;
-  const token = request.headers.get('authorization')?.replace(/^Bearer /, '');
-  if (token) {
-    const { data } = await supabase.auth.getUser(token);
-    travelerId = data.user?.id ?? null;
-  }
+    // Buscar al vendedor por código de referido (si viene ?ref=CODIGO)
+    let referrerId: string | null = null;
+    const refCode = typeof body.ref === 'string' ? body.ref.trim().slice(0, 32) : '';
+    if (refCode) {
+      // Acepta el código en mayúsculas o minúsculas (los perfiles viejos pueden tener cualquiera)
+      const { data: sellerProfile } = await supabase
+        .from('profiles')
+        .select('id')
+        .in('referral_code', [...new Set([refCode, refCode.toUpperCase(), refCode.toLowerCase()])])
+        .eq('role', 'seller')
+        .limit(1)
+        .maybeSingle();
 
-  const amountCop = tour.price_cop * people;
-  const { data: booking, error } = await supabase
-    .from('bookings')
-    .insert({
+      // Un vendedor desactivado no gana comisión: la reserva sigue, pero sin vendedor asociado
+      referrerId = sellerProfile?.id && (await isAccountActive(supabase, sellerProfile.id)) ? sellerProfile.id : null;
+    }
+
+    // Si el viajero tiene sesión activa, asociar la reserva a su cuenta
+    let travelerId: string | null = null;
+    const authHeader = request.headers.get('authorization');
+    const token = authHeader?.replace(/^Bearer /, '');
+    if (token) {
+      const { data } = await supabase.auth.getUser(token);
+      if (data.user && isBanned(data.user)) {
+        return NextResponse.json({ error: 'Tu cuenta está desactivada. No puedes hacer reservas.' }, { status: 403 });
+      }
+      travelerId = data.user?.id ?? null;
+    }
+
+    // Un vendedor no gana comisión reservando con su propio código
+    if (referrerId && travelerId === referrerId) {
+      referrerId = null;
+    }
+
+    const amountCop = tour.price_cop * people;
+
+    // Verificar si Wompi está configurado
+    const integritySecret = process.env.WOMPI_INTEGRITY_SECRET;
+    const hasWompi =
+      Boolean(process.env.WOMPI_PUBLIC_KEY) &&
+      Boolean(integritySecret) &&
+      Boolean(integritySecret && !integritySecret.includes('xxx'));
+
+    // Sin Wompi la reserva queda 'pending' (solicitud) hasta que alguien la confirme. Solo en
+    // desarrollo se confirma sola, para probar el panel del vendedor. En producción confirmarla
+    // sola dejaría a cualquiera inflar las comisiones de un vendedor con reservas falsas.
+    const autoConfirm = !hasWompi && process.env.NODE_ENV !== 'production';
+    const initialStatus = autoConfirm ? 'confirmed' : 'pending';
+
+    const insertPayload: Record<string, unknown> = {
       tour_id: tour.id,
       traveler_id: travelerId,
       referrer_id: referrerId,
       customer_name: name,
       customer_phone: phone,
       people_count: people,
-      amount_cop: amountCop,
-    })
-    .select('id')
-    .single();
+      status: initialStatus,
+    };
 
-  if (error || !booking) {
-    console.error('[reservas]', error);
-    return NextResponse.json({ error: 'No se pudo crear la reserva.' }, { status: 500 });
+    // Intentar primero con amount_cop (si se corrió setup_completo.sql)
+    let { data: booking, error } = await supabase
+      .from('bookings')
+      .insert({ ...insertPayload, amount_cop: amountCop })
+      .select('id')
+      .single();
+
+    // Si la columna amount_cop aún no existe en Supabase, insertar sin ella
+    if (error && (error.message?.includes('amount_cop') || error.code === '42703')) {
+      const retry = await supabase
+        .from('bookings')
+        .insert(insertPayload)
+        .select('id')
+        .single();
+      booking = retry.data;
+      error = retry.error;
+    }
+
+    if (error || !booking) {
+      console.error('[reservas:error]', error);
+      return NextResponse.json({ error: 'No se pudo crear la reserva en la base de datos.' }, { status: 500 });
+    }
+
+    const origin = new URL(request.url).origin;
+    const redirectUrl = `${origin}/reserva/resultado?reserva_id=${booking.id}`;
+
+    if (hasWompi) {
+      try {
+        const checkoutUrl = buildCheckoutUrl(booking.id, amountCop, redirectUrl);
+        return NextResponse.json({ checkoutUrl, bookingId: booking.id });
+      } catch (e) {
+        console.warn('[reservas] Error generando Wompi checkout, redirigiendo a confirmación directa:', e);
+      }
+    }
+
+    // Sin pago en línea: se muestra el resultado de la solicitud
+    return NextResponse.json({
+      checkoutUrl: redirectUrl,
+      bookingId: booking.id,
+      directConfirmed: initialStatus === 'confirmed',
+    });
+  } catch (err: unknown) {
+    // El detalle va al registro del servidor; al cliente no (puede revelar configuración)
+    console.error('[reservas:fatal]', err);
+    return NextResponse.json({ error: 'Error interno al procesar la reserva.' }, { status: 500 });
   }
-
-  const redirectUrl = `${new URL(request.url).origin}/reserva/resultado`;
-  return NextResponse.json({ checkoutUrl: buildCheckoutUrl(booking.id, amountCop, redirectUrl) });
 }
