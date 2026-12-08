@@ -1,23 +1,22 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  SafeAreaView,
-  TouchableOpacity,
-  Dimensions,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tokens } from '../lib/tokens';
 import Button from '../components/Button';
 import Badge360 from '../components/Badge360';
 import Logo from '../components/Logo';
 import WelcomeLandscapeIllustration from '../components/WelcomeLandscapeIllustration';
 
-const { height } = Dimensions.get('window');
+// En el diseño (390×844) la hoja blanca empieza en y=420 y deja 90 pt bajo "Inicia sesión",
+// de los cuales 34 son la zona del indicador de inicio del iPhone (lo dibuja el sistema, no la app).
+const HOME_INDICATOR_ZONE = 34;
+const SPACE_BELOW_LOGIN = 56;
+const EXPLORE_LINK_HEIGHT = 35; // "Explorar tours…" ocupa parte de ese espacio libre
 
 export default function BienvenidaScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   return (
     <View style={styles.screen}>
@@ -25,12 +24,10 @@ export default function BienvenidaScreen() {
       <View style={styles.landscapeWrapper}>
         <WelcomeLandscapeIllustration />
 
-        {/* Encabezado con logo */}
-        <SafeAreaView style={styles.headerSafe}>
-          <View style={styles.logoRow}>
-            <Logo onDark={true} size="normal" />
-          </View>
-        </SafeAreaView>
+        {/* Encabezado con logo, bajo la barra de estado del teléfono */}
+        <View style={[styles.logoRow, { paddingTop: insets.top + 16 }]}>
+          <Logo onDark={true} size="normal" />
+        </View>
 
         {/* Insignia 360° flotante */}
         <View style={styles.badgeWrapper}>
@@ -39,7 +36,12 @@ export default function BienvenidaScreen() {
       </View>
 
       {/* Hoja inferior blanca con contenido y acciones */}
-      <View style={styles.sheet}>
+      <View
+        style={[
+          styles.sheet,
+          { paddingBottom: Math.max(insets.bottom, HOME_INDICATOR_ZONE) + SPACE_BELOW_LOGIN - EXPLORE_LINK_HEIGHT },
+        ]}
+      >
         <View style={styles.sheetContent}>
           {/* Título */}
           <Text style={styles.title}>
@@ -83,7 +85,7 @@ export default function BienvenidaScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Enlace secundario para explorar tours */}
+          {/* Enlace secundario para explorar tours (no está en el diseño; ocupa el espacio libre inferior) */}
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => router.push('/')}
@@ -91,11 +93,6 @@ export default function BienvenidaScreen() {
           >
             <Text style={styles.exploreText}>Explorar tours sin registrarme</Text>
           </TouchableOpacity>
-        </View>
-
-        {/* Indicador de inicio */}
-        <View style={styles.homeIndicatorWrapper}>
-          <View style={styles.homeIndicator} />
         </View>
       </View>
     </View>
@@ -112,16 +109,13 @@ const styles = StyleSheet.create({
     position: 'relative',
     minHeight: 380,
   },
-  headerSafe: {
-    zIndex: 10,
-  },
   logoRow: {
     paddingHorizontal: 28,
-    paddingTop: 16,
+    zIndex: 10,
   },
   badgeWrapper: {
     position: 'absolute',
-    bottom: 24,
+    bottom: 36,
     left: 28,
     zIndex: 10,
   },
@@ -131,7 +125,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: tokens.radii.lg,
     paddingHorizontal: 28,
     paddingTop: 32,
-    paddingBottom: 16,
     zIndex: 20,
     marginTop: -20,
   },
@@ -143,19 +136,19 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 36,
     color: tokens.colors.brandDark,
-    marginBottom: 12,
+    marginBottom: 9,
   },
   description: {
     fontFamily: tokens.typography.interRegular,
     fontSize: 15,
     lineHeight: 22,
     color: tokens.colors.muted,
-    marginBottom: 28,
+    marginBottom: 22,
   },
   actions: {
     width: '100%',
     gap: 12,
-    marginBottom: 20,
+    marginBottom: 18,
   },
   primaryBtn: {
     height: 54,
@@ -167,7 +160,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 14,
+    height: 17,
   },
   loginQuestion: {
     fontFamily: tokens.typography.interRegular,
@@ -181,22 +174,13 @@ const styles = StyleSheet.create({
   },
   exploreLink: {
     alignItems: 'center',
-    paddingVertical: 4,
+    justifyContent: 'center',
+    height: EXPLORE_LINK_HEIGHT,
   },
   exploreText: {
     fontFamily: tokens.typography.interMedium,
     fontSize: 13,
     color: tokens.colors.muted,
     textDecorationLine: 'underline',
-  },
-  homeIndicatorWrapper: {
-    alignItems: 'center',
-    paddingTop: 12,
-  },
-  homeIndicator: {
-    width: 134,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: tokens.colors.ink,
   },
 });
