@@ -276,7 +276,7 @@ export default function RegistroScreen() {
               {isTraveler ? 'Crear cuenta de viajero' : 'Crear cuenta de vendedor'}
             </Button>
 
-            <Text style={styles.legalText}>
+            <Text style={[styles.legalText, !isTraveler && styles.legalTextWide]}>
               {isTraveler
                 ? 'Al crear tu cuenta aceptas los Términos y la Política de privacidad.'
                 : 'Recibes un código único de 8 caracteres al registrarte.'}
@@ -369,14 +369,19 @@ const styles = StyleSheet.create({
   benefitsCard: {
     backgroundColor: tokens.colors.brandDark,
     borderRadius: tokens.radii.md,
-    padding: 16,
-    gap: 14,
-    marginBottom: 16,
+    // Medidas del SVG (A3): tarjeta de 110 pt, filas cada 30 pt
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 6,
+    gap: 6,
+    marginTop: 4,
+    marginBottom: 12,
   },
   benefitItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    height: 24,
+    gap: 12,
   },
   benefitIconBg: {
     width: 24,
@@ -406,6 +411,10 @@ const styles = StyleSheet.create({
     marginTop: 14,
     lineHeight: 16,
     paddingHorizontal: 50,
+  },
+  // El texto del vendedor va en una sola línea
+  legalTextWide: {
+    paddingHorizontal: 0,
   },
   loginRow: {
     flexDirection: 'row',
