@@ -27,7 +27,7 @@
 - [x] A4: Iniciar sesión (App) (verificado a 390×844 contra el PNG el 2026-12-07 con la app en modo web; diferencias ≤1 pt)
 - [x] A5: Inicio (lista de tours) (App) (verificado a 390×844 contra el PNG el 2026-12-08 con la app en modo web y tours reales; diferencias ≤1 pt)
 - [x] A6: Detalle del tour (App) (verificado a 390×844 contra el PNG el 2026-12-08 con la app en modo web y un tour real; diferencias ≤1 pt)
-- [x] A7: Visor 360° (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
+- [~] A7: Visor 360° (App) (verificado a 390×844 contra el PNG el 2026-12-08: cabecera, brújula, pista y panorama a ≤1 pt. PENDIENTE: la app no reproduce el video 360° del tour; sin línea de tiempo, pausa ni Modo VR hasta tener reproductor)
 - [x] A8: Reservar (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A9: Reserva enviada (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A10: Panel del vendedor (App) (sin verificar visualmente por limitación de navegador, validado con tsc)

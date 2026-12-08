@@ -9,6 +9,8 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 
+export const PANORAMA_PAN = 60;
+
 interface Viewer360LandscapeProps {
   offsetX?: number;
 }
@@ -19,7 +21,8 @@ export function Viewer360Landscape({ offsetX = 0 }: Viewer360LandscapeProps) {
       <Svg
         width="100%"
         height="100%"
-        viewBox="0 0 390 844"
+        // El dibujo del diseño ocupa 0–390; se extiende PAN pt a cada lado para poder deslizar sin bordes vacíos
+        viewBox={`${-PANORAMA_PAN} 0 ${390 + PANORAMA_PAN * 2} 844`}
         preserveAspectRatio="xMidYMid slice"
       >
         <Defs>
@@ -36,8 +39,8 @@ export function Viewer360Landscape({ offsetX = 0 }: Viewer360LandscapeProps) {
           </LinearGradient>
         </Defs>
 
-        <Rect width="390" height="844" fill="#10352F" />
-        <Rect width="390" height="560" fill="url(#CieloGrad)" />
+        <Rect x={-PANORAMA_PAN} width={390 + PANORAMA_PAN * 2} height="844" fill="#10352F" />
+        <Rect x={-PANORAMA_PAN} width={390 + PANORAMA_PAN * 2} height="560" fill="url(#CieloGrad)" />
 
         {/* Nubes */}
         <Path d="M-6,226 Q80,217 166,226 Q80,235 -6,226 Z" fill="#FBF8F3" opacity={0.12} />
@@ -50,7 +53,7 @@ export function Viewer360Landscape({ offsetX = 0 }: Viewer360LandscapeProps) {
         <Circle cx="215" cy="548" r="40" fill="#FFD58A" />
 
         {/* Mar */}
-        <Rect x="0" y="548" width="390" height="296" fill="url(#MarGrad)" />
+        <Rect x={-PANORAMA_PAN} y="548" width={390 + PANORAMA_PAN * 2} height="296" fill="url(#MarGrad)" />
 
         {/* Reflejos de sol */}
         <Rect x="165" y="556" width="100" height="3" rx="1.5" fill="#FFD58A" opacity={0.55} />
@@ -66,7 +69,11 @@ export function Viewer360Landscape({ offsetX = 0 }: Viewer360LandscapeProps) {
         <Path d="M310,720 q12.0,-6 24.0,0 t24.0,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.32} />
 
         {/* Silueta de selva */}
+        {/* Extensiones fuera del marco: la selva sigue a los lados */}
+        <Path d="M-60,440 C-40,432 -20,428 0,430 L0,548 L-60,548 Z" fill="#0C2E28" />
+        <Path d="M450,512 C430,504 410,500 390,500 L390,548 L450,548 Z" fill="#0C2E28" />
         <Path d="M0,430 C40,420 70,440 96,470 C120,495 140,520 170,548 L0,548 Z" fill="#0C2E28" />
+        <Path d="M-60,478 C-40,472 -20,468 0,470 L0,548 L-60,548 Z" fill="#143F36" />
         <Path d="M0,470 C30,462 54,476 80,500 C100,520 120,536 150,548 L0,548 Z" fill="#143F36" />
         <Path d="M390,500 C350,486 322,500 296,520 C280,534 270,542 258,548 L390,548 Z" fill="#0C2E28" />
         <Path d="M300,548 C310,510 330,498 352,504 C372,510 382,530 390,548 Z" fill="#143F36" />
