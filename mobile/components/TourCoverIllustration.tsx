@@ -10,14 +10,26 @@ interface TourCoverIllustrationProps {
   style?: ViewStyle;
   // wide: portada de la tarjeta destacada (340×140); thumb: miniatura cuadrada (80×80).
   // Son los dibujos propios de design/app/05-inicio.svg; donde el diseño no trae uno se usa el general.
-  variant?: 'default' | 'wide' | 'thumb';
+  // hero: portada del detalle (390×296, A6); mini: miniatura de la tarjeta 360° del detalle (96×60).
+  variant?: 'default' | 'wide' | 'thumb' | 'hero' | 'mini';
 }
 
 // Dibujos de design/app/05-inicio.svg en sus coordenadas originales (de ahí el viewBox desplazado)
-function DesignArt({ viewBox, sky, children }: { viewBox: string; sky: string; children: React.ReactNode }) {
+function DesignArt({
+  viewBox,
+  sky,
+  align = 'xMidYMid',
+  children,
+}: {
+  viewBox: string;
+  sky: string;
+  // xMidYMax: si la portada queda más baja que el diseño, se recorta el cielo y no la orilla
+  align?: 'xMidYMid' | 'xMidYMax';
+  children: React.ReactNode;
+}) {
   const [x, y, w, h] = viewBox.split(' ').map(Number);
   return (
-    <Svg viewBox={viewBox} width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+    <Svg viewBox={viewBox} width="100%" height="100%" preserveAspectRatio={`${align} slice`}>
       <Rect x={x} y={y} width={w} height={h} fill={sky} />
       {children}
     </Svg>
@@ -45,6 +57,40 @@ export function TourCoverIllustration({
           <Path d="M167.8,364.2 q17,-4.2 34,0 t34,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
           <Path d="M263,351.6 q11.9,-4.2 23.8,0 t23.8,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
           <Path d="M 25 381 C 93 372.6 147.4 385.2 215.4 378.2 C 283.4 371.2 331 381 365 375.4 L 365 395 L 25 395 Z" fill="#EAD5A2" />
+        </DesignArt>
+      </View>
+    );
+  }
+
+  if (variant === 'hero' && category === 'playa') {
+    return (
+      <View style={frame}>
+        <DesignArt viewBox="0 0 390 296" sky="#D6ECEF" align="xMidYMax">
+          <Circle cx="319.8" cy="162.8" r="59.2" fill="#D9A441" opacity={0.28} />
+          <Circle cx="319.8" cy="162.8" r="35.52" fill="#D9A441" />
+          <Path d="M 0 207.2 C 31.2 153.92 62.4 130.24 93.6 136.16 C 124.8 142.08 140.4 106.56 175.5 100.64 C 210.6 94.72 234 148 273 177.6 L 273 213.12 L 0 213.12 Z" fill="#1B4D3E" />
+          <Rect x="0" y="177.6" width="390" height="118.4" fill="#0E7C90" />
+          <Path d="M39,213.12 q15.6,-8.88 31.2,0 t31.2,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
+          <Path d="M163.8,230.88 q19.5,-8.88 39,0 t39,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
+          <Path d="M273,204.24 q13.65,-8.88 27.3,0 t27.3,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
+          <Path d="M 0 266.4 C 78 248.64 140.4 275.28 218.4 260.48 C 296.4 245.68 351 266.4 390 254.56 L 390 296 L 0 296 Z" fill="#EAD5A2" />
+        </DesignArt>
+      </View>
+    );
+  }
+
+  if (variant === 'mini' && category === 'playa') {
+    return (
+      <View style={frame}>
+        <DesignArt viewBox="34 638 96 60" sky="#D6ECEF">
+          <Circle cx="103.12" cy="656" r="12" fill="#D9A441" opacity={0.28} />
+          <Circle cx="103.12" cy="656" r="7.2" fill="#D9A441" />
+          <Path d="M 34 680 C 41.68 669.2 49.36 664.4 57.04 665.6 C 64.72 666.8 68.56 659.6 77.2 658.4 C 85.84 657.2 91.6 668 101.2 674 L 101.2 681.2 L 34 681.2 Z" fill="#1B4D3E" />
+          <Rect x="34" y="674" width="96" height="24" fill="#0E7C90" />
+          <Path d="M43.6,681.2 q3.84,-1.8 7.68,0 t7.68,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
+          <Path d="M74.32,684.8 q4.8,-1.8 9.6,0 t9.6,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
+          <Path d="M101.2,679.4 q3.36,-1.8 6.72,0 t6.72,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
+          <Path d="M 34 692 C 53.2 688.4 68.56 693.8 87.76 690.8 C 106.96 687.8 120.4 692 130 689.6 L 130 698 L 34 698 Z" fill="#EAD5A2" />
         </DesignArt>
       </View>
     );

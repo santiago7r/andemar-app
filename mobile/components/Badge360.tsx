@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.accentGold,
     borderRadius: tokens.radii.sm,
     height: 24,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10, // en los SVG la insignia mide 64,75 de ancho (texto a 10 pt del borde)
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'flex-start',

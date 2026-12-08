@@ -4,15 +4,15 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  SafeAreaView,
   TouchableOpacity,
   Share,
   ActivityIndicator,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ArrowLeft,
-  Share2,
+  Share as ShareIcon,
   Heart,
   MapPin,
   Star,
@@ -23,7 +23,13 @@ import {
 import { tokens } from '../../lib/tokens';
 import { formatCOP } from '../../lib/format';
 import { supabase } from '../../lib/supabase';
-import type { Tour } from '../../lib/types';
+import type { Tour, TourCategory } from '../../lib/types';
+
+const CATEGORY_LABEL: Record<TourCategory, string> = {
+  playa: 'PLAYA',
+  isla: 'ISLA',
+  montana: 'MONTAÑA',
+};
 import Badge360 from '../../components/Badge360';
 import Badge from '../../components/Badge';
 import Button from '../../components/Button';
@@ -32,8 +38,10 @@ import TourCoverIllustration from '../../components/TourCoverIllustration';
 export default function TourDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   const [tour, setTour] = useState<Tour | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isFavorite, setIsFavorite] = useState(false);
 
@@ -45,27 +53,11 @@ export default function TourDetailScreen() {
       .eq('id', id)
       .maybeSingle()
       .then(({ data, error }) => {
+        // Si no existe o no se pudo cargar se dice así: nunca se muestra un tour de ejemplo
         if (!error && data) {
           setTour(data as Tour);
         } else {
-          // Si no existe o Supabase offline, cargar tour representativo
-          setTour({
-            id: id || 'tour-1',
-            slug: 'parque-tayrona',
-            title: 'Parque Tayrona · 3 días',
-            category: 'playa',
-            location: 'Playa y selva, Magdalena',
-            price_cop: 450000,
-            rating: 4.9,
-            cover_color: '#0E7C90',
-            video_360_url: 'https://example.com/tayrona-360.mp4',
-            includes: ['Transporte ida y vuelta', 'Alojamiento 2 noches', 'Guía local'],
-            description:
-              'Tres días recorriendo playas vírgenes y senderos de selva dentro del Parque Tayrona, con noches de camping frente al mar.',
-            commission_pct: 10,
-            active: true,
-            created_at: new Date().toISOString(),
-          });
+          setNotFound(true);
         }
         setLoading(false);
       });
@@ -82,7 +74,7 @@ export default function TourDetailScreen() {
     }
   };
 
-  if (loading || !tour) {
+  if (loading) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={tokens.colors.brand} />
@@ -90,17 +82,33 @@ export default function TourDetailScreen() {
     );
   }
 
+  if (notFound || !tour) {
+    return (
+      <View style={[styles.loadingContainer, { paddingHorizontal: 24 }]}>
+        <Text style={styles.notFoundTitle}>No encontramos este tour</Text>
+        <Text style={styles.notFoundText}>Puede que ya no esté disponible o que falle la conexión.</Text>
+        <Button variant="primary" onPress={() => router.replace('/')} style={{ marginTop: 16 }}>
+          Ver tours
+        </Button>
+      </View>
+    );
+  }
+
   const formattedPrice = formatCOP(tour.price_cop);
+  const rating = typeof tour.rating === 'number' && tour.rating > 0 ? tour.rating.toFixed(1) : null;
+  const includes = (tour.includes ?? []).filter((item) => item.trim());
+  // Alto de la barra de reserva: 92 pt en el diseño, con 34 de zona del indicador de inicio
+  const bottomBarHeight = 58 + Math.max(insets.bottom, 34);
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.scrollContent} bounces={false}>
-        {/* Portada Superior */}
-        <View style={styles.coverWrapper}>
-          <TourCoverIllustration category={tour.category} width="100%" height={296} />
+      <ScrollView contentContainerStyle={{ paddingBottom: bottomBarHeight + 24 }} bounces={false}>
+        {/* Portada: pasa bajo la barra de estado; en el diseño mide 296 con 47 de barra */}
+        <View style={[styles.coverWrapper, { height: insets.top + 249 }]}>
+          <TourCoverIllustration category={tour.category} variant="hero" width="100%" height="100%" />
 
           {/* Botones de acción flotantes en la portada */}
-          <SafeAreaView style={styles.topActionsSafe}>
+          <View style={[styles.topActionsSafe, { top: insets.top + 17 }]}>
             <View style={styles.topActionsRow}>
               <TouchableOpacity
                 activeOpacity={0.8}
@@ -118,17 +126,17 @@ export default function TourDetailScreen() {
                   style={styles.iconCircle}
                   aria-label="Compartir"
                 >
-                  <Share2 size={18} color={tokens.colors.ink} strokeWidth={2} />
+                  <ShareIcon size={20} color={tokens.colors.ink} strokeWidth={2} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   activeOpacity={0.8}
                   onPress={() => setIsFavorite(!isFavorite)}
                   style={styles.iconCircle}
-                  aria-label="Favorito"
+                  aria-label={isFavorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}
                 >
                   <Heart
-                    size={19}
+                    size={20}
                     color={isFavorite ? tokens.colors.accent : tokens.colors.ink}
                     fill={isFavorite ? tokens.colors.accent : 'none'}
                     strokeWidth={2}
@@ -136,7 +144,7 @@ export default function TourDetailScreen() {
                 </TouchableOpacity>
               </View>
             </View>
-          </SafeAreaView>
+          </View>
 
           {/* Insignia 360° en la portada */}
           <View style={styles.badgeWrapper}>
@@ -148,11 +156,15 @@ export default function TourDetailScreen() {
         <View style={styles.sheet}>
           {/* Fila Categoría y Ubicación */}
           <View style={styles.metaRow}>
-            <Badge variant="category">{tour.category.toUpperCase()}</Badge>
+            <Badge variant="category" style={styles.categoryBadge}>
+              {CATEGORY_LABEL[tour.category] ?? tour.category.toUpperCase()}
+            </Badge>
 
             <View style={styles.locationContainer}>
-              <MapPin size={15} color={tokens.colors.muted} strokeWidth={1.8} />
-              <Text style={styles.locationText}>{tour.location}</Text>
+              <MapPin size={16} color={tokens.colors.muted} strokeWidth={1.8} />
+              <Text style={styles.locationText} numberOfLines={1}>
+                {tour.location}
+              </Text>
             </View>
           </View>
 
@@ -160,35 +172,38 @@ export default function TourDetailScreen() {
           <Text style={styles.title}>{tour.title}</Text>
 
           {/* Calificación y nota de reserva */}
+          {/* Sin calificación, descripción o lista de lo que incluye, esa parte no se muestra (no se inventa) */}
           <View style={styles.ratingRow}>
-            <Star size={15} fill={tokens.colors.accentGold} color={tokens.colors.accentGold} />
-            <Text style={styles.ratingText}>{tour.rating ? tour.rating.toFixed(1) : '4.9'}</Text>
-            <Text style={styles.ratingNote}> · Reserva ahora, paga después</Text>
+            {rating && (
+              <>
+                <Star size={14} fill={tokens.colors.accentGold} color={tokens.colors.accentGold} strokeWidth={0} />
+                <Text style={styles.ratingText}>{rating}</Text>
+              </>
+            )}
+            <Text style={[styles.ratingNote, rating ? null : { marginLeft: 0 }]}>
+              {rating ? '· ' : ''}Reserva ahora, paga después
+            </Text>
           </View>
 
           {/* Descripción */}
-          <Text style={styles.description}>
-            {tour.description ||
-              'Vive una experiencia inolvidable con guías expertos locales y paisajes únicos en Colombia.'}
-          </Text>
+          {tour.description?.trim() ? <Text style={styles.description}>{tour.description.trim()}</Text> : null}
 
           {/* Inclusiones */}
-          <View style={styles.includesSection}>
-            <Text style={styles.sectionTitle}>Incluye</Text>
-            <View style={styles.includesList}>
-              {(tour.includes && tour.includes.length > 0
-                ? tour.includes
-                : ['Transporte ida y vuelta', 'Alojamiento 2 noches', 'Guía local']
-              ).map((item, index) => (
-                <View key={index} style={styles.includeItem}>
-                  <View style={styles.checkCircle}>
-                    <Check size={12} color={tokens.colors.brand} strokeWidth={2.6} />
+          {includes.length > 0 && (
+            <View style={styles.includesSection}>
+              <Text style={styles.sectionTitle}>Incluye</Text>
+              <View style={styles.includesList}>
+                {includes.map((item, index) => (
+                  <View key={index} style={styles.includeItem}>
+                    <View style={styles.checkCircle}>
+                      <Check size={12} color={tokens.colors.brand} strokeWidth={2.4} />
+                    </View>
+                    <Text style={styles.includeText}>{item}</Text>
                   </View>
-                  <Text style={styles.includeText}>{item}</Text>
-                </View>
-              ))}
+                ))}
+              </View>
             </View>
-          </View>
+          )}
 
           {/* Tarjeta visor 360° */}
           <TouchableOpacity
@@ -197,9 +212,9 @@ export default function TourDetailScreen() {
             style={styles.card360}
           >
             <View style={styles.thumbWrapper}>
-              <TourCoverIllustration category={tour.category} width={96} height={60} />
+              <TourCoverIllustration category={tour.category} variant="mini" width={96} height={60} />
               <View style={styles.playCircle}>
-                <Play size={14} fill={tokens.colors.brandDark} color={tokens.colors.brandDark} />
+                <Play size={14} fill={tokens.colors.ink} color={tokens.colors.ink} strokeWidth={0} />
               </View>
             </View>
 
@@ -210,18 +225,18 @@ export default function TourDetailScreen() {
               <Text style={styles.card360Subtitle}>Compatible con gafas VR</Text>
             </View>
 
-            <ChevronRight size={22} color={tokens.colors.muted} strokeWidth={2} />
+            <ChevronRight size={24} color={tokens.colors.ink} strokeWidth={2} />
           </TouchableOpacity>
         </View>
       </ScrollView>
 
       {/* Barra fija inferior de reserva */}
-      <View style={styles.bottomBar}>
+      <View style={[styles.bottomBar, { height: bottomBarHeight }]}>
         <View style={styles.priceContainer}>
           <Text style={styles.priceLabel}>Desde</Text>
           <View style={styles.priceInline}>
             <Text style={styles.priceText}>{formattedPrice}</Text>
-            <Text style={styles.priceUnit}> / persona</Text>
+            <Text style={styles.priceUnit}>/ persona</Text>
           </View>
         </View>
 
@@ -248,17 +263,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  scrollContent: {
-    paddingBottom: 110,
+  notFoundTitle: {
+    fontFamily: tokens.typography.frauncesSemiBold,
+    fontSize: 24,
+    lineHeight: 30,
+    color: tokens.colors.brandDark,
+    textAlign: 'center',
   },
+  notFoundText: {
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 14,
+    lineHeight: 21,
+    color: tokens.colors.muted,
+    textAlign: 'center',
+    marginTop: 8,
+  },
+  // Medidas de design/app/06-detalle-tour.svg
   coverWrapper: {
     width: '100%',
-    height: 296,
     position: 'relative',
   },
   topActionsSafe: {
     position: 'absolute',
-    top: 0,
     left: 0,
     right: 0,
     zIndex: 10,
@@ -267,8 +293,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 12,
+    paddingHorizontal: 24,
   },
   topRightIcons: {
     flexDirection: 'row',
@@ -278,18 +303,13 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
   },
   badgeWrapper: {
     position: 'absolute',
-    bottom: 42,
+    bottom: 46,
     left: 24,
     zIndex: 10,
   },
@@ -300,67 +320,77 @@ const styles = StyleSheet.create({
     marginTop: -28,
     paddingHorizontal: 24,
     paddingTop: 28,
-    paddingBottom: 20,
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 12,
+    gap: 14,
+    marginBottom: 15,
+  },
+  categoryBadge: {
+    height: 26,
+    paddingHorizontal: 10,
   },
   locationContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    flexShrink: 1,
   },
   locationText: {
     fontFamily: tokens.typography.interRegular,
     fontSize: 13,
+    lineHeight: 18,
     color: tokens.colors.muted,
+    flexShrink: 1,
   },
   title: {
     fontFamily: tokens.typography.frauncesSemiBold,
     fontSize: 28,
     lineHeight: 34,
     color: tokens.colors.brandDark,
-    marginBottom: 10,
+    marginBottom: 9,
   },
   ratingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 18,
+    marginBottom: 17,
   },
   ratingText: {
     fontFamily: tokens.typography.interSemiBold,
     fontSize: 14,
+    lineHeight: 18,
     color: tokens.colors.ink,
-    marginLeft: 5,
+    marginLeft: 4,
     fontWeight: '600',
   },
   ratingNote: {
     fontFamily: tokens.typography.interRegular,
     fontSize: 13,
+    lineHeight: 18,
     color: tokens.colors.muted,
+    marginLeft: 10,
   },
   description: {
     fontFamily: tokens.typography.interRegular,
-    fontSize: 14.5,
+    fontSize: 14,
     lineHeight: 22,
     color: tokens.colors.ink,
-    marginBottom: 24,
+    marginBottom: 12,
   },
   includesSection: {
-    marginBottom: 24,
+    marginBottom: 17,
   },
   sectionTitle: {
     fontFamily: tokens.typography.interSemiBold,
     fontSize: 16,
+    lineHeight: 20,
     color: tokens.colors.ink,
     fontWeight: '600',
-    marginBottom: 14,
+    marginBottom: 12,
   },
   includesList: {
-    gap: 12,
+    gap: 10,
   },
   includeItem: {
     flexDirection: 'row',
@@ -378,8 +408,11 @@ const styles = StyleSheet.create({
   includeText: {
     fontFamily: tokens.typography.interMedium,
     fontSize: 14,
+    lineHeight: 18,
     color: tokens.colors.ink,
+    flexShrink: 1,
   },
+  // Tarjeta de 342×80 con miniatura de 96×60 (radio 12)
   card360: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -387,15 +420,13 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.md,
     borderWidth: 1,
     borderColor: tokens.colors.sand,
-    padding: 10,
-    paddingRight: 14,
-    gap: 12,
-    marginTop: 8,
+    padding: 9,
+    gap: 14,
   },
   thumbWrapper: {
-    width: 86,
-    height: 56,
-    borderRadius: 10,
+    width: 96,
+    height: 60,
+    borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
     justifyContent: 'center',
@@ -403,9 +434,9 @@ const styles = StyleSheet.create({
   },
   playCircle: {
     position: 'absolute',
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     backgroundColor: 'rgba(255, 255, 255, 0.92)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -413,55 +444,63 @@ const styles = StyleSheet.create({
   },
   card360Info: {
     flex: 1,
+    marginBottom: 4,
   },
   card360Title: {
     fontFamily: tokens.typography.interSemiBold,
     fontSize: 15,
+    lineHeight: 19,
     color: tokens.colors.ink,
     fontWeight: '600',
-    marginBottom: 2,
+    marginBottom: 4,
   },
   card360Subtitle: {
     fontFamily: tokens.typography.interRegular,
     fontSize: 12,
+    lineHeight: 16,
     color: tokens.colors.muted,
   },
+  // Barra de 92 pt: botón a 14 pt del borde superior y zona del indicador de inicio debajo
   bottomBar: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    height: 92,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderTopColor: tokens.colors.surface200,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     paddingHorizontal: 24,
-    paddingBottom: 16,
+    paddingTop: 13,
   },
   priceContainer: {
-    justifyContent: 'center',
+    marginTop: 5,
   },
   priceLabel: {
     fontFamily: tokens.typography.interRegular,
     fontSize: 12,
+    lineHeight: 16,
     color: tokens.colors.muted,
   },
   priceInline: {
     flexDirection: 'row',
     alignItems: 'baseline',
+    gap: 6,
+    marginTop: 1.5,
   },
   priceText: {
     fontFamily: tokens.typography.interBold,
     fontSize: 22,
+    lineHeight: 27,
     fontWeight: '700',
     color: tokens.colors.coralInk,
   },
   priceUnit: {
     fontFamily: tokens.typography.interRegular,
     fontSize: 12,
+    lineHeight: 16,
     color: tokens.colors.muted,
   },
   reserveButton: {
