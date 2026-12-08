@@ -63,23 +63,14 @@ export function Visor360Web({ url, onClose, onReserve, onError }: Visor360WebPro
       lastTime = 0;
     });
 
-    let logged = 0;
     (async () => {
       const available = await DeviceMotion.isAvailableAsync().catch(() => false);
-      if (__DEV__) console.log(`[visor360] sensor de movimiento disponible: ${available}`);
       if (!available) return;
       // El permiso de "Movimiento y actividad física" no hace falta para leer el giroscopio:
       // se pide por si el sistema lo exige, pero se sigue aunque no se conceda.
-      const permission = await DeviceMotion.requestPermissionsAsync().catch(() => null);
-      if (__DEV__) console.log(`[visor360] permiso de movimiento: ${permission?.status ?? 'sin respuesta'}`);
+      await DeviceMotion.requestPermissionsAsync().catch(() => null);
       DeviceMotion.setUpdateInterval(MOTION_INTERVAL_MS);
       subscription = DeviceMotion.addListener((measurement) => {
-        if (__DEV__ && logged < 2) {
-          logged += 1;
-          console.log(
-            `[visor360] lectura: gravedad=${JSON.stringify(measurement.accelerationIncludingGravity)} giro=${JSON.stringify(measurement.rotationRate)} pagina_cargada=${loaded.current}`
-          );
-        }
         const now = Date.now();
         const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 0;
         lastTime = now;
@@ -113,7 +104,6 @@ export function Visor360Web({ url, onClose, onReserve, onError }: Visor360WebPro
       source={{ uri: url }}
       onLoadEnd={() => {
         loaded.current = true;
-        if (__DEV__) console.log('[visor360] página del visor cargada');
       }}
       style={styles.webview}
       containerStyle={styles.webview}
