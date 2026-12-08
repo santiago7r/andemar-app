@@ -88,7 +88,7 @@ export default function BienvenidaScreen() {
           {/* Enlace secundario para explorar tours (no está en el diseño; ocupa el espacio libre inferior) */}
           <TouchableOpacity
             activeOpacity={0.7}
-            onPress={() => router.push('/')}
+            onPress={() => router.replace('/')}
             style={styles.exploreLink}
           >
             <Text style={styles.exploreText}>Explorar tours sin registrarme</Text>

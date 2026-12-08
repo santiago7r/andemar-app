@@ -17,6 +17,7 @@ import type { Tour, Profile, TourCategory } from '../lib/types';
 import TourCard from '../components/TourCard';
 import Chip from '../components/Chip';
 import TabBar from '../components/TabBar';
+import { markWelcomeHandled, shouldShowWelcome } from '../lib/welcome';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -25,10 +26,21 @@ export default function HomeScreen() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'todos' | TourCategory>('todos');
+  // Mientras se revisa si hay sesión (solo la primera vez), no se dibuja el inicio para que no parpadee
+  const [checkingWelcome, setCheckingWelcome] = useState(shouldShowWelcome());
 
   // Carga de sesión y perfil
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
+      // Sin sesión, la primera vez que se abre la app va a la bienvenida (A1)
+      if (shouldShowWelcome()) {
+        markWelcomeHandled();
+        if (!data.session?.user) {
+          router.replace('/bienvenida');
+          return;
+        }
+        setCheckingWelcome(false);
+      }
       if (data.session?.user) {
         supabase
           .from('profiles')
@@ -148,6 +160,14 @@ export default function HomeScreen() {
   }, [profile]);
 
   const greetingName = profile?.full_name ? profile.full_name.split(' ')[0] : 'Camila';
+
+  if (checkingWelcome) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: tokens.colors.surface100 }}>
+        <ActivityIndicator size="large" color={tokens.colors.brand} />
+      </View>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
