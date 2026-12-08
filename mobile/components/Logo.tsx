@@ -5,14 +5,16 @@ import { tokens } from '../lib/tokens';
 
 interface LogoProps {
   onDark?: boolean;
-  size?: 'normal' | 'lg';
+  // sm: el de la cabecera de las pantallas de la app (A1, A4): círculo de 27,3 y texto de 22
+  size?: 'sm' | 'normal' | 'lg';
   style?: ViewStyle;
 }
 
 export function Logo({ onDark = false, size = 'normal', style }: LogoProps) {
   const isLg = size === 'lg';
-  const circleRadius = isLg ? 22.3 : 16.1;
-  const fontSize = isLg ? 36 : 26;
+  const isSm = size === 'sm';
+  const circleRadius = isLg ? 22.3 : isSm ? 13.64 : 16.1;
+  const fontSize = isLg ? 36 : isSm ? 22 : 26;
   const circleBg = onDark ? tokens.colors.surface100 : tokens.colors.brandDark;
   const waveFill = onDark ? tokens.colors.brandDark : tokens.colors.surface100;
   const textColor = onDark ? tokens.colors.surface100 : tokens.colors.brandDark;
@@ -38,6 +40,7 @@ export function Logo({ onDark = false, size = 'normal', style }: LogoProps) {
           {
             color: textColor,
             fontSize,
+            ...(isSm ? { lineHeight: 28 } : null),
             fontFamily: tokens.typography.frauncesSemiBold,
           },
         ]}

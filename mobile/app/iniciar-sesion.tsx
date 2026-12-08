@@ -4,12 +4,11 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  SafeAreaView,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
-  Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Mail, Lock, Compass, Percent } from 'lucide-react-native';
 import { tokens } from '../lib/tokens';
@@ -17,7 +16,7 @@ import { supabase } from '../lib/supabase';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import Logo from '../components/Logo';
-import WelcomeLandscapeIllustration from '../components/WelcomeLandscapeIllustration';
+import LoginLandscapeIllustration from '../components/LoginLandscapeIllustration';
 
 export default function IniciarSesionScreen() {
   const router = useRouter();
@@ -25,6 +24,9 @@ export default function IniciarSesionScreen() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const [resetSending, setResetSending] = useState(false);
+  const insets = useSafeAreaInsets();
 
   async function handleSubmit() {
     setError(null);
@@ -61,23 +63,21 @@ export default function IniciarSesionScreen() {
     router.replace(profile?.role === 'seller' ? '/panel-vendedor' : '/');
   }
 
-  function handleForgotPassword() {
+  async function handleForgotPassword() {
+    setError(null);
+    setResetNotice(null);
     if (!email.trim()) {
-      Alert.alert(
-        'Recuperar contraseña',
-        'Ingresa tu correo en el campo de texto y vuelve a tocar aquí para enviarte el enlace.'
-      );
+      setResetNotice('Escribe tu correo arriba y vuelve a tocar "¿Olvidaste tu contraseña?" para enviarte el enlace.');
       return;
     }
-    supabase.auth
-      .resetPasswordForEmail(email.trim())
-      .then(({ error: resetErr }) => {
-        if (resetErr) {
-          Alert.alert('Error', resetErr.message);
-        } else {
-          Alert.alert('Enlace enviado', 'Revisa tu correo para restablecer tu contraseña.');
-        }
-      });
+    setResetSending(true);
+    const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
+    setResetSending(false);
+    if (resetErr) {
+      setError('No pudimos enviar el enlace. Revisa el correo e intenta de nuevo.');
+      return;
+    }
+    setResetNotice(`Si ${email.trim()} tiene una cuenta, te enviamos un enlace para crear una contraseña nueva.`);
   }
 
   return (
@@ -92,18 +92,20 @@ export default function IniciarSesionScreen() {
           keyboardShouldPersistTaps="handled"
         >
           {/* Ilustración superior compacta */}
-          <View style={styles.topLandscape}>
-            <WelcomeLandscapeIllustration />
+          {/* En el diseño (390×844) la hoja empieza en y=232, 185 pt bajo la barra de estado */}
+          <View style={[styles.topLandscape, { height: insets.top + 185 }]}>
+            {/* El paisaje sigue bajo las esquinas redondeadas de la hoja, como en el SVG */}
+            <View style={[styles.landscapeArt, { top: insets.top - 47 }]}>
+              <LoginLandscapeIllustration />
+            </View>
 
-            <SafeAreaView style={styles.headerSafe}>
-              <View style={styles.logoRow}>
-                <Logo onDark={true} size="normal" />
-              </View>
-            </SafeAreaView>
+            <View style={[styles.logoRow, { paddingTop: insets.top + 17 }]}>
+              <Logo onDark={true} size="sm" />
+            </View>
           </View>
 
           {/* Hoja de formulario */}
-          <View style={styles.sheet}>
+          <View style={[styles.sheet, { paddingBottom: insets.bottom + 24 }]}>
             <Text style={styles.title}>Qué bueno verte</Text>
             <Text style={styles.subtitle}>
               Entra para ver tus reservas o tu panel de vendedor.
@@ -135,12 +137,24 @@ export default function IniciarSesionScreen() {
               <TouchableOpacity
                 activeOpacity={0.7}
                 onPress={handleForgotPassword}
+                disabled={resetSending}
                 style={styles.forgotPasswordWrapper}
               >
-                <Text style={styles.forgotPasswordText}>¿Olvidaste tu contraseña?</Text>
+                <Text style={styles.forgotPasswordText}>
+                  {resetSending ? 'Enviando enlace…' : '¿Olvidaste tu contraseña?'}
+                </Text>
               </TouchableOpacity>
 
-              {error && <Text style={styles.errorText}>{error}</Text>}
+              {resetNotice && (
+                <Text style={styles.noticeText} role="status">
+                  {resetNotice}
+                </Text>
+              )}
+              {error && (
+                <Text style={styles.errorText} role="alert">
+                  {error}
+                </Text>
+              )}
 
               <Button
                 variant="primary"
@@ -180,11 +194,6 @@ export default function IniciarSesionScreen() {
                 </TouchableOpacity>
               </View>
             </View>
-
-            {/* Indicador de inicio */}
-            <View style={styles.homeIndicatorWrapper}>
-              <View style={styles.homeIndicator} />
-            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -201,16 +210,17 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   topLandscape: {
-    height: 230,
     position: 'relative',
-    overflow: 'hidden',
+    zIndex: 1,
   },
-  headerSafe: {
-    zIndex: 10,
+  landscapeArt: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 321,
   },
   logoRow: {
     paddingHorizontal: 28,
-    paddingTop: 16,
   },
   sheet: {
     flex: 1,
@@ -218,32 +228,30 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: tokens.radii.lg,
     borderTopRightRadius: tokens.radii.lg,
     paddingHorizontal: 24,
-    paddingTop: 32,
-    paddingBottom: 24,
-    marginTop: -20,
-    zIndex: 20,
+    paddingTop: 31,
+    zIndex: 2,
   },
   title: {
     fontFamily: tokens.typography.frauncesSemiBold,
     fontSize: 28,
     lineHeight: 34,
     color: tokens.colors.brandDark,
-    marginBottom: 6,
+    marginBottom: 4,
   },
   subtitle: {
     fontFamily: tokens.typography.interRegular,
     fontSize: 14,
     color: tokens.colors.muted,
-    marginBottom: 24,
-    lineHeight: 20,
+    marginBottom: 15,
+    lineHeight: 21,
   },
   form: {
     width: '100%',
   },
   forgotPasswordWrapper: {
     alignSelf: 'flex-end',
-    marginTop: -8,
-    marginBottom: 20,
+    marginTop: -4,
+    marginBottom: 16,
     paddingVertical: 4,
   },
   forgotPasswordText: {
@@ -258,14 +266,23 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     fontFamily: tokens.typography.interRegular,
   },
+  noticeText: {
+    backgroundColor: tokens.colors.brandTint,
+    color: tokens.colors.brandDark,
+    borderRadius: tokens.radii.sm,
+    padding: 12,
+    fontSize: 13,
+    lineHeight: 18,
+    marginBottom: 12,
+    fontFamily: tokens.typography.interRegular,
+  },
   submitBtn: {
     height: 54,
-    marginBottom: 24,
+    marginBottom: 20,
   },
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 12,
   },
   dividerLine: {
     flex: 1,
@@ -276,13 +293,13 @@ const styles = StyleSheet.create({
     fontFamily: tokens.typography.interMedium,
     fontSize: 12.5,
     color: tokens.colors.muted,
-    paddingHorizontal: 10,
+    lineHeight: 15,
+    paddingHorizontal: 12,
   },
   roleButtonsRow: {
     flexDirection: 'row',
     gap: 12,
-    marginTop: 12,
-    marginBottom: 16,
+    marginTop: 16,
   },
   roleBtn: {
     flex: 1,
@@ -299,15 +316,5 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     fontWeight: '600',
     color: tokens.colors.ink,
-  },
-  homeIndicatorWrapper: {
-    alignItems: 'center',
-    paddingTop: 16,
-  },
-  homeIndicator: {
-    width: 134,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: tokens.colors.ink,
   },
 });

@@ -25,8 +25,8 @@ export default function BienvenidaScreen() {
         <WelcomeLandscapeIllustration />
 
         {/* Encabezado con logo, bajo la barra de estado del teléfono */}
-        <View style={[styles.logoRow, { paddingTop: insets.top + 16 }]}>
-          <Logo onDark={true} size="normal" />
+        <View style={[styles.logoRow, { paddingTop: insets.top + 17 }]}>
+          <Logo onDark={true} size="sm" />
         </View>
 
         {/* Insignia 360° flotante */}
