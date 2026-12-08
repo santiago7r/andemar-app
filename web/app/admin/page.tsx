@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import type { Tour, TourCategory, UserRole } from '@/lib/types';
 import { buttonStyle, cardStyle, inputStyle, labelStyle, outlineButtonStyle } from '@/components/ui';
+import AdminBookingsTab from '@/components/admin/AdminBookingsTab';
 
 interface AdminUser {
   id: string;
@@ -65,7 +66,8 @@ function toForm({ id: _id, created_at: _createdAt, ...tour }: Tour): TourForm {
 
 export default function AdminPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'users' | 'tours'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'bookings' | 'tours'>('users');
+  const [pendingBookings, setPendingBookings] = useState<number | null>(null);
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
@@ -305,6 +307,24 @@ export default function AdminPage() {
           </button>
 
           <button
+            onClick={() => setActiveTab('bookings')}
+            style={{
+              border: 'none',
+              background: activeTab === 'bookings' ? '#fff' : 'transparent',
+              color: activeTab === 'bookings' ? 'var(--brand-dark)' : '#64748b',
+              fontWeight: 700,
+              fontSize: 14,
+              padding: '8px 16px',
+              borderRadius: 8,
+              cursor: 'pointer',
+              boxShadow: activeTab === 'bookings' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            📅 Reservas{pendingBookings ? ` (${pendingBookings} por confirmar)` : ''}
+          </button>
+
+          <button
             onClick={() => setActiveTab('tours')}
             style={{
               border: 'none',
@@ -327,6 +347,8 @@ export default function AdminPage() {
       {/* ============================================================ */}
       {/* PESTAÑA 1: GESTIÓN DE USUARIOS Y PERFILES                     */}
       {/* ============================================================ */}
+      {activeTab === 'bookings' && <AdminBookingsTab onCountsChange={setPendingBookings} />}
+
       {activeTab === 'users' && (
         <section>
           {/* Tarjetas Resumen */}
