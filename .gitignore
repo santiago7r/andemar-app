@@ -8,6 +8,9 @@ web/.next/
 web/out/
 .next/
 out/
+# Lo genera Next.js y cambia entre `npm run dev` y `npm run build`
+web/next-env.d.ts
+next-env.d.ts
 
 # Expo
 mobile/.expo/
