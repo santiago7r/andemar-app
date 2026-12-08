@@ -23,6 +23,7 @@ import {
   Plus,
 } from 'lucide-react-native';
 import { tokens } from '../../../lib/tokens';
+import { formatCOP } from '../../../lib/format';
 import { supabase } from '../../../lib/supabase';
 import { SITE_URL } from '../../../lib/site';
 import type { Tour } from '../../../lib/types';
@@ -104,17 +105,9 @@ export default function ReservarScreen() {
   const unitPrice = tour?.price_cop ?? 450000;
   const totalAmount = unitPrice * peopleCount;
 
-  const formattedUnitPrice = new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
-  }).format(unitPrice);
+  const formattedUnitPrice = formatCOP(unitPrice);
 
-  const formattedTotal = new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
-  }).format(totalAmount);
+  const formattedTotal = formatCOP(totalAmount);
 
   async function handleEnviarReserva() {
     setError(null);

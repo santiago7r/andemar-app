@@ -18,6 +18,7 @@ import {
   Share2,
 } from 'lucide-react-native';
 import { tokens } from '../lib/tokens';
+import { formatCOP } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import type { Profile, Booking, SellerCommission } from '../lib/types';
 import TabBar from '../components/TabBar';
@@ -231,13 +232,6 @@ export default function PanelVendedorScreen() {
       </View>
     );
   }
-
-  const formatCOP = (val: number) =>
-    new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      maximumFractionDigits: 0,
-    }).format(val);
 
   return (
     <View style={styles.screen}>

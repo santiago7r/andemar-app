@@ -10,6 +10,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import Svg, { Circle as SvgCircle, Path as SvgPath } from 'react-native-svg';
 import { tokens } from '../lib/tokens';
+import { formatCOP } from '../lib/format';
 import Button from '../components/Button';
 
 export default function ReservaEnviadaScreen() {
@@ -29,11 +30,7 @@ export default function ReservaEnviadaScreen() {
   const peopleCount = params.peopleCount || '2';
   const totalAmountNum = params.totalAmount ? Number(params.totalAmount) : 900000;
 
-  const formattedTotal = new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
-  }).format(totalAmountNum);
+  const formattedTotal = formatCOP(totalAmountNum);
 
   // Generador de código amigable ej. AND-2041
   const requestCode = `AND-${Math.floor(1000 + Math.random() * 9000)}`;

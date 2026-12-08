@@ -8,6 +8,20 @@ interface TourCoverIllustrationProps {
   width?: number | string;
   height?: number | string;
   style?: ViewStyle;
+  // wide: portada de la tarjeta destacada (340×140); thumb: miniatura cuadrada (80×80).
+  // Son los dibujos propios de design/app/05-inicio.svg; donde el diseño no trae uno se usa el general.
+  variant?: 'default' | 'wide' | 'thumb';
+}
+
+// Dibujos de design/app/05-inicio.svg en sus coordenadas originales (de ahí el viewBox desplazado)
+function DesignArt({ viewBox, sky, children }: { viewBox: string; sky: string; children: React.ReactNode }) {
+  const [x, y, w, h] = viewBox.split(' ').map(Number);
+  return (
+    <Svg viewBox={viewBox} width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+      <Rect x={x} y={y} width={w} height={h} fill={sky} />
+      {children}
+    </Svg>
+  );
 }
 
 export function TourCoverIllustration({
@@ -15,7 +29,71 @@ export function TourCoverIllustration({
   width = '100%',
   height = '100%',
   style,
+  variant = 'default',
 }: TourCoverIllustrationProps) {
+  const frame = [{ width: width as any, height: height as any, overflow: 'hidden' as const }, style];
+
+  if (variant === 'wide' && category === 'playa') {
+    return (
+      <View style={frame}>
+        <DesignArt viewBox="25 255 340 140" sky="#D6ECEF">
+          <Circle cx="269.8" cy="297" r="28" fill="#D9A441" opacity={0.28} />
+          <Circle cx="269.8" cy="297" r="16.8" fill="#D9A441" />
+          <Path d="M 25 353 C 52.2 327.8 79.4 316.6 106.6 319.4 C 133.8 322.2 147.4 305.4 178 302.6 C 208.6 299.8 229 325 263 339 L 263 355.8 L 25 355.8 Z" fill="#1B4D3E" />
+          <Rect x="25" y="339" width="340" height="56" fill="#0E7C90" />
+          <Path d="M59,355.8 q13.6,-4.2 27.2,0 t27.2,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
+          <Path d="M167.8,364.2 q17,-4.2 34,0 t34,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
+          <Path d="M263,351.6 q11.9,-4.2 23.8,0 t23.8,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
+          <Path d="M 25 381 C 93 372.6 147.4 385.2 215.4 378.2 C 283.4 371.2 331 381 365 375.4 L 365 395 L 25 395 Z" fill="#EAD5A2" />
+        </DesignArt>
+      </View>
+    );
+  }
+
+  if (variant === 'thumb' && category === 'montana') {
+    return (
+      <View style={frame}>
+        <DesignArt viewBox="36 527 80 80" sky="#E6EFE3">
+          <Circle cx="100" cy="547.8" r="16" fill="#D9A441" opacity={0.28} />
+          <Circle cx="100" cy="547.8" r="9.6" fill="#D9A441" />
+          <Path d="M 36 573.4 C 45.6 560.6 53.6 557.4 63.2 563.8 C 71.2 568.6 76 552.6 85.6 554.2 C 95.2 555.8 101.6 565.4 116 560.6 L 116 607 L 36 607 Z" fill="#8DB8A4" />
+          <Path d="M 36 586.2 C 48 575 58.4 572.6 68 578.2 C 77.6 583.8 85.6 568.6 96.8 571.8 C 104.8 574.2 111.2 578.2 116 576.6 L 116 607 L 36 607 Z" fill="#2E6B59" />
+          <Path d="M 52 599 L 52 571.8" fill="none" stroke="#D8CBA6" strokeWidth="2" strokeLinecap="round" />
+          <Path d="M 50.4 573.4 Q 52 567.8 53.6 573.4 Z" fill="#1B4D3E" />
+          <Path d="M 60 600.6 L 60 563.8" fill="none" stroke="#D8CBA6" strokeWidth="2" strokeLinecap="round" />
+          <Path d="M 58.4 565.4 Q 60 559.8 61.6 565.4 Z" fill="#1B4D3E" />
+          <Path d="M 69.6 599 L 69.6 575" fill="none" stroke="#D8CBA6" strokeWidth="2" strokeLinecap="round" />
+          <Path d="M 68 576.6 Q 69.6 571 71.2 576.6 Z" fill="#1B4D3E" />
+          <Path d="M 36 597.4 C 52 589.4 63.2 594.2 76 592.6 C 90.4 591 101.6 584.6 116 591 L 116 607 L 36 607 Z" fill="#1B4D3E" />
+        </DesignArt>
+      </View>
+    );
+  }
+
+  if (variant === 'thumb' && category === 'isla') {
+    return (
+      <View style={frame}>
+        <DesignArt viewBox="36 645 80 80" sky="#FFE3D4">
+          <Circle cx="52" cy="669" r="16" fill="#FF6B4A" opacity={0.22} />
+          <Circle cx="52" cy="669" r="9.6" fill="#FF6B4A" />
+          <Rect x="36" y="689.8" width="80" height="11.2" fill="#7CCAD5" />
+          <Rect x="36" y="701" width="80" height="24" fill="#3AA3B5" />
+          <Path d="M 40.8 696.2 C 44 691.4 50.4 691.4 55.2 696.2 Z" fill="#2E6B59" />
+          <Path d="M 68 697 C 72.8 689.8 79.2 687.4 85.6 687.4 C 93.6 687.4 100 691.4 105.6 697 Z" fill="#1B4D3E" />
+          <Path d="M 85.6 687.4 Q 88 677 91.2 670.6" fill="none" stroke="#1B4D3E" strokeWidth="2" strokeLinecap="round" />
+          <Path d="M 91.2 670.6 Q 85.6 663.4 80 669 Q 85.6 667.4 91.2 670.6 Z" fill="#1B4D3E" />
+          <Path d="M 91.2 670.6 Q 96.8 663.4 102.4 669 Q 96.8 667.4 91.2 670.6 Z" fill="#1B4D3E" />
+          <Path d="M 91.2 670.6 Q 90.4 662.6 93.6 657.8 Q 94.4 664.2 91.2 670.6 Z" fill="#1B4D3E" />
+          <Path d="M 91.2 670.6 Q 84 670.6 81.6 677 Q 86.4 673 91.2 670.6 Z" fill="#1B4D3E" />
+          <Path d="M 91.2 670.6 Q 98.4 670.6 100.8 677 Q 96 673 91.2 670.6 Z" fill="#1B4D3E" />
+          <Path d="M42.4,707.4 q3.2,-2.4 6.4,0 t6.4,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
+          <Path d="M76,713.8 q4,-2.4 8,0 t8,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
+          <Path d="M95.2,705.8 q2.8,-2.4 5.6,0 t5.6,0" fill="none" stroke="#FBF8F3" strokeWidth="2" strokeLinecap="round" opacity={0.5} />
+        </DesignArt>
+      </View>
+    );
+  }
+
   if (category === 'isla') {
     return (
       <View style={[{ width: width as any, height: height as any, overflow: 'hidden' }, style]}>

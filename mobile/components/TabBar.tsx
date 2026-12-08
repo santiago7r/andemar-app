@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Home, Compass, Ticket, User } from 'lucide-react-native';
 import { useRouter, usePathname } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tokens } from '../lib/tokens';
 
 export type TabKey = 'inicio' | 'explorar' | 'reservas' | 'perfil';
@@ -14,6 +15,7 @@ interface TabBarProps {
 export function TabBar({ activeTab = 'inicio', onTabChange }: TabBarProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const insets = useSafeAreaInsets();
 
   // Deduce active tab if not explicitly given
   let currentTab = activeTab;
@@ -70,7 +72,9 @@ export function TabBar({ activeTab = 'inicio', onTabChange }: TabBarProps) {
   ];
 
   return (
-    <View style={styles.container}>
+    // En el diseño la barra mide 84 pt: 50 de pestañas y 34 de la zona del indicador de inicio,
+    // que las etiquetas pisan 7 pt. Se usa la zona real del teléfono (mínimo la del diseño).
+    <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 34) - 7 }]}>
       <View style={styles.bar}>
         {tabs.map((tab) => {
           const isActive = currentTab === tab.key;
@@ -118,14 +122,11 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.surface100,
     borderTopWidth: 1,
     borderTopColor: tokens.colors.surface200,
-    paddingBottom: 20,
-    paddingTop: 8,
+    paddingTop: 7,
   },
   bar: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    height: 56,
+    alignItems: 'flex-start',
   },
   tabItem: {
     alignItems: 'center',
@@ -138,10 +139,11 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 3,
+    marginBottom: 6,
   },
   tabLabel: {
     fontSize: 11,
+    lineHeight: 13,
   },
 });
 

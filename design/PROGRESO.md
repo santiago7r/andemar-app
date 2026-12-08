@@ -25,7 +25,7 @@
 - [x] A2: Registro de viajero (App) (verificado a 390×844 contra el PNG el 2026-12-07 con la app en modo web; diferencias ≤2 pt)
 - [x] A3: Registro de vendedor (App) (verificado a 390×844 contra el PNG el 2026-12-07 con la app en modo web; diferencias ≤2 pt)
 - [x] A4: Iniciar sesión (App) (verificado a 390×844 contra el PNG el 2026-12-07 con la app en modo web; diferencias ≤1 pt)
-- [x] A5: Inicio (lista de tours) (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
+- [x] A5: Inicio (lista de tours) (App) (verificado a 390×844 contra el PNG el 2026-12-08 con la app en modo web y tours reales; diferencias ≤1 pt)
 - [x] A6: Detalle del tour (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A7: Visor 360° (App) (sin verificar visualmente por limitación de navegador, validado con tsc)
 - [x] A8: Reservar (App) (sin verificar visualmente por limitación de navegador, validado con tsc)

@@ -45,7 +45,7 @@ export function Chip({ active = false, children, onPress, style }: ChipProps) {
 
 const styles = StyleSheet.create({
   chip: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     height: 36,
     borderRadius: tokens.radii.sm,
     justifyContent: 'center',

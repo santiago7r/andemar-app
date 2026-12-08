@@ -21,6 +21,7 @@ import {
   ChevronRight,
 } from 'lucide-react-native';
 import { tokens } from '../../lib/tokens';
+import { formatCOP } from '../../lib/format';
 import { supabase } from '../../lib/supabase';
 import type { Tour } from '../../lib/types';
 import Badge360 from '../../components/Badge360';
@@ -89,11 +90,7 @@ export default function TourDetailScreen() {
     );
   }
 
-  const formattedPrice = new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
-  }).format(tour.price_cop);
+  const formattedPrice = formatCOP(tour.price_cop);
 
   return (
     <View style={styles.screen}>

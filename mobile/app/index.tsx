@@ -4,13 +4,13 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  SafeAreaView,
   TouchableOpacity,
   TextInput,
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Search, SlidersHorizontal } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Search, SlidersHorizontal, User } from 'lucide-react-native';
 import { tokens } from '../lib/tokens';
 import { supabase } from '../lib/supabase';
 import type { Tour, Profile, TourCategory } from '../lib/types';
@@ -21,6 +21,9 @@ import { markWelcomeHandled, shouldShowWelcome } from '../lib/welcome';
 
 export default function HomeScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [tours, setTours] = useState<Tour[]>([]);
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -71,72 +74,25 @@ export default function HomeScreen() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  // Carga de tours
+  // Carga de tours (si falla se muestra un aviso con "Reintentar", nunca tours de ejemplo)
   useEffect(() => {
+    setLoading(true);
+    setLoadError(false);
     supabase
       .from('tours')
       .select('*')
       .eq('active', true)
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
-        if (!error && data && data.length > 0) {
-          setTours(data as Tour[]);
+        if (error) {
+          setLoadError(true);
+          setTours([]);
         } else {
-          // Datos iniciales de demostración si la base remota está en pausa
-          setTours([
-            {
-              id: 'tour-1',
-              slug: 'parque-tayrona',
-              title: 'Parque Tayrona · 3 días',
-              category: 'playa',
-              location: 'Playa y selva, Magdalena',
-              price_cop: 450000,
-              rating: 4.9,
-              cover_color: '#0E7C90',
-              video_360_url: 'https://example.com/tayrona-360.mp4',
-              includes: ['Transporte ida y vuelta', 'Alojamiento 2 noches', 'Guía local'],
-              description: 'Recorre senderos entre selva y mar, acampa bajo las palmeras.',
-              commission_pct: 10,
-              active: true,
-              created_at: new Date().toISOString(),
-            },
-            {
-              id: 'tour-2',
-              slug: 'valle-del-cocora',
-              title: 'Valle de Cocora · trekking',
-              category: 'montana',
-              location: 'Montaña, Eje Cafetero',
-              price_cop: 95000,
-              rating: 4.8,
-              cover_color: '#1B4D3E',
-              video_360_url: 'https://example.com/cocora-360.mp4',
-              includes: ['Caminata ecológica', 'Almuerzo típico', 'Seguro de asistencia'],
-              description: 'Camina entre las palmas de cera más altas del mundo.',
-              commission_pct: 10,
-              active: true,
-              created_at: new Date().toISOString(),
-            },
-            {
-              id: 'tour-3',
-              slug: 'islas-del-rosario',
-              title: 'Islas del Rosario · día completo',
-              category: 'isla',
-              location: 'Isla, Cartagena',
-              price_cop: 180000,
-              rating: 4.8,
-              cover_color: '#0E7C90',
-              video_360_url: 'https://example.com/rosario-360.mp4',
-              includes: ['Lancha rápida ida y vuelta', 'Snorkel guiado', 'Almuerzo caribeño'],
-              description: 'Aguas cristalinas y corales a 45 minutos de Cartagena.',
-              commission_pct: 12,
-              active: true,
-              created_at: new Date().toISOString(),
-            },
-          ]);
+          setTours((data ?? []) as Tour[]);
         }
         setLoading(false);
       });
-  }, []);
+  }, [reloadKey]);
 
   const filteredTours = useMemo(() => {
     return tours.filter((t) => {
@@ -151,7 +107,7 @@ export default function HomeScreen() {
   }, [tours, selectedCategory, searchQuery]);
 
   const initials = useMemo(() => {
-    if (!profile?.full_name) return 'CR';
+    if (!profile?.full_name?.trim()) return null;
     const parts = profile.full_name.trim().split(' ');
     if (parts.length >= 2) {
       return (parts[0][0] + parts[1][0]).toUpperCase();
@@ -159,7 +115,9 @@ export default function HomeScreen() {
     return parts[0].slice(0, 2).toUpperCase();
   }, [profile]);
 
-  const greetingName = profile?.full_name ? profile.full_name.split(' ')[0] : 'Camila';
+  // Sin sesión no hay nombre: el saludo queda genérico y el avatar lleva a iniciar sesión
+  const firstName = profile?.full_name?.trim().split(' ')[0];
+  const greeting = firstName ? `Hola, ${firstName}` : 'Hola, viajero';
 
   if (checkingWelcome) {
     return (
@@ -170,16 +128,16 @@ export default function HomeScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.safeArea}>
       <View style={styles.container}>
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 16 }]}
           showsVerticalScrollIndicator={false}
         >
           {/* Cabecera y Avatar */}
           <View style={styles.headerRow}>
             <View style={styles.greetingCol}>
-              <Text style={styles.greeting}>Hola, {greetingName}</Text>
+              <Text style={styles.greeting}>{greeting}</Text>
               <Text style={styles.headerTitle}>¿A dónde viajamos hoy?</Text>
             </View>
 
@@ -187,33 +145,40 @@ export default function HomeScreen() {
               activeOpacity={0.8}
               onPress={() => router.push(profile ? '/panel-vendedor' : '/iniciar-sesion')}
               style={styles.avatarButton}
-              aria-label="Perfil de usuario"
+              aria-label={profile ? 'Mi cuenta' : 'Iniciar sesión'}
             >
               <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{initials}</Text>
+                {initials ? (
+                  <Text style={styles.avatarText}>{initials}</Text>
+                ) : (
+                  <User size={22} color={tokens.colors.surface100} strokeWidth={2} />
+                )}
               </View>
             </TouchableOpacity>
           </View>
 
           {/* Barra de búsqueda con filtros */}
-          <View style={styles.searchRow}>
-            <View style={styles.searchInputContainer}>
-              <Search size={18} color={tokens.colors.faint} strokeWidth={1.9} />
-              <TextInput
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                placeholder="Buscar tours o destinos"
-                placeholderTextColor={tokens.colors.faint}
-                style={styles.searchInput}
-              />
-            </View>
+          <View style={styles.searchInputContainer}>
+            <Search size={20} color={tokens.colors.muted} strokeWidth={2} />
+            <TextInput
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Buscar tours o destinos"
+              placeholderTextColor={tokens.colors.faint}
+              style={styles.searchInput}
+            />
 
+            {/* Aún no hay panel de filtros: el botón quita la búsqueda y la categoría elegidas */}
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.filtersBtn}
-              onPress={() => setSelectedCategory('todos')}
+              onPress={() => {
+                setSearchQuery('');
+                setSelectedCategory('todos');
+              }}
+              aria-label="Quitar filtros"
             >
-              <SlidersHorizontal size={18} color={tokens.colors.ink} strokeWidth={1.9} />
+              <SlidersHorizontal size={18} color={tokens.colors.ink} strokeWidth={2} />
             </TouchableOpacity>
           </View>
 
@@ -260,9 +225,22 @@ export default function HomeScreen() {
               color={tokens.colors.brand}
               style={{ marginTop: 40 }}
             />
+          ) : loadError ? (
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>No pudimos cargar los tours. Revisa tu conexión.</Text>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => setReloadKey((k) => k + 1)}
+                style={styles.retryBtn}
+              >
+                <Text style={styles.retryText}>Reintentar</Text>
+              </TouchableOpacity>
+            </View>
           ) : filteredTours.length === 0 ? (
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>No encontramos tours en esta categoría.</Text>
+              <Text style={styles.emptyText}>
+                {tours.length === 0 ? 'Todavía no hay tours publicados.' : 'No encontramos tours con esa búsqueda.'}
+              </Text>
             </View>
           ) : (
             <View style={styles.toursList}>
@@ -280,7 +258,7 @@ export default function HomeScreen() {
         {/* TabBar fijo inferior */}
         <TabBar activeTab="inicio" />
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -294,15 +272,13 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 24,
-    paddingTop: 12,
     paddingBottom: 24,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginBottom: 20,
-    marginTop: 8,
   },
   greetingCol: {
     flex: 1,
@@ -310,6 +286,7 @@ const styles = StyleSheet.create({
   greeting: {
     fontFamily: tokens.typography.interMedium,
     fontSize: 14,
+    lineHeight: 17,
     color: tokens.colors.muted,
     marginBottom: 4,
   },
@@ -321,6 +298,7 @@ const styles = StyleSheet.create({
   },
   avatarButton: {
     marginLeft: 12,
+    marginTop: 7,
   },
   avatar: {
     width: 44,
@@ -332,26 +310,23 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontFamily: tokens.typography.interBold,
-    fontSize: 17,
+    fontSize: 18.7,
     fontWeight: '700',
     color: tokens.colors.surface100,
   },
-  searchRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 16,
-  },
+  // Caja de 342×52 con el botón de filtros (36×36, radio 12) dentro, como en el SVG
   searchInputContainer: {
-    flex: 1,
-    height: 50,
+    height: 52,
     backgroundColor: '#FFFFFF',
     borderRadius: tokens.radii.md,
     borderWidth: 1,
     borderColor: tokens.colors.sand,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingLeft: 15,
+    paddingRight: 7,
     gap: 10,
+    marginBottom: 16,
   },
   searchInput: {
     flex: 1,
@@ -361,15 +336,15 @@ const styles = StyleSheet.create({
     color: tokens.colors.ink,
   },
   filtersBtn: {
-    width: 50,
-    height: 50,
-    borderRadius: tokens.radii.md,
+    width: 36,
+    height: 36,
+    borderRadius: 12,
     backgroundColor: tokens.colors.surface200,
     justifyContent: 'center',
     alignItems: 'center',
   },
   chipsRow: {
-    paddingBottom: 20,
+    paddingBottom: 16,
     gap: 8,
   },
   chipMargin: {
@@ -386,5 +361,19 @@ const styles = StyleSheet.create({
     fontFamily: tokens.typography.interRegular,
     fontSize: 14,
     color: tokens.colors.muted,
+    textAlign: 'center',
+  },
+  retryBtn: {
+    marginTop: 16,
+    paddingHorizontal: 16,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: tokens.colors.surface200,
+    justifyContent: 'center',
+  },
+  retryText: {
+    fontFamily: tokens.typography.interSemiBold,
+    fontSize: 14,
+    color: tokens.colors.ink,
   },
 });
