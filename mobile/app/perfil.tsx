@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronRight, Ticket, TrendingUp, User } from 'lucide-react-native';
+import { ChevronRight, ClipboardCheck, Ticket, TrendingUp, User } from 'lucide-react-native';
 import { tokens } from '../lib/tokens';
 import { supabase } from '../lib/supabase';
 import { initialsOf } from '../lib/booking';
@@ -122,6 +122,15 @@ export default function PerfilScreen() {
           <Text style={styles.linkText}>{isSeller ? 'Mi panel de vendedor' : 'Mis reservas'}</Text>
           <ChevronRight size={20} color={tokens.colors.faint} strokeWidth={2} />
         </TouchableOpacity>
+
+        {/* Solo administradores: confirmar y cancelar reservas (el servidor vuelve a revisar el permiso) */}
+        {profile.is_admin && (
+          <TouchableOpacity activeOpacity={0.8} style={[styles.linkRow, styles.linkRowAdmin]} onPress={() => router.push('/admin-reservas')}>
+            <ClipboardCheck size={20} color={tokens.colors.brand} strokeWidth={2} />
+            <Text style={styles.linkText}>Confirmar reservas</Text>
+            <ChevronRight size={20} color={tokens.colors.faint} strokeWidth={2} />
+          </TouchableOpacity>
+        )}
 
         <Text style={styles.section}>TUS DATOS</Text>
         <Input
@@ -262,6 +271,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: tokens.colors.sand,
     marginBottom: 32,
+  },
+  linkRowAdmin: {
+    marginTop: -24,
   },
   linkText: {
     flex: 1,

@@ -168,15 +168,20 @@ export default function HomeScreen() {
               style={styles.searchInput}
             />
 
-            {/* Aún no hay panel de filtros: el botón quita la búsqueda y la categoría elegidas */}
+            {/* Los filtros completos (región, presupuesto, 360°, orden) están en Explorar */}
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.filtersBtn}
-              onPress={() => {
-                setSearchQuery('');
-                setSelectedCategory('todos');
-              }}
-              aria-label="Quitar filtros"
+              onPress={() =>
+                router.push({
+                  pathname: '/explorar',
+                  params: {
+                    ...(searchQuery.trim() ? { q: searchQuery.trim() } : {}),
+                    ...(selectedCategory !== 'todos' ? { categoria: selectedCategory } : {}),
+                  },
+                })
+              }
+              aria-label="Más filtros"
             >
               <SlidersHorizontal size={18} color={tokens.colors.ink} strokeWidth={2} />
             </TouchableOpacity>
