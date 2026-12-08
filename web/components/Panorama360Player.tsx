@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Play, Pause, RectangleGoggles, Smartphone, LoaderCircle, X, RefreshCw } from 'lucide-react';
+import { Play, Pause, RectangleGoggles, Smartphone, LoaderCircle, X, RefreshCw, Glasses } from 'lucide-react';
 import type * as Three from 'three';
 import tokens from '@/lib/tokens';
 
@@ -19,6 +19,8 @@ interface Panorama360PlayerProps {
   variant?: 'web' | 'app';
   onClose?: () => void;
   onReserve?: () => void;
+  /** Modo gafas (visores donde se mete el celular): la app gira la pantalla a horizontal */
+  onGlassesChange?: (on: boolean) => void;
 }
 
 type Status = 'loading' | 'ready' | 'error';
@@ -40,7 +42,7 @@ function formatTime(seconds: number): string {
  * y la cámara queda en el centro. Se gira arrastrando (mouse o dedo), con las flechas
  * del teclado o moviendo el celular; el modo VR usa WebXR si el equipo lo soporta.
  */
-export default function Panorama360Player({ src, title, variant = 'web', onClose, onReserve }: Panorama360PlayerProps) {
+export default function Panorama360Player({ src, title, variant = 'web', onClose, onReserve, onGlassesChange }: Panorama360PlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Brújula (variante app): gira con la dirección real de la cámara, sin pasar por el estado de React.
   const compassRef = useRef<SVGGElement>(null);
@@ -52,6 +54,9 @@ export default function Panorama360Player({ src, title, variant = 'web', onClose
   const [hasNativeMotion, setHasNativeMotion] = useState(false);
   const [nativeMotionOn, setNativeMotionOn] = useState(true);
   const nativeMotionOnRef = useRef(true);
+  // Modo gafas: la imagen se dibuja dos veces, una por ojo (StereoEffect de three.js)
+  const [glasses, setGlasses] = useState(false);
+  const glassesRef = useRef(false);
   const mountRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rendererRef = useRef<Three.WebGLRenderer | null>(null);
@@ -112,6 +117,13 @@ export default function Panorama360Player({ src, title, variant = 'web', onClose
       const material = new THREE.MeshBasicMaterial({ map: texture });
       scene.add(new THREE.Mesh(geometry, material));
 
+      const { StereoEffect } = await import('three/examples/jsm/effects/StereoEffect.js');
+      if (disposed) return;
+      const stereo = new StereoEffect(renderer);
+      // Separación entre ojos de una persona (en metros, la escala de la escena)
+      stereo.setEyeSeparation(0.064);
+      let stereoOn = false;
+
       const target = new THREE.Vector3();
       const euler = new THREE.Euler();
       const zAxis = new THREE.Vector3(0, 0, 1);
@@ -160,7 +172,18 @@ export default function Panorama360Player({ src, title, variant = 'web', onClose
           const heading = THREE.MathUtils.radToDeg(Math.atan2(lookDirection.z, lookDirection.x));
           compassRef.current.setAttribute('transform', `rotate(${heading.toFixed(1)} 22 22)`);
         }
-        renderer.render(scene, camera);
+        if (glassesRef.current !== stereoOn) {
+          // Las gafas amplían la imagen: un campo de visión más abierto se siente más natural
+          stereoOn = glassesRef.current;
+          camera.fov = stereoOn ? 90 : 75;
+          camera.updateProjectionMatrix();
+          if (!stereoOn) {
+            renderer.setScissorTest(false);
+            renderer.setViewport(0, 0, mount.clientWidth || 1, mount.clientHeight || 1);
+          }
+        }
+        if (stereoOn) stereo.render(scene, camera);
+        else renderer.render(scene, camera);
       });
 
       const resizeObserver = new ResizeObserver(() => {
@@ -250,6 +273,18 @@ export default function Panorama360Player({ src, title, variant = 'web', onClose
       delete w.__andemarMotion;
     };
   }, [variant]);
+
+  const setGlassesMode = useCallback(
+    (on: boolean) => {
+      glassesRef.current = on;
+      setGlasses(on);
+      setShowHint(false);
+      onGlassesChange?.(on);
+      // En las gafas no hay cómo tocar la pantalla: el video sigue solo
+      if (on) videoRef.current?.play().catch(() => {});
+    },
+    [onGlassesChange]
+  );
 
   const toggleNativeMotion = useCallback(() => {
     const next = !nativeMotionOnRef.current;
@@ -471,7 +506,9 @@ export default function Panorama360Player({ src, title, variant = 'web', onClose
         </div>
       )}
 
-      {variant === 'app' && (
+      {variant === 'app' && glasses && <GlassesOverlay onExit={() => setGlassesMode(false)} />}
+
+      {variant === 'app' && !glasses && (
         <AppChrome
           title={title}
           compassRef={compassRef}
@@ -480,6 +517,8 @@ export default function Panorama360Player({ src, title, variant = 'web', onClose
           canUseGyro={canUseGyro}
           nativeMotion={hasNativeMotion}
           onToggleNativeMotion={toggleNativeMotion}
+          // Sin seguimiento de la cabeza las gafas no sirven: solo con el movimiento del celular
+          onGlasses={!xrSupported && hasNativeMotion ? () => setGlassesMode(true) : undefined}
           xrSupported={xrSupported}
           vrActive={vrActive}
           isPlaying={isPlaying}
@@ -600,6 +639,8 @@ interface AppChromeProps {
   /** La app manda el giroscopio del celular: el botón lo enciende y apaga */
   nativeMotion: boolean;
   onToggleNativeMotion: () => void;
+  /** Entrar al modo gafas (solo si el celular manda su movimiento) */
+  onGlasses?: () => void;
   xrSupported: boolean;
   vrActive: boolean;
   isPlaying: boolean;
@@ -628,6 +669,7 @@ function AppChrome({
   canUseGyro,
   nativeMotion,
   onToggleNativeMotion,
+  onGlasses,
   xrSupported,
   vrActive,
   isPlaying,
@@ -721,6 +763,32 @@ function AppChrome({
             <circle cx="22" cy="22" r="21.4" fill="none" stroke={cream} strokeWidth="1.2" opacity={0.6} />
           </svg>
           <span style={{ marginTop: '3.5px', fontFamily: sans, fontSize: '11px', lineHeight: '13px', fontWeight: 700, color: cream }}>N</span>
+          {/* Modo gafas: no está en el diseño (A7); va bajo la brújula con su mismo estilo */}
+          {onGlasses && (
+            <button
+              type="button"
+              onClick={onGlasses}
+              aria-label="Modo gafas"
+              title="Modo gafas"
+              style={{
+                pointerEvents: 'auto',
+                marginTop: '12px',
+                width: '44px',
+                height: '44px',
+                borderRadius: '50%',
+                backgroundColor: 'rgba(16, 32, 28, 0.55)',
+                border: '1.2px solid rgba(251, 248, 243, 0.6)',
+                color: cream,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                padding: 0,
+              }}
+            >
+              <Glasses size={22} strokeWidth={2} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -873,6 +941,84 @@ function AppChrome({
           </button>
         </div>
       </div>
+    </>
+  );
+}
+
+/**
+ * Encima de la vista doble del modo gafas: una línea que marca el centro (para acomodar el celular
+ * en el visor), un aviso que se va solo y el botón para salir.
+ */
+function GlassesOverlay({ onExit }: { onExit: () => void }) {
+  const [showTip, setShowTip] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setShowTip(false), 5000);
+    return () => clearTimeout(timer);
+  }, []);
+  const cream = tokens.colors.surface100;
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: '50%',
+          width: '2px',
+          marginLeft: '-1px',
+          backgroundColor: '#10201C',
+          pointerEvents: 'none',
+        }}
+      />
+      {showTip && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            maxWidth: '320px',
+            padding: '12px 16px',
+            borderRadius: '16px',
+            backgroundColor: 'rgba(16, 32, 28, 0.85)',
+            color: cream,
+            fontFamily: tokens.typography.sans,
+            fontSize: '14px',
+            lineHeight: '20px',
+            textAlign: 'center',
+            pointerEvents: 'none',
+          }}
+        >
+          Pon el celular en las gafas con la línea en el centro y gira la cabeza para mirar.
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={onExit}
+        style={{
+          position: 'absolute',
+          bottom: '16px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          height: '36px',
+          padding: '0 16px',
+          borderRadius: '18px',
+          border: '1px solid rgba(251, 248, 243, 0.35)',
+          backgroundColor: 'rgba(16, 32, 28, 0.7)',
+          color: cream,
+          fontFamily: tokens.typography.sans,
+          fontSize: '13px',
+          fontWeight: 600,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+          cursor: 'pointer',
+        }}
+      >
+        <X size={16} strokeWidth={2} />
+        Salir de las gafas
+      </button>
     </>
   );
 }

@@ -14,7 +14,11 @@ interface AppVisorProps {
   source: Video360Source | null;
 }
 
-type VisorMessage = { type: 'close' } | { type: 'reserve'; tourId: string; tourSlug: string };
+type VisorMessage =
+  | { type: 'close' }
+  | { type: 'reserve'; tourId: string; tourSlug: string }
+  // Modo gafas: la app gira la pantalla a horizontal y la devuelve a vertical
+  | { type: 'glasses'; on: boolean };
 
 /**
  * Avisa a la app que abrió este visor. En el teléfono la página vive en un WebView
@@ -30,7 +34,7 @@ function sendToApp(message: VisorMessage, goToTour: (slug: string) => void) {
   } else if (message.type === 'reserve') {
     // Abierta directamente en un navegador: se reserva en la página web
     goToTour(message.tourSlug);
-  } else {
+  } else if (message.type === 'close') {
     window.history.back();
   }
 }
@@ -53,7 +57,14 @@ export default function AppVisor({ tourId, tourSlug, title, source }: AppVisorPr
   return (
     <div style={{ position: 'fixed', inset: 0, backgroundColor: '#10352F', overflow: 'hidden' }}>
       {source?.kind === 'file' ? (
-        <Panorama360Player src={source.src} title={title} variant="app" onClose={close} onReserve={reserve} />
+        <Panorama360Player
+          src={source.src}
+          title={title}
+          variant="app"
+          onClose={close}
+          onReserve={reserve}
+          onGlassesChange={(on) => sendToApp({ type: 'glasses', on }, goToTour)}
+        />
       ) : (
         <NoVideo title={title} youtubeUrl={source?.kind === 'youtube' ? source.embedUrl : null} onClose={close} onReserve={reserve} />
       )}

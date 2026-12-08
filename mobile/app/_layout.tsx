@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import { Stack } from 'expo-router';
 import { useFonts, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
 import {
@@ -11,6 +13,11 @@ import { ActivityIndicator, View } from 'react-native';
 import { tokens } from '../lib/tokens';
 
 export default function RootLayout() {
+  // La app va en vertical (app.json permite girar solo para el modo gafas del visor 360°)
+  useEffect(() => {
+    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});
+  }, []);
+
   const [frauncesLoaded] = useFonts({
     Fraunces_600SemiBold,
   });

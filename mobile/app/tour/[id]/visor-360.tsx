@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import { X, RefreshCw } from 'lucide-react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { tokens } from '../../../lib/tokens';
@@ -38,6 +39,20 @@ export default function Visor360Screen() {
   const [tour, setTour] = useState<Tour | null>(null);
   const [showHint, setShowHint] = useState(true);
   const [webFailed, setWebFailed] = useState(false);
+  // Modo gafas: pantalla en horizontal y sin barra de estado; al salir del visor vuelve a vertical
+  const [glasses, setGlasses] = useState(false);
+  const handleGlasses = useCallback((on: boolean) => {
+    setGlasses(on);
+    ScreenOrientation.lockAsync(
+      on ? ScreenOrientation.OrientationLock.LANDSCAPE : ScreenOrientation.OrientationLock.PORTRAIT_UP
+    ).catch(() => {});
+  }, []);
+  useEffect(
+    () => () => {
+      ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});
+    },
+    []
+  );
 
   // Desplazamiento del panorama, limitado al dibujo extra de cada lado
   const panX = useRef(new Animated.Value(0)).current;
@@ -82,12 +97,13 @@ export default function Visor360Screen() {
   if (SITE_URL && id && !webFailed) {
     return (
       <View style={styles.screen}>
-        <StatusBar style="light" />
+        <StatusBar style="light" hidden={glasses} />
         <Visor360Web
           url={`${SITE_URL}/visor/${encodeURIComponent(id)}`}
           onClose={() => router.back()}
           onReserve={() => router.push(`/tour/${id}/reservar`)}
           onError={() => setWebFailed(true)}
+          onGlassesChange={handleGlasses}
         />
       </View>
     );

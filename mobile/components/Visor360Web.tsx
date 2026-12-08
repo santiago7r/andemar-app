@@ -48,7 +48,7 @@ export type { Visor360WebProps };
  * Visor 360° de la web dentro de la app (A7). La web reproduce el video con three.js,
  * lee el giroscopio y dibuja los controles del diseño; la app solo recibe "cerrar" y "reservar".
  */
-export function Visor360Web({ url, onClose, onReserve, onError }: Visor360WebProps) {
+export function Visor360Web({ url, onClose, onReserve, onError, onGlassesChange }: Visor360WebProps) {
   const origin = new URL(url).origin;
   const webviewRef = useRef<{ injectJavaScript: (script: string) => void } | null>(null);
   const loaded = useRef(false);
@@ -95,6 +95,8 @@ export function Visor360Web({ url, onClose, onReserve, onError }: Visor360WebPro
     const type = parseVisorMessage(event.nativeEvent.data);
     if (type === 'close') onClose();
     if (type === 'reserve') onReserve();
+    if (type === 'glasses-on') onGlassesChange?.(true);
+    if (type === 'glasses-off') onGlassesChange?.(false);
   };
 
   return (

@@ -46,4 +46,4 @@
 - [x] Informe final: design/INFORME.md
 
 ## IDEAS PENDIENTES (fuera del diseño)
-- [ ] Visor 360°: "Modo gafas" para visores donde se mete el celular (tipo Cardboard): pantalla dividida en dos, celular en horizontal. Idea del usuario (2026-12-08) para que el vendedor muestre el tour.
+- [x] Visor 360°: "Modo gafas" (hecho el 2026-12-08, falta probarlo en iPhone con unas gafas) para visores donde se mete el celular (tipo Cardboard): pantalla dividida en dos, celular en horizontal. Idea del usuario (2026-12-08) para que el vendedor muestre el tour.

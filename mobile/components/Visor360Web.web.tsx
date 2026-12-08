@@ -5,7 +5,7 @@ import { parseVisorMessage, type Visor360WebProps } from './Visor360Web.shared';
  * Versión web de la app (npx expo start --web): react-native-webview no funciona en el navegador,
  * así que la página del visor se carga en un iframe y avisa con postMessage.
  */
-export function Visor360Web({ url, onClose, onReserve }: Visor360WebProps) {
+export function Visor360Web({ url, onClose, onReserve, onGlassesChange }: Visor360WebProps) {
   const origin = new URL(url).origin;
 
   useEffect(() => {
@@ -14,10 +14,12 @@ export function Visor360Web({ url, onClose, onReserve }: Visor360WebProps) {
       const type = parseVisorMessage(event.data);
       if (type === 'close') onClose();
       if (type === 'reserve') onReserve();
+      if (type === 'glasses-on') onGlassesChange?.(true);
+      if (type === 'glasses-off') onGlassesChange?.(false);
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [origin, onClose, onReserve]);
+  }, [origin, onClose, onReserve, onGlassesChange]);
 
   return React.createElement('iframe', {
     src: url,
