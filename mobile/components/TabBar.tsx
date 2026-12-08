@@ -27,6 +27,8 @@ export function TabBar({ activeTab = 'inicio', onTabChange, variant = 'traveler'
     currentTab = activeTab;
   } else if (pathname === '/' || pathname === '/index') {
     currentTab = 'inicio';
+  } else if (pathname === '/explorar') {
+    currentTab = 'explorar';
   } else if (pathname === '/mis-reservas') {
     currentTab = 'reservas';
   } else if (pathname === '/perfil' || pathname === '/iniciar-sesion' || pathname === '/registro') {
@@ -53,7 +55,7 @@ export function TabBar({ activeTab = 'inicio', onTabChange, variant = 'traveler'
         router.push('/');
         break;
       case 'explorar':
-        router.push('/');
+        router.replace('/explorar');
         break;
       case 'reservas':
         router.replace('/mis-reservas');
