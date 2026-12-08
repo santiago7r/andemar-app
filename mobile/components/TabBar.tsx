@@ -1,25 +1,31 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Home, Compass, Ticket, User } from 'lucide-react-native';
+import { Home, Compass, Ticket, User, TrendingUp, Share as ShareIcon } from 'lucide-react-native';
 import { useRouter, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tokens } from '../lib/tokens';
 
-export type TabKey = 'inicio' | 'explorar' | 'reservas' | 'perfil';
+export type TabKey = 'inicio' | 'explorar' | 'reservas' | 'perfil' | 'panel' | 'tours' | 'compartir';
 
 interface TabBarProps {
   activeTab?: TabKey;
   onTabChange?: (tab: TabKey) => void;
+  /** 'seller': pestañas del panel del vendedor (A10): Panel, Tours y Compartir */
+  variant?: 'traveler' | 'seller';
+  /** Pestaña Compartir del vendedor */
+  onShare?: () => void;
 }
 
-export function TabBar({ activeTab = 'inicio', onTabChange }: TabBarProps) {
+export function TabBar({ activeTab = 'inicio', onTabChange, variant = 'traveler', onShare }: TabBarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
 
   // Deduce active tab if not explicitly given
   let currentTab = activeTab;
-  if (pathname === '/' || pathname === '/index') {
+  if (variant === 'seller') {
+    currentTab = activeTab;
+  } else if (pathname === '/' || pathname === '/index') {
     currentTab = 'inicio';
   } else if (pathname === '/panel-vendedor' || pathname === '/iniciar-sesion' || pathname === '/registro') {
     currentTab = 'perfil';
@@ -32,6 +38,15 @@ export function TabBar({ activeTab = 'inicio', onTabChange }: TabBarProps) {
     }
 
     switch (tab) {
+      case 'panel':
+        router.replace('/panel-vendedor');
+        break;
+      case 'tours':
+        router.push('/');
+        break;
+      case 'compartir':
+        onShare?.();
+        break;
       case 'inicio':
         router.push('/');
         break;
@@ -48,7 +63,14 @@ export function TabBar({ activeTab = 'inicio', onTabChange }: TabBarProps) {
     }
   };
 
-  const tabs: { key: TabKey; label: string; icon: (color: string, active: boolean) => React.ReactNode }[] = [
+  type TabItem = { key: TabKey; label: string; icon: (color: string, active: boolean) => React.ReactNode };
+  // Perfil del vendedor (4.ª pestaña del diseño) queda pendiente: la app aún no tiene esa pantalla
+  const sellerTabs: TabItem[] = [
+    { key: 'panel', label: 'Panel', icon: (color, active) => <TrendingUp size={22} color={color} strokeWidth={active ? 2 : 1.8} /> },
+    { key: 'tours', label: 'Tours', icon: (color, active) => <Compass size={22} color={color} strokeWidth={active ? 2 : 1.8} /> },
+    { key: 'compartir', label: 'Compartir', icon: (color, active) => <ShareIcon size={22} color={color} strokeWidth={active ? 2 : 1.8} /> },
+  ];
+  const travelerTabs: TabItem[] = [
     {
       key: 'inicio',
       label: 'Inicio',
@@ -70,6 +92,7 @@ export function TabBar({ activeTab = 'inicio', onTabChange }: TabBarProps) {
       icon: (color) => <User size={22} color={color} strokeWidth={1.8} />,
     },
   ];
+  const tabs = variant === 'seller' ? sellerTabs : travelerTabs;
 
   return (
     // En el diseño la barra mide 84 pt: 50 de pestañas y 34 de la zona del indicador de inicio,

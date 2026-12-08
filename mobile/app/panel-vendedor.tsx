@@ -1,441 +1,370 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  SafeAreaView,
-  TouchableOpacity,
-  Share,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Share, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
-import {
-  LogOut,
-  Copy,
-  Link as LinkIcon,
-  Share2,
-} from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Clipboard from 'expo-clipboard';
+import { LogOut, Copy, Check, Link as LinkIcon, Share as ShareIcon } from 'lucide-react-native';
 import { tokens } from '../lib/tokens';
 import { formatCOP } from '../lib/format';
 import { supabase } from '../lib/supabase';
-import type { Profile, Booking, SellerCommission } from '../lib/types';
+import { SITE_URL } from '../lib/site';
+import type { Profile, Booking } from '../lib/types';
 import TabBar from '../components/TabBar';
+import Button from '../components/Button';
 
-const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL?.replace(/\/$/, '') || 'andemar.co';
+// Igual que la web (SellerPanelView y /api/admin/bookings): si el tour no trae comisión se usa 15 %
+const DEFAULT_COMMISSION_PCT = 15;
+// Texto oscuro sobre fondos dorados, tomado del diseño (design/app/10-panel-vendedor.svg)
+const GOLD_INK = '#5C3F06';
+// Reservas que se ven sin tocar "Ver todas"
+const PREVIEW_COUNT = 3;
+
+function commissionOf(b: Booking) {
+  const pct = b.tour?.commission_pct ?? DEFAULT_COMMISSION_PCT;
+  return Math.round(((b.amount_cop ?? 0) * pct) / 100);
+}
+
+function initialsOf(name: string | null | undefined) {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '·';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
 
 export default function PanelVendedorScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [commissions, setCommissions] = useState<SellerCommission[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     async function loadData() {
+      setLoading(true);
+      setLoadError(false);
       const {
         data: { user },
       } = await supabase.auth.getUser();
 
+      // Sin sesión se va a iniciar sesión (antes se mostraban datos de ejemplo)
       if (!user) {
-        // Si no está autenticado, cargar datos de ejemplo del vendedor según Figma
-        setProfile({
-          id: 'seller-demo',
-          full_name: 'Andrés Mora',
-          role: 'seller',
-          referral_code: 'K7M2X9QA',
-          is_admin: false,
-          created_at: new Date().toISOString(),
-        });
-        setBookings([
-          {
-            id: 'b-1',
-            tour_id: 'tour-1',
-            traveler_id: null,
-            referrer_id: 'seller-demo',
-            customer_name: 'María Gómez',
-            customer_phone: '+57 300 111 2233',
-            people_count: 2,
-            amount_cop: 900000,
-            status: 'confirmed',
-            created_at: new Date().toISOString(),
-            tour: {
-              id: 'tour-1',
-              slug: 'parque-tayrona',
-              title: 'Parque Tayrona · 3 días',
-              category: 'playa',
-              location: 'Magdalena',
-              price_cop: 450000,
-              rating: 4.9,
-              cover_color: '#0E7C90',
-              video_360_url: null,
-              includes: [],
-              description: null,
-              commission_pct: 15,
-              active: true,
-              created_at: new Date().toISOString(),
-            },
-          },
-          {
-            id: 'b-2',
-            tour_id: 'tour-3',
-            traveler_id: null,
-            referrer_id: 'seller-demo',
-            customer_name: 'Carlos Ruiz',
-            customer_phone: '+57 311 444 5566',
-            people_count: 4,
-            amount_cop: 720000,
-            status: 'confirmed',
-            created_at: new Date().toISOString(),
-            tour: {
-              id: 'tour-3',
-              slug: 'islas-del-rosario',
-              title: 'Islas del Rosario · día completo',
-              category: 'isla',
-              location: 'Cartagena',
-              price_cop: 180000,
-              rating: 4.8,
-              cover_color: '#0E7C90',
-              video_360_url: null,
-              includes: [],
-              description: null,
-              commission_pct: 12,
-              active: true,
-              created_at: new Date().toISOString(),
-            },
-          },
-          {
-            id: 'b-3',
-            tour_id: 'tour-2',
-            traveler_id: null,
-            referrer_id: 'seller-demo',
-            customer_name: 'Laura Pérez',
-            customer_phone: '+57 320 777 8899',
-            people_count: 2,
-            amount_cop: 190000,
-            status: 'pending',
-            created_at: new Date().toISOString(),
-            tour: {
-              id: 'tour-2',
-              slug: 'valle-del-cocora',
-              title: 'Valle de Cocora · trekking',
-              category: 'montana',
-              location: 'Eje Cafetero',
-              price_cop: 95000,
-              rating: 4.8,
-              cover_color: '#1B4D3E',
-              video_360_url: null,
-              includes: [],
-              description: null,
-              commission_pct: 15,
-              active: true,
-              created_at: new Date().toISOString(),
-            },
-          },
-        ]);
-        setLoading(false);
+        router.replace('/iniciar-sesion');
         return;
       }
 
-      // Cargar perfil real
-      const { data: prof } = await supabase
+      const { data: prof, error: profError } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', user.id)
         .maybeSingle();
+      if (cancelled) return;
+      if (profError) {
+        setLoadError(true);
+        setLoading(false);
+        return;
+      }
+      setProfile((prof as Profile) ?? null);
 
-      if (prof) {
-        setProfile(prof as Profile);
-
-        // Cargar reservas referidas
-        const { data: bData } = await supabase
+      if (prof?.role === 'seller') {
+        const { data: bData, error: bError } = await supabase
           .from('bookings')
           .select('*, tour:tours(*)')
           .eq('referrer_id', user.id)
           .order('created_at', { ascending: false });
-
-        if (bData && bData.length > 0) {
-          setBookings(bData as Booking[]);
-        }
+        if (cancelled) return;
+        if (bError) setLoadError(true);
+        setBookings((bData as Booking[]) ?? []);
       }
       setLoading(false);
     }
-
     loadData();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [router, reloadKey]);
 
   async function handleSignOut() {
     await supabase.auth.signOut();
     router.replace('/');
   }
 
-  const referralCode = profile?.referral_code || 'K7M2X9QA';
-  const referralLink = `${SITE_URL}/?ref=${referralCode}`;
+  const referralCode = profile?.referral_code ?? '';
+  const referralLink = SITE_URL && referralCode ? `${SITE_URL}/?ref=${referralCode}` : '';
+  // En pantalla el enlace va sin "https://", como en el diseño
+  const referralLinkLabel = referralLink.replace(/^https?:\/\//, '');
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
+    if (!referralCode) return;
+    await Clipboard.setStringAsync(referralCode);
     setCopied(true);
-    Alert.alert('Código copiado', `Tu código ${referralCode} fue copiado.`);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleShareLink = async () => {
+  const handleShare = useCallback(async () => {
+    if (!referralCode) return;
     try {
       await Share.share({
-        message: `Reserva los mejores tours en Colombia con Andemar usando mi código: ${referralLink}`,
+        message: referralLink
+          ? `Reserva tours en Colombia con Andemar usando mi enlace: ${referralLink}`
+          : `Reserva tours en Colombia con Andemar usando mi código de vendedor: ${referralCode}`,
       });
-    } catch (e) {
-      // Ignorar cancelaciones
+    } catch {
+      // Cancelado por el usuario
     }
-  };
+  }, [referralCode, referralLink]);
 
-  // Cálculos de métricas
-  const totalBookings = bookings.length;
-  const confirmedBookings = bookings.filter((b) => b.status === 'confirmed').length;
-  const pendingBookings = bookings.filter((b) => b.status === 'pending').length;
-
-  const confirmedCommission = useMemo(() => {
-    // Si hay datos en bookings
-    const total = bookings
-      .filter((b) => b.status === 'confirmed')
-      .reduce((acc, b) => {
-        const pct = b.tour?.commission_pct ?? 15;
-        return acc + (b.amount_cop * pct) / 100;
-      }, 0);
-    return total > 0 ? total : 288900;
+  const stats = useMemo(() => {
+    const confirmed = bookings.filter((b) => b.status === 'confirmed');
+    const pending = bookings.filter((b) => b.status === 'pending');
+    return {
+      total: bookings.length,
+      confirmed: confirmed.length,
+      pending: pending.length,
+      confirmedCommission: confirmed.reduce((acc, b) => acc + commissionOf(b), 0),
+      pendingCommission: pending.reduce((acc, b) => acc + commissionOf(b), 0),
+    };
   }, [bookings]);
-
-  const pendingCommission = useMemo(() => {
-    const total = bookings
-      .filter((b) => b.status === 'pending')
-      .reduce((acc, b) => {
-        const pct = b.tour?.commission_pct ?? 15;
-        return acc + (b.amount_cop * pct) / 100;
-      }, 0);
-    return total > 0 ? total : 28500;
-  }, [bookings]);
-
-  const initials = useMemo(() => {
-    if (!profile?.full_name) return 'AM';
-    const parts = profile.full_name.trim().split(' ');
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[1][0]).toUpperCase();
-    }
-    return parts[0].slice(0, 2).toUpperCase();
-  }, [profile]);
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
+      <View style={styles.centered}>
         <ActivityIndicator size="large" color={tokens.colors.brand} />
       </View>
     );
   }
 
+  if (loadError && !profile) {
+    return (
+      <View style={[styles.centered, { paddingHorizontal: 24 }]}>
+        <Text style={styles.centeredTitle}>No pudimos cargar tu panel</Text>
+        <Text style={styles.centeredText}>Revisa tu conexión e intenta de nuevo.</Text>
+        <Button variant="primary" onPress={() => setReloadKey((k) => k + 1)} style={{ marginTop: 16 }}>
+          Reintentar
+        </Button>
+      </View>
+    );
+  }
+
+  if (!profile || profile.role !== 'seller') {
+    return (
+      <View style={[styles.centered, { paddingHorizontal: 24 }]}>
+        <Text style={styles.centeredTitle}>Acceso exclusivo para vendedores</Text>
+        <Text style={styles.centeredText}>Tu cuenta es de viajero. Este panel es para quienes venden tours con Andemar.</Text>
+        <Button variant="primary" onPress={() => router.replace('/')} style={{ marginTop: 16 }}>
+          Ver tours
+        </Button>
+        <Button variant="outline" onPress={handleSignOut} style={{ marginTop: 12 }}>
+          Cerrar sesión
+        </Button>
+      </View>
+    );
+  }
+
+  const firstName = profile.full_name?.trim().split(/\s+/)[0];
+  const visibleBookings = showAll ? bookings : bookings.slice(0, PREVIEW_COUNT);
+  // Las medidas del diseño cuentan 47 pt de barra de estado; aquí se usa la zona real del teléfono
+  const top = insets.top - 47;
+
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scrollContent} bounces={false}>
-        {/* Encabezado Verde Oscuro */}
-        <View style={styles.headerBanner}>
-          <SafeAreaView style={styles.headerSafe}>
-            {/* Fila superior: Avatar, Saludo, Rol y Botón Salir */}
-            <View style={styles.headerUserRow}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{initials}</Text>
-              </View>
-
-              <View style={styles.userInfoCol}>
-                <Text style={styles.greetingText}>
-                  Hola, {profile?.full_name ? profile.full_name.split(' ')[0] : 'Andrés'}
-                </Text>
-                <View style={styles.roleBadge}>
-                  <Text style={styles.roleBadgeText}>
-                    {profile?.role === 'seller' ? 'VENDEDOR' : 'VIAJERO'}
-                  </Text>
-                </View>
-              </View>
-
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={handleSignOut}
-                style={styles.logoutButton}
-                aria-label="Cerrar sesión"
-              >
-                <LogOut size={18} color={tokens.colors.surface100} strokeWidth={2} />
-              </TouchableOpacity>
+        {/* Encabezado verde: 270 pt de alto con esquinas inferiores de 28 */}
+        <View style={[styles.header, { height: 270 + top }]}>
+          <View style={[styles.userRow, { marginTop: 66 + top }]}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{initialsOf(profile.full_name)}</Text>
             </View>
-
-            {/* Comisión Confirmada y Por Confirmar */}
-            <View style={styles.commissionBlock}>
-              <Text style={styles.commissionLabel}>COMISIÓN CONFIRMADA</Text>
-              <Text style={styles.commissionBigAmount}>
-                {formatCOP(confirmedCommission)}
+            <View style={styles.userInfo}>
+              <Text style={styles.greeting} numberOfLines={1}>
+                {firstName ? `Hola, ${firstName}` : 'Hola'}
               </Text>
-              <View style={styles.pendingPill}>
-                <Text style={styles.pendingPillText}>
-                  + {formatCOP(pendingCommission)} por confirmar
-                </Text>
+              <View style={styles.roleBadge}>
+                <Text style={styles.roleBadgeText}>VENDEDOR</Text>
               </View>
             </View>
-          </SafeAreaView>
-        </View>
-
-        {/* Contenido en Fondo Crema */}
-        <View style={styles.contentBody}>
-          {/* Tarjeta de Código de Vendedor */}
-          <View style={styles.codeCard}>
-            <Text style={styles.codeCardLabel}>TU CÓDIGO DE VENDEDOR</Text>
-            <View style={styles.codeRow}>
-              <Text style={styles.codeText}>{referralCode}</Text>
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={handleCopy}
-                style={styles.copyButton}
-              >
-                <Copy size={16} color={tokens.colors.ink} strokeWidth={2} />
-                <Text style={styles.copyButtonText}>{copied ? 'Listo' : 'Copiar'}</Text>
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.codeDivider} />
-
-            <View style={styles.linkRow}>
-              <View style={styles.linkLeft}>
-                <LinkIcon size={16} color={tokens.colors.brand} strokeWidth={2} />
-                <Text style={styles.linkText} numberOfLines={1}>
-                  {referralLink}
-                </Text>
-              </View>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={handleShareLink}
-                style={styles.shareIconButton}
-                aria-label="Compartir enlace"
-              >
-                <Share2 size={18} color={tokens.colors.brand} strokeWidth={2} />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Bloque de Métricas */}
-          <View style={styles.metricsRow}>
-            <View style={styles.metricCard}>
-              <Text style={styles.metricNumber}>{totalBookings || 5}</Text>
-              <Text style={styles.metricLabel}>Reservas</Text>
-            </View>
-
-            <View style={styles.metricCard}>
-              <Text style={styles.metricNumber}>{confirmedBookings || 3}</Text>
-              <Text style={styles.metricLabel}>Confirmadas</Text>
-            </View>
-
-            <View style={styles.metricCard}>
-              <Text style={styles.metricNumber}>{pendingBookings || 1}</Text>
-              <Text style={styles.metricLabel}>Pendientes</Text>
-            </View>
-          </View>
-
-          {/* Sección Reservas Referidas */}
-          <View style={styles.reservationsHeader}>
-            <Text style={styles.reservationsTitle}>Reservas referidas</Text>
-            <TouchableOpacity activeOpacity={0.7}>
-              <Text style={styles.viewAllText}>Ver todas</Text>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={handleSignOut}
+              style={styles.logoutButton}
+              aria-label="Cerrar sesión"
+            >
+              <LogOut size={20} color={tokens.colors.surface100} strokeWidth={2} />
             </TouchableOpacity>
           </View>
 
-          <View style={styles.reservationsList}>
-            {bookings.map((booking) => {
-              const bInitials = booking.customer_name
-                .split(' ')
-                .map((n: string) => n[0])
-                .slice(0, 2)
-                .join('')
-                .toUpperCase();
-              const isConfirmed = booking.status === 'confirmed';
-              const commissionPct = booking.tour?.commission_pct ?? 15;
-              const commissionCop = (booking.amount_cop * commissionPct) / 100;
+          <Text style={styles.commissionLabel}>COMISIÓN CONFIRMADA</Text>
+          <Text style={styles.commissionAmount}>{formatCOP(stats.confirmedCommission)}</Text>
+          {stats.pendingCommission > 0 && (
+            <View style={styles.pendingPill}>
+              <Text style={styles.pendingPillText}>+ {formatCOP(stats.pendingCommission)} por confirmar</Text>
+            </View>
+          )}
+        </View>
 
+        <View style={styles.body}>
+          {/* Código de vendedor: se monta 16 pt sobre el encabezado */}
+          <View style={styles.codeCard}>
+            <Text style={styles.codeLabel}>TU CÓDIGO DE VENDEDOR</Text>
+            <View style={styles.codeRow}>
+              <Text style={styles.codeText} numberOfLines={1} adjustsFontSizeToFit>
+                {referralCode || '—'}
+              </Text>
+              {referralCode ? (
+                <TouchableOpacity activeOpacity={0.8} onPress={handleCopy} style={styles.copyButton}>
+                  {copied ? (
+                    <Check size={20} color={tokens.colors.ink} strokeWidth={2} />
+                  ) : (
+                    <Copy size={20} color={tokens.colors.ink} strokeWidth={2} />
+                  )}
+                  <Text style={styles.copyText}>{copied ? 'Copiado' : 'Copiar'}</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+            {referralLink ? (
+              <>
+                <View style={styles.codeDivider} />
+                <View style={styles.linkRow}>
+                  <LinkIcon size={18} color={tokens.colors.brand} strokeWidth={2} />
+                  <Text style={styles.linkText} numberOfLines={1}>
+                    {referralLinkLabel}
+                  </Text>
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    onPress={handleShare}
+                    style={styles.linkShare}
+                    aria-label="Compartir enlace"
+                    hitSlop={8}
+                  >
+                    <ShareIcon size={20} color={tokens.colors.brand} strokeWidth={2} />
+                  </TouchableOpacity>
+                </View>
+              </>
+            ) : null}
+          </View>
+
+          {/* Métricas */}
+          <View style={styles.metricsRow}>
+            {[
+              { value: stats.total, label: 'Reservas' },
+              { value: stats.confirmed, label: 'Confirmadas' },
+              { value: stats.pending, label: 'Pendientes' },
+            ].map((m) => (
+              <View key={m.label} style={styles.metricCard}>
+                <Text style={styles.metricNumber}>{m.value}</Text>
+                <Text style={styles.metricLabel}>{m.label}</Text>
+              </View>
+            ))}
+          </View>
+
+          {/* Reservas referidas */}
+          <View style={styles.listHeader}>
+            <Text style={styles.listTitle}>Reservas referidas</Text>
+            {bookings.length > PREVIEW_COUNT && (
+              <TouchableOpacity activeOpacity={0.7} onPress={() => setShowAll((v) => !v)} hitSlop={8}>
+                <Text style={styles.viewAll}>{showAll ? 'Ver menos' : 'Ver todas'}</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {loadError && (
+            <Text style={styles.errorText}>No pudimos cargar tus reservas. Desliza hacia abajo o vuelve a abrir el panel.</Text>
+          )}
+
+          {bookings.length === 0 && !loadError ? (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyTitle}>Aún no tienes reservas referidas</Text>
+              <Text style={styles.emptyText}>
+                Comparte tu código o tu enlace: cuando alguien reserve con él, aparecerá aquí con tu comisión.
+              </Text>
+            </View>
+          ) : (
+            visibleBookings.map((booking) => {
+              const isConfirmed = booking.status === 'confirmed';
+              const isPending = booking.status === 'pending';
+              const tint = isConfirmed ? tokens.colors.brandTint : isPending ? tokens.colors.goldTint : tokens.colors.coralTint;
+              const ink = isConfirmed ? tokens.colors.brandDark : isPending ? GOLD_INK : tokens.colors.coralInk;
+              const tourName = booking.tour?.title?.split('·')[0].trim();
+              const people = `${booking.people_count} ${booking.people_count === 1 ? 'persona' : 'personas'}`;
               return (
                 <View key={booking.id} style={styles.bookingCard}>
-                  <View
-                    style={[
-                      styles.bookingAvatar,
-                      { backgroundColor: isConfirmed ? tokens.colors.brandTint : tokens.colors.goldTint },
-                    ]}
-                  >
-                    <Text style={styles.bookingAvatarText}>{bInitials}</Text>
+                  <View style={[styles.bookingAvatar, { backgroundColor: isPending ? tokens.colors.goldTint : tokens.colors.brandTint }]}>
+                    <Text style={styles.bookingAvatarText}>{initialsOf(booking.customer_name)}</Text>
                   </View>
-
                   <View style={styles.bookingInfo}>
-                    <Text style={styles.bookingCustomerName}>{booking.customer_name}</Text>
-                    <Text style={styles.bookingTourInfo}>
-                      {booking.people_count} personas · {booking.tour?.title?.split('·')[0].trim() || 'Tour'}
+                    <Text style={styles.bookingName} numberOfLines={1}>
+                      {booking.customer_name}
+                    </Text>
+                    <Text style={styles.bookingSub} numberOfLines={1}>
+                      {tourName ? `${people} · ${tourName}` : people}
                     </Text>
                   </View>
-
                   <View style={styles.bookingRight}>
-                    <Text style={styles.bookingAmount}>{formatCOP(commissionCop)}</Text>
-                    <View
-                      style={[
-                        styles.statusBadge,
-                        { backgroundColor: isConfirmed ? tokens.colors.brandTint : tokens.colors.goldTint },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.statusBadgeText,
-                          { color: isConfirmed ? tokens.colors.brandDark : '#5C3F06' },
-                        ]}
-                      >
-                        {isConfirmed ? 'Confirmada' : 'Pendiente'}
+                    <Text style={styles.bookingAmount}>
+                      {booking.status === 'cancelled' ? '—' : formatCOP(commissionOf(booking))}
+                    </Text>
+                    <View style={[styles.statusBadge, { backgroundColor: tint }]}>
+                      <Text style={[styles.statusText, { color: ink }]}>
+                        {isConfirmed ? 'Confirmada' : isPending ? 'Pendiente' : 'Cancelada'}
                       </Text>
                     </View>
                   </View>
                 </View>
               );
-            })}
-          </View>
+            })
+          )}
         </View>
       </ScrollView>
 
-      {/* TabBar fijo inferior */}
-      <TabBar activeTab="perfil" />
+      <TabBar variant="seller" activeTab="panel" onShare={handleShare} />
     </View>
   );
 }
 
+// Medidas de design/app/10-panel-vendedor.svg
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: tokens.colors.surface100,
   },
-  loadingContainer: {
+  centered: {
     flex: 1,
     backgroundColor: tokens.colors.surface100,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  centeredTitle: {
+    fontFamily: tokens.typography.frauncesSemiBold,
+    fontSize: 24,
+    lineHeight: 30,
+    color: tokens.colors.brandDark,
+    textAlign: 'center',
+  },
+  centeredText: {
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 14,
+    lineHeight: 21,
+    color: tokens.colors.muted,
+    textAlign: 'center',
+    marginTop: 8,
+  },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 21,
   },
-  headerBanner: {
+  header: {
     backgroundColor: tokens.colors.brandDark,
-    borderBottomLeftRadius: tokens.radii.lg,
-    borderBottomRightRadius: tokens.radii.lg,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
     paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 32,
   },
-  headerSafe: {
-    zIndex: 10,
-  },
-  headerUserRow: {
+  userRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20,
-    marginTop: 4,
+    height: 44,
   },
   avatar: {
     width: 44,
@@ -444,30 +373,33 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.brand,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
   },
   avatarText: {
     fontFamily: tokens.typography.interBold,
-    fontSize: 17,
+    fontSize: 18.7,
     fontWeight: '700',
     color: tokens.colors.surface100,
   },
-  userInfoCol: {
+  userInfo: {
     flex: 1,
+    marginLeft: 12,
+    marginTop: 2,
   },
-  greetingText: {
+  greeting: {
     fontFamily: tokens.typography.interSemiBold,
     fontSize: 17,
+    lineHeight: 21,
     fontWeight: '600',
     color: tokens.colors.surface100,
-    marginBottom: 4,
   },
   roleBadge: {
     alignSelf: 'flex-start',
+    height: 20,
+    paddingHorizontal: 10,
+    borderRadius: tokens.radii.sm,
     backgroundColor: tokens.colors.accentGold,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    justifyContent: 'center',
+    marginTop: 1,
   },
   roleBadgeText: {
     fontFamily: tokens.typography.interBold,
@@ -483,83 +415,85 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  commissionBlock: {
-    marginTop: 4,
-  },
   commissionLabel: {
     fontFamily: tokens.typography.interBold,
     fontSize: 11,
+    lineHeight: 14,
     fontWeight: '700',
     letterSpacing: 1.2,
     color: tokens.colors.mist,
-    marginBottom: 6,
+    marginTop: 27.5,
   },
-  commissionBigAmount: {
+  commissionAmount: {
     fontFamily: tokens.typography.frauncesSemiBold,
-    fontSize: 44,
+    fontSize: 46,
+    lineHeight: 54,
     color: tokens.colors.surface100,
-    marginBottom: 8,
+    marginTop: 2,
   },
   pendingPill: {
     alignSelf: 'flex-start',
-    backgroundColor: tokens.colors.goldTint,
-    borderRadius: 8,
+    height: 26,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    borderRadius: tokens.radii.sm,
+    backgroundColor: tokens.colors.goldTint,
+    justifyContent: 'center',
+    marginTop: 3,
   },
   pendingPillText: {
     fontFamily: tokens.typography.interSemiBold,
     fontSize: 12,
     fontWeight: '600',
-    color: '#5C3F06',
+    color: GOLD_INK,
   },
-  contentBody: {
+  body: {
     paddingHorizontal: 24,
-    marginTop: -16,
   },
   codeCard: {
+    marginTop: -16,
+    height: 148,
     backgroundColor: '#FFFFFF',
     borderRadius: tokens.radii.md,
     borderWidth: 1,
     borderColor: tokens.colors.sand,
-    padding: 18,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
+    paddingHorizontal: 17,
+    paddingTop: 18.5,
   },
-  codeCardLabel: {
+  codeLabel: {
     fontFamily: tokens.typography.interBold,
     fontSize: 11,
+    lineHeight: 14,
     fontWeight: '700',
     letterSpacing: 1.2,
     color: tokens.colors.muted,
-    marginBottom: 8,
   },
   codeRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    height: 40,
+    marginTop: 7,
   },
   codeText: {
+    flex: 1,
     fontFamily: tokens.typography.interBold,
-    fontSize: 26,
+    fontSize: 27,
     fontWeight: '700',
     letterSpacing: 3,
     color: tokens.colors.brandDark,
+    marginRight: 12,
   },
   copyButton: {
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: tokens.colors.surface200,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 16,
+    gap: 8,
+    height: 40,
+    paddingLeft: 13.5,
+    paddingRight: 14,
+    borderRadius: 20,
+    backgroundColor: tokens.colors.surface200,
   },
-  copyButtonText: {
+  copyText: {
     fontFamily: tokens.typography.interSemiBold,
     fontSize: 13.5,
     fontWeight: '600',
@@ -568,82 +502,111 @@ const styles = StyleSheet.create({
   codeDivider: {
     height: 1,
     backgroundColor: tokens.colors.surface200,
-    marginVertical: 14,
+    marginTop: 11.5,
+    marginRight: 0.5,
   },
   linkRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  linkLeft: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginRight: 8,
+    height: 24,
+    marginTop: 12,
   },
   linkText: {
+    flex: 1,
     fontFamily: tokens.typography.interMedium,
     fontSize: 13.5,
+    fontWeight: '500',
     color: tokens.colors.ink,
+    marginLeft: 8,
   },
-  shareIconButton: {
-    padding: 4,
+  linkShare: {
+    marginLeft: 8,
   },
   metricsRow: {
     flexDirection: 'row',
-    gap: 12,
-    marginBottom: 24,
+    gap: 10,
+    marginTop: 18,
   },
   metricCard: {
     flex: 1,
-    height: 68,
+    height: 66,
     borderRadius: tokens.radii.md,
     backgroundColor: tokens.colors.surface200,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    justifyContent: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 11.5,
   },
   metricNumber: {
     fontFamily: tokens.typography.frauncesSemiBold,
-    fontSize: 24,
+    fontSize: 26,
+    lineHeight: 32,
     color: tokens.colors.brandDark,
-    lineHeight: 28,
   },
   metricLabel: {
     fontFamily: tokens.typography.interMedium,
     fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '500',
     color: tokens.colors.muted,
+    marginTop: 1,
   },
-  reservationsHeader: {
+  listHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 14,
+    alignItems: 'baseline',
+    marginTop: 16,
+    marginBottom: 13,
   },
-  reservationsTitle: {
+  listTitle: {
     fontFamily: tokens.typography.interSemiBold,
     fontSize: 16,
+    lineHeight: 22,
     fontWeight: '600',
     color: tokens.colors.ink,
   },
-  viewAllText: {
+  viewAll: {
     fontFamily: tokens.typography.interSemiBold,
     fontSize: 13,
     fontWeight: '600',
     color: tokens.colors.brand,
   },
-  reservationsList: {
-    gap: 10,
+  errorText: {
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: tokens.colors.coralInk,
+    marginBottom: 10,
+  },
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: tokens.radii.md,
+    borderWidth: 1,
+    borderColor: tokens.colors.sand,
+    padding: 16,
+  },
+  emptyTitle: {
+    fontFamily: tokens.typography.interSemiBold,
+    fontSize: 14.5,
+    fontWeight: '600',
+    color: tokens.colors.ink,
+  },
+  emptyText: {
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: tokens.colors.muted,
+    marginTop: 4,
   },
   bookingCard: {
     flexDirection: 'row',
     alignItems: 'center',
+    height: 62,
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
     borderColor: tokens.colors.sand,
-    padding: 12,
+    paddingLeft: 11,
+    paddingRight: 13,
+    marginBottom: 8,
   },
   bookingAvatar: {
     width: 36,
@@ -651,7 +614,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
   },
   bookingAvatarText: {
     fontFamily: tokens.typography.interBold,
@@ -661,35 +623,41 @@ const styles = StyleSheet.create({
   },
   bookingInfo: {
     flex: 1,
+    marginLeft: 10,
+    marginRight: 8,
   },
-  bookingCustomerName: {
+  bookingName: {
     fontFamily: tokens.typography.interSemiBold,
     fontSize: 14.5,
+    lineHeight: 18,
     fontWeight: '600',
     color: tokens.colors.ink,
-    marginBottom: 2,
   },
-  bookingTourInfo: {
+  bookingSub: {
     fontFamily: tokens.typography.interRegular,
     fontSize: 12,
+    lineHeight: 16,
     color: tokens.colors.muted,
+    marginTop: 3,
   },
   bookingRight: {
     alignItems: 'flex-end',
-    gap: 4,
   },
   bookingAmount: {
     fontFamily: tokens.typography.interBold,
     fontSize: 14.5,
+    lineHeight: 18,
     fontWeight: '700',
     color: tokens.colors.ink,
   },
   statusBadge: {
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    height: 22,
+    paddingHorizontal: 10,
+    borderRadius: tokens.radii.sm,
+    justifyContent: 'center',
+    marginTop: 4,
   },
-  statusBadgeText: {
+  statusText: {
     fontFamily: tokens.typography.interSemiBold,
     fontSize: 11,
     fontWeight: '600',
