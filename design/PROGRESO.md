@@ -42,7 +42,7 @@
 - [x] F2: Visor 360° como pantalla propia (App) (implementado en mobile/app/tour/[id]/visor-360.tsx y documentado en INFORME.md)
 - [x] F3: Elegir rol (Web) (implementado en web/app/registro/page.tsx y web/app/elegir-rol/page.tsx)
 - [x] F4: Panel del vendedor en la web: tasa de confirmación y comisión por tour (implementado en web/app/panel-vendedor/page.tsx y documentado en INFORME.md)
-- [x] F5: Cuenta, reservas y panel en la app (implementado en A2, A3, A4, A8, A9, A10 y documentado en INFORME.md; Mis reservas y Perfil hechos el 2026-12-08 sin diseño propio, con piezas de A8 y A10; conviene diseñarlos en Figma)
+- [x] F5: Cuenta, reservas y panel en la app (implementado en A2, A3, A4, A8, A9, A10 y documentado en INFORME.md; Mis reservas y Perfil hechos el 2026-12-08 y probados por el usuario en iPhone con Expo Go, sin diseño propio, con piezas de A8 y A10; conviene diseñarlos en Figma)
 - [x] Informe final: design/INFORME.md
 
 ## IDEAS PENDIENTES (fuera del diseño)
