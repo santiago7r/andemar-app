@@ -29,8 +29,8 @@
 - [x] A6: Detalle del tour (App) (verificado a 390×844 contra el PNG el 2026-12-08 con la app en modo web y un tour real; diferencias ≤1 pt)
 - [x] A7: Visor 360° (App) (verificado a 390×844 contra el PNG el 2026-12-08: la app abre el visor web /visor/[id] en un WebView, con video, línea de tiempo, pausa, giroscopio y Reservar a ≤1 pt. Probado en la versión web de la app con el video de prueba; probado en iPhone con Expo Go el 2026-12-08: arrastre y giroscopio funcionan. Falta probar en Android. Modo VR solo donde hay WebXR)
 - [x] A8: Reservar (App) (verificado a 390×844 contra el PNG el 2026-12-08, a ≤1 pt. "Aplicado" solo con un código de vendedor real (función seller_id_for_referral_code); sin tour de ejemplo: si no existe muestra "No encontramos este tour"; la reserva la crea /api/reservas)
-- [x] A9: Reserva enviada (App) (verificado a 390×844 contra el PNG el 2026-12-08, a ≤1 pt. Solo datos de la reserva real; la referencia AND-XXXX sale del id de la reserva. PENDIENTE: botón "Ver mis reservas", la app aún no tiene esa pantalla para viajeros)
-- [x] A10: Panel del vendedor (App) (verificado a 390×844 contra el PNG el 2026-12-08, a ≤1,6 pt, con datos de prueba en una copia temporal. Sin datos de ejemplo: sin sesión va a iniciar sesión y una cuenta de viajero ve "Acceso exclusivo para vendedores". Copiar usa expo-clipboard. PENDIENTE: pestaña "Perfil", la app aún no tiene esa pantalla)
+- [x] A9: Reserva enviada (App) (verificado a 390×844 contra el PNG el 2026-12-08, a ≤1 pt. Solo datos de la reserva real; la referencia AND-XXXX sale del id de la reserva. "Ver mis reservas" solo aparece con sesión)
+- [x] A10: Panel del vendedor (App) (verificado a 390×844 contra el PNG el 2026-12-08, a ≤1,6 pt, con datos de prueba en una copia temporal. Sin datos de ejemplo: sin sesión va a iniciar sesión y una cuenta de viajero ve "Acceso exclusivo para vendedores". Copiar usa expo-clipboard. pestaña "Perfil" abre /perfil)
 - [x] W1: Inicio (Web) (verificado visualmente a 1440 px contra el PNG el 2026-12-07; sin desborde a 390 y 768 px)
 - [x] W2: Detalle del tour (Web) (verificado visualmente a 1440 px contra el PNG el 2026-12-07; sin desborde a 390 y 768 px; portada usa la ilustración de tarjeta)
 - [x] W3: Elegir rol (Web) (verificado visualmente a 1440 px contra el PNG el 2026-12-07; sin desborde a 390 y 768 px)
@@ -42,7 +42,7 @@
 - [x] F2: Visor 360° como pantalla propia (App) (implementado en mobile/app/tour/[id]/visor-360.tsx y documentado en INFORME.md)
 - [x] F3: Elegir rol (Web) (implementado en web/app/registro/page.tsx y web/app/elegir-rol/page.tsx)
 - [x] F4: Panel del vendedor en la web: tasa de confirmación y comisión por tour (implementado en web/app/panel-vendedor/page.tsx y documentado en INFORME.md)
-- [x] F5: Cuenta, reservas y panel en la app (implementado en A2, A3, A4, A8, A9, A10 y documentado en INFORME.md; Mis Reservas pendiente de diseño)
+- [x] F5: Cuenta, reservas y panel en la app (implementado en A2, A3, A4, A8, A9, A10 y documentado en INFORME.md; Mis reservas y Perfil hechos el 2026-12-08 sin diseño propio, con piezas de A8 y A10; conviene diseñarlos en Figma)
 - [x] Informe final: design/INFORME.md
 
 ## IDEAS PENDIENTES (fuera del diseño)

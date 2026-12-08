@@ -9,6 +9,7 @@ import { formatCOP } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import { SITE_URL } from '../lib/site';
 import type { Profile, Booking } from '../lib/types';
+import { initialsOf } from '../lib/booking';
 import TabBar from '../components/TabBar';
 import Button from '../components/Button';
 
@@ -24,12 +25,6 @@ function commissionOf(b: Booking) {
   return Math.round(((b.amount_cop ?? 0) * pct) / 100);
 }
 
-function initialsOf(name: string | null | undefined) {
-  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '·';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
-}
 
 export default function PanelVendedorScreen() {
   const router = useRouter();

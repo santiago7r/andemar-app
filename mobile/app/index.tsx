@@ -143,7 +143,7 @@ export default function HomeScreen() {
 
             <TouchableOpacity
               activeOpacity={0.8}
-              onPress={() => router.push(profile ? '/panel-vendedor' : '/iniciar-sesion')}
+              onPress={() => router.push(profile ? (profile.role === 'seller' ? '/panel-vendedor' : '/perfil') : '/iniciar-sesion')}
               style={styles.avatarButton}
               aria-label={profile ? 'Mi cuenta' : 'Iniciar sesión'}
             >

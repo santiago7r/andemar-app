@@ -27,7 +27,9 @@ export function TabBar({ activeTab = 'inicio', onTabChange, variant = 'traveler'
     currentTab = activeTab;
   } else if (pathname === '/' || pathname === '/index') {
     currentTab = 'inicio';
-  } else if (pathname === '/panel-vendedor' || pathname === '/iniciar-sesion' || pathname === '/registro') {
+  } else if (pathname === '/mis-reservas') {
+    currentTab = 'reservas';
+  } else if (pathname === '/perfil' || pathname === '/iniciar-sesion' || pathname === '/registro') {
     currentTab = 'perfil';
   }
 
@@ -54,21 +56,20 @@ export function TabBar({ activeTab = 'inicio', onTabChange, variant = 'traveler'
         router.push('/');
         break;
       case 'reservas':
-        // Si no está autenticado va a iniciar sesión o panel
-        router.push('/panel-vendedor');
+        router.replace('/mis-reservas');
         break;
       case 'perfil':
-        router.push('/panel-vendedor');
+        router.replace('/perfil');
         break;
     }
   };
 
   type TabItem = { key: TabKey; label: string; icon: (color: string, active: boolean) => React.ReactNode };
-  // Perfil del vendedor (4.ª pestaña del diseño) queda pendiente: la app aún no tiene esa pantalla
   const sellerTabs: TabItem[] = [
     { key: 'panel', label: 'Panel', icon: (color, active) => <TrendingUp size={22} color={color} strokeWidth={active ? 2 : 1.8} /> },
     { key: 'tours', label: 'Tours', icon: (color, active) => <Compass size={22} color={color} strokeWidth={active ? 2 : 1.8} /> },
     { key: 'compartir', label: 'Compartir', icon: (color, active) => <ShareIcon size={22} color={color} strokeWidth={active ? 2 : 1.8} /> },
+    { key: 'perfil', label: 'Perfil', icon: (color, active) => <User size={22} color={color} strokeWidth={active ? 2 : 1.8} /> },
   ];
   const travelerTabs: TabItem[] = [
     {

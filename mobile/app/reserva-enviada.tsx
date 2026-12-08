@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +6,8 @@ import { Check } from 'lucide-react-native';
 import Svg, { Circle as SvgCircle, Path as SvgPath } from 'react-native-svg';
 import { tokens } from '../lib/tokens';
 import { formatCOP } from '../lib/format';
+import { bookingReference } from '../lib/booking';
+import { supabase } from '../lib/supabase';
 import Button from '../components/Button';
 
 // Medidas de design/app/09-reserva-enviada.svg (coordenadas del diseño menos los 47 de la barra de estado)
@@ -28,7 +30,13 @@ export default function ReservaEnviadaScreen() {
   const phone = params.customerPhone?.trim();
   const total = params.totalAmount ? Number(params.totalAmount) : NaN;
   // Referencia corta y fija de la reserva: los primeros 4 caracteres de su id
-  const requestCode = params.bookingId ? `AND-${params.bookingId.replace(/-/g, '').slice(0, 4).toUpperCase()}` : null;
+  const requestCode = params.bookingId ? bookingReference(params.bookingId) : null;
+
+  // "Ver mis reservas" solo con sesión: las reservas sin cuenta no quedan en "Mis reservas"
+  const [hasSession, setHasSession] = useState(false);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setHasSession(Boolean(data.session)));
+  }, []);
 
   const rows: { label: string; value: string }[] = [];
   if (requestCode) rows.push({ label: 'Solicitud', value: requestCode });
@@ -115,10 +123,20 @@ export default function ReservaEnviadaScreen() {
           </View>
         </View>
 
-        {/* "Ver mis reservas" del diseño queda pendiente: la app aún no tiene esa pantalla para viajeros */}
-        <Button variant="primary" fullWidth onPress={() => router.replace('/')} style={styles.primaryBtn}>
-          Seguir explorando
-        </Button>
+        {hasSession ? (
+          <>
+            <Button variant="primary" fullWidth onPress={() => router.replace('/mis-reservas')} style={styles.primaryBtn}>
+              Ver mis reservas
+            </Button>
+            <Button variant="outline" fullWidth onPress={() => router.replace('/')} style={styles.secondaryBtn}>
+              Seguir explorando
+            </Button>
+          </>
+        ) : (
+          <Button variant="primary" fullWidth onPress={() => router.replace('/')} style={styles.primaryBtn}>
+            Seguir explorando
+          </Button>
+        )}
       </ScrollView>
     </View>
   );
@@ -250,5 +268,9 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     height: 52,
+  },
+  secondaryBtn: {
+    height: 52,
+    marginTop: 10,
   },
 });

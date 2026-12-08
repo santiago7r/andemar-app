@@ -57,6 +57,8 @@ export default function RootLayout() {
       <Stack.Screen name="registro-vendedor" options={{ headerShown: false }} />
       <Stack.Screen name="iniciar-sesion" options={{ headerShown: false }} />
       <Stack.Screen name="panel-vendedor" options={{ headerShown: false }} />
+      <Stack.Screen name="mis-reservas" options={{ headerShown: false }} />
+      <Stack.Screen name="perfil" options={{ headerShown: false }} />
     </Stack>
   );
 }
