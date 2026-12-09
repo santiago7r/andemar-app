@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage, { Section } from '@/components/LegalPage';
-import { legalValue, missingLegalFields, whatsappLabel } from '@/lib/legal';
+import { legalValue, isLegalDraft, whatsappLabel } from '@/lib/legal';
 
 export const metadata: Metadata = {
   title: 'Términos y condiciones',
   description: 'Condiciones para reservar tours con Andemar, pagar en línea, usar tu cuenta y vender tours con código de vendedor.',
   alternates: { canonical: '/terminos' },
-  robots: missingLegalFields().length ? { index: false } : undefined,
+  robots: isLegalDraft() ? { index: false } : undefined,
 };
 
 export default function TerminosPage() {

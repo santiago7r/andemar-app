@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage, { Section } from '@/components/LegalPage';
-import { legalValue, missingLegalFields, whatsappLabel } from '@/lib/legal';
+import { legalValue, isLegalDraft, whatsappLabel } from '@/lib/legal';
 
 export const metadata: Metadata = {
   title: 'Política de tratamiento de datos personales',
   description: 'Cómo Andemar recoge, usa y protege tus datos personales según la Ley 1581 de 2012, y cómo ejercer tus derechos.',
   alternates: { canonical: '/privacidad' },
-  robots: missingLegalFields().length ? { index: false } : undefined,
+  robots: isLegalDraft() ? { index: false } : undefined,
 };
 
 export default function PrivacidadPage() {

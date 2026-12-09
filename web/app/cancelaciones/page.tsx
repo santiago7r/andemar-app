@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage, { Section } from '@/components/LegalPage';
-import { legalValue, missingLegalFields, whatsappLabel } from '@/lib/legal';
+import { legalValue, isLegalDraft, whatsappLabel } from '@/lib/legal';
 
 export const metadata: Metadata = {
   title: 'Política de cancelación',
   description: 'Cuánto te devolvemos si cancelas un tour de Andemar, qué pasa si lo cancelamos nosotros y cómo pedir la devolución.',
   alternates: { canonical: '/cancelaciones' },
-  robots: missingLegalFields().length ? { index: false } : undefined,
+  robots: isLegalDraft() ? { index: false } : undefined,
 };
 
 export default function CancelacionesPage() {

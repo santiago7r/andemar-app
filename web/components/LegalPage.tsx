@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import tokens from '@/lib/tokens';
-import { LEGAL, missingLegalFields } from '@/lib/legal';
+import { LEGAL, isLegalDraft, missingLegalFields } from '@/lib/legal';
 import Footer from './Footer';
 
 export const LEGAL_DOCS = [
@@ -48,12 +48,13 @@ export default function LegalPage({ current, title, intro, children }: { current
           })}
         </nav>
 
-        {missing.length > 0 && (
+        {isLegalDraft() && (
           <div
             role="note"
             style={{ backgroundColor: c.goldTint, color: '#5C3F06', borderRadius: 16, padding: '16px', marginBottom: 32, fontFamily: sans, fontSize: 13, lineHeight: '18px' }}
           >
-            <strong style={{ fontWeight: 600 }}>Borrador.</strong> Este documento aún no está vigente: faltan {missing.join(', ')}.
+            <strong style={{ fontWeight: 600 }}>Borrador.</strong> Este documento aún no está vigente:{' '}
+            {missing.length > 0 ? `faltan ${missing.join(', ')}.` : 'el NIT, el RNT y la dirección son datos de prueba.'}
           </div>
         )}
 
