@@ -304,7 +304,7 @@ export default function ElegirRolPage() {
           }}
         >
           <span>© 2026 Andemar. Todos los derechos reservados.</span>
-          <span style={{ fontWeight: 500 }}>Términos y privacidad</span>
+          <Link href="/terminos" style={{ fontWeight: 500, color: 'inherit', textDecoration: 'none' }}>Términos y privacidad</Link>
         </div>
       </footer>
     </div>

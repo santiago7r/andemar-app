@@ -464,7 +464,9 @@ export default function RegistroVendedorPage() {
             margin: '8px 0 0 0',
           }}
         >
-          Recibes un código único de 8 caracteres al registrarte.
+          Recibes un código único de 8 caracteres al registrarte. Al crear tu cuenta aceptas los{' '}
+          <Link href="/terminos" style={{ color: tokens.colors.brand, fontWeight: 600 }}>Términos</Link> (incluido el programa de vendedores) y la{' '}
+          <Link href="/privacidad" style={{ color: tokens.colors.brand, fontWeight: 600 }}>Política de datos</Link>.
         </p>
       </form>
     </AuthSplitShell>

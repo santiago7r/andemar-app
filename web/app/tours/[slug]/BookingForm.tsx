@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { User, Phone, Link2, Minus, Plus, ShieldCheck, Check, MessageCircle } from 'lucide-react';
 import tokens from '@/lib/tokens';
 import { formatCOP } from '@/lib/format';
@@ -545,6 +546,22 @@ export default function BookingForm({
               Reserva ahora, paga después. Te escribimos por WhatsApp.
             </span>
           </div>
+
+          {/* Autorización de datos (Ley 1581): enviar la reserva es la conducta que la otorga */}
+          <p
+            style={{
+              fontFamily: tokens.typography.sans,
+              fontSize: '12.5px',
+              lineHeight: '18px',
+              color: tokens.colors.muted,
+              margin: '4px 0 0 8px',
+            }}
+          >
+            Al enviar aceptas los{' '}
+            <Link href="/terminos" style={{ color: tokens.colors.brand, fontWeight: 600 }}>Términos</Link>, la{' '}
+            <Link href="/cancelaciones" style={{ color: tokens.colors.brand, fontWeight: 600 }}>Política de cancelación</Link> y autorizas el tratamiento de tus datos según la{' '}
+            <Link href="/privacidad" style={{ color: tokens.colors.brand, fontWeight: 600 }}>Política de datos</Link>.
+          </p>
         </form>
       </div>
 

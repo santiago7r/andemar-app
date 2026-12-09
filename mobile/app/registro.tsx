@@ -24,6 +24,7 @@ import {
 import { tokens } from '../lib/tokens';
 import { supabase } from '../lib/supabase';
 import { SITE_URL } from '../lib/site';
+import LegalConsent from '../components/LegalConsent';
 import type { UserRole } from '../lib/types';
 import Button from '../components/Button';
 import Input from '../components/Input';
@@ -276,11 +277,7 @@ export default function RegistroScreen() {
               {isTraveler ? 'Crear cuenta de viajero' : 'Crear cuenta de vendedor'}
             </Button>
 
-            <Text style={[styles.legalText, !isTraveler && styles.legalTextWide]}>
-              {isTraveler
-                ? 'Al crear tu cuenta aceptas los Términos y la Política de privacidad.'
-                : 'Recibes un código único de 8 caracteres al registrarte.'}
-            </Text>
+            <LegalConsent kind={isTraveler ? 'traveler' : 'seller'} style={[styles.legalText, !isTraveler && styles.legalTextWide]} />
           </View>
 
           {/* Enlace para iniciar sesión */}
@@ -412,7 +409,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     paddingHorizontal: 50,
   },
-  // El texto del vendedor va en una sola línea
+  // El texto del vendedor es más largo: usa todo el ancho
   legalTextWide: {
     paddingHorizontal: 0,
   },

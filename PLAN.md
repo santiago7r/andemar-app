@@ -17,7 +17,7 @@ Marca cada tarea con `[x]` al terminarla. Las etapas van en orden: no empieces l
 - [ ] Configurar el webhook de Wompi: `https://<dominio>/api/wompi/webhook` (hecho en modo pruebas con `https://andemar-app.vercel.app/api/wompi/webhook`; repetirlo en modo producción y con el dominio propio)
 - [ ] Hacer una compra real de punta a punta y confirmar que la reserva queda `confirmed` y la comisión aparece en el panel (con tarjeta de prueba ya funcionó el 2026-12-09: la reserva quedó confirmada sola)
 - [ ] Cargar los tours reales desde `/admin`, con fotos y videos 360° reales
-- [ ] Publicar los términos y condiciones, la política de tratamiento de datos (Ley 1581) y la política de cancelación
+- [ ] Publicar los términos y condiciones, la política de tratamiento de datos (Ley 1581) y la política de cancelación — borradores hechos en /terminos, /privacidad y /cancelaciones (2026-12-09); falta completar los datos del responsable y el RNT en `web/lib/legal.ts` y que un abogado los revise
 - [x] Quitar la página `/dev/componentes`
 - [x] Poner título y descripción a cada página para Google (más robots.txt y sitemap.xml; las páginas privadas no se indexan)
 - [ ] Conectar una analítica básica

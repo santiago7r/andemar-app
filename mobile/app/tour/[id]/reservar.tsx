@@ -26,6 +26,7 @@ import { tokens } from '../../../lib/tokens';
 import { formatCOP } from '../../../lib/format';
 import { supabase } from '../../../lib/supabase';
 import { SITE_URL } from '../../../lib/site';
+import LegalConsent from '../../../components/LegalConsent';
 import type { Tour } from '../../../lib/types';
 import Input from '../../../components/Input';
 import Button from '../../../components/Button';
@@ -359,6 +360,7 @@ export default function ReservarScreen() {
           <Button variant="primary" fullWidth onPress={handleEnviarReserva} loading={submitting} style={styles.submitBtn}>
             Enviar solicitud de reserva
           </Button>
+          <LegalConsent kind="booking" style={styles.legalText} />
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
@@ -590,6 +592,14 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 14.5,
     marginBottom: 14,
+  },
+  legalText: {
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: tokens.colors.muted,
+    textAlign: 'center',
+    marginTop: 12,
   },
   noteText: {
     flex: 1,
