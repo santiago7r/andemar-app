@@ -24,6 +24,7 @@ import { tokens } from '../../lib/tokens';
 import { formatCOP } from '../../lib/format';
 import { supabase } from '../../lib/supabase';
 import type { Tour, TourCategory } from '../../lib/types';
+import { usePayOnline } from '../../lib/payments';
 
 const CATEGORY_LABEL: Record<TourCategory, string> = {
   playa: 'PLAYA',
@@ -44,6 +45,7 @@ export default function TourDetailScreen() {
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isFavorite, setIsFavorite] = useState(false);
+  const payOnline = usePayOnline();
 
   useEffect(() => {
     if (!id) return;
@@ -181,7 +183,8 @@ export default function TourDetailScreen() {
               </>
             )}
             <Text style={[styles.ratingNote, rating ? null : { marginLeft: 0 }]}>
-              {rating ? '· ' : ''}Reserva ahora, paga después
+              {rating ? '· ' : ''}
+              {payOnline ? 'Pago seguro en línea' : 'Reserva ahora, paga después'}
             </Text>
           </View>
 

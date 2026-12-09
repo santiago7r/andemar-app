@@ -13,6 +13,7 @@ import TourCoverIllustration from '@/components/TourCoverIllustration';
 import Tour360Viewer from '@/components/Tour360Viewer';
 import TourCardCompact from '@/components/TourCardCompact';
 import BookingForm from './BookingForm';
+import { isWompiConfigured } from '@/lib/wompi';
 import Footer from '@/components/Footer';
 
 export const revalidate = 0;
@@ -65,6 +66,7 @@ export default async function TourDetailPage({
   }
 
   const currentTour = tour as Tour;
+  const payOnline = isWompiConfigured();
 
   // Cargar otros tours para la sección "También te puede gustar"
   const { data: otherToursData } = await supabase
@@ -249,7 +251,7 @@ export default async function TourDetailPage({
                   color: tokens.colors.muted,
                 }}
               >
-                Reserva ahora, paga después
+                {payOnline ? 'Pago seguro en línea' : 'Reserva ahora, paga después'}
               </span>
             </div>
 
@@ -353,6 +355,7 @@ export default async function TourDetailPage({
               tourId={currentTour.id}
               pricePerPerson={currentTour.price_cop}
               initialReferralCode={ref ?? null}
+              payOnline={payOnline}
             />
           </div>
         </div>

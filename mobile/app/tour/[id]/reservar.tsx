@@ -27,6 +27,7 @@ import { formatCOP } from '../../../lib/format';
 import { supabase } from '../../../lib/supabase';
 import { SITE_URL } from '../../../lib/site';
 import LegalConsent from '../../../components/LegalConsent';
+import { usePayOnline } from '../../../lib/payments';
 import type { Tour } from '../../../lib/types';
 import Input from '../../../components/Input';
 import Button from '../../../components/Button';
@@ -40,6 +41,7 @@ export default function ReservarScreen() {
   const [tour, setTour] = useState<Tour | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const payOnline = usePayOnline();
   const [submitting, setSubmitting] = useState(false);
 
   // Formulario
@@ -348,7 +350,9 @@ export default function ReservarScreen() {
           {/* Nota */}
           <View style={styles.noteRow}>
             <MessageCircle size={16} color={tokens.colors.muted} strokeWidth={1.8} />
-            <Text style={styles.noteText}>Confirmamos fecha y pago contigo por WhatsApp.</Text>
+            <Text style={styles.noteText}>
+              {payOnline ? 'Pagas en línea con Wompi. La fecha te la confirmamos por WhatsApp.' : 'Confirmamos fecha y pago contigo por WhatsApp.'}
+            </Text>
           </View>
 
           {error && (
@@ -358,7 +362,7 @@ export default function ReservarScreen() {
           )}
 
           <Button variant="primary" fullWidth onPress={handleEnviarReserva} loading={submitting} style={styles.submitBtn}>
-            Enviar solicitud de reserva
+            {payOnline ? 'Reservar y pagar' : 'Enviar solicitud de reserva'}
           </Button>
           <LegalConsent kind="booking" style={styles.legalText} />
         </ScrollView>

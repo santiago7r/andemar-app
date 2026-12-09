@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { isAccountActive, isBanned } from '@/lib/account-status';
-import { buildCheckoutUrl } from '@/lib/wompi';
+import { buildCheckoutUrl, isWompiConfigured } from '@/lib/wompi';
+
+// La app pregunta si el pago en línea está activo para mostrar los textos correctos
+export function GET() {
+  return NextResponse.json({ pagoEnLinea: isWompiConfigured() });
+}
 
 export async function POST(request: Request) {
   try {
@@ -79,11 +84,7 @@ export async function POST(request: Request) {
     const amountCop = tour.price_cop * people;
 
     // Verificar si Wompi está configurado
-    const integritySecret = process.env.WOMPI_INTEGRITY_SECRET;
-    const hasWompi =
-      Boolean(process.env.WOMPI_PUBLIC_KEY) &&
-      Boolean(integritySecret) &&
-      Boolean(integritySecret && !integritySecret.includes('xxx'));
+    const hasWompi = isWompiConfigured();
 
     // Sin Wompi la reserva queda 'pending' (solicitud) hasta que alguien la confirme. Solo en
     // desarrollo se confirma sola, para probar el panel del vendedor. En producción confirmarla

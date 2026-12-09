@@ -12,12 +12,15 @@ interface BookingFormProps {
   tourId: string;
   pricePerPerson: number;
   initialReferralCode?: string | null;
+  /** Wompi activo: el botón lleva directo al pago */
+  payOnline?: boolean;
 }
 
 export default function BookingForm({
   tourId,
   pricePerPerson,
   initialReferralCode,
+  payOnline = false,
 }: BookingFormProps) {
   const router = useRouter();
   const [name, setName] = useState('');
@@ -501,7 +504,7 @@ export default function BookingForm({
             </div>
           )}
 
-          {/* Botón Enviar solicitud de reserva */}
+          {/* Botón de reserva: con Wompi lleva al pago; sin Wompi envía la solicitud */}
           <button
             type="submit"
             disabled={status === 'sending'}
@@ -520,7 +523,9 @@ export default function BookingForm({
               transition: 'background-color 0.15s ease',
             }}
           >
-            {status === 'sending' ? 'Enviando solicitud…' : 'Enviar solicitud de reserva'}
+            {status === 'sending'
+              ? payOnline ? 'Abriendo el pago…' : 'Enviando solicitud…'
+              : payOnline ? 'Reservar y pagar' : 'Enviar solicitud de reserva'}
           </button>
 
           {/* Nota de confianza */}
@@ -543,7 +548,9 @@ export default function BookingForm({
                 lineHeight: 1.4,
               }}
             >
-              Reserva ahora, paga después. Te escribimos por WhatsApp.
+              {payOnline
+                ? 'Pagas en línea con Wompi. La fecha te la confirmamos por WhatsApp.'
+                : 'Reserva ahora, paga después. Te escribimos por WhatsApp.'}
             </span>
           </div>
 
