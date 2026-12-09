@@ -18,17 +18,17 @@ Marca cada tarea con `[x]` al terminarla. Las etapas van en orden: no empieces l
 - [ ] Hacer una compra real de punta a punta y confirmar que la reserva queda `confirmed` y la comisión aparece en el panel
 - [ ] Cargar los tours reales desde `/admin`, con fotos y videos 360° reales
 - [ ] Publicar los términos y condiciones, la política de tratamiento de datos (Ley 1581) y la política de cancelación
-- [ ] Quitar la página `/dev/componentes` (ya da 404 en producción; falta borrarla)
-- [ ] Poner título y descripción a cada página para Google
+- [x] Quitar la página `/dev/componentes`
+- [x] Poner título y descripción a cada página para Google (más robots.txt y sitemap.xml; las páginas privadas no se indexan)
 - [ ] Conectar una analítica básica
 - [ ] (Opcional) Login con Google
 
 ## Etapa 2 — Completar la app
 - [x] Diseñar en Figma la pantalla "Mis reservas" de la app
 - [x] Programar "Mis reservas" y conectarla a la pestaña "Reservas" y al botón "Ver mis reservas"
-- [ ] Decidir cómo se paga desde la app (checkout de Wompi de la web o solicitud por WhatsApp) e implementarlo
+- [x] Decidir cómo se paga desde la app (checkout de Wompi de la web o solicitud por WhatsApp) e implementarlo — ya hace ambas: abre el checkout de Wompi si está configurado; si no, queda como solicitud y se coordina por WhatsApp
 - [ ] Configurar `EXPO_PUBLIC_SITE_URL` con el dominio real
-- [ ] Quitar la pantalla `mobile/app/dev-componentes.tsx`
+- [x] Quitar la pantalla `mobile/app/dev-componentes.tsx`
 - [ ] Probar el flujo completo en un Android real con Expo Go
 - [ ] Probar el flujo completo en un iPhone real con Expo Go
 

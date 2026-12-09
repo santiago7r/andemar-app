@@ -1,11 +1,13 @@
+import type { Metadata } from 'next';
 import React from 'react';
 import Link from 'next/link';
 import { Compass, Percent, Check } from 'lucide-react';
 import tokens from '@/lib/tokens';
 
-export const metadata = {
-  title: 'Elegir rol — Andemar',
-  description: 'Elige cómo vas a usar Andemar: viajero o vendedor.',
+export const metadata: Metadata = {
+  title: 'Crear cuenta',
+  description: 'Elige cómo vas a usar Andemar: como viajero para reservar tours o como vendedor para ganar comisión.',
+  alternates: { canonical: '/registro' },
 };
 
 interface RoleCardProps {

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { cache } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight, MapPin, Star, Check, Share, Heart } from 'lucide-react';
 import tokens from '@/lib/tokens';
-import { categoryLabel } from '@/lib/format';
+import { categoryLabel, formatCOP } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { Tour } from '@/lib/types';
 import Badge from '@/components/Badge';
@@ -16,6 +17,37 @@ import Footer from '@/components/Footer';
 
 export const revalidate = 0;
 
+// Una sola consulta por visita: la comparten generateMetadata y la página
+const getTour = cache(async (slug: string) => {
+  const { data, error } = await supabase.from('tours').select('*').eq('slug', slug).maybeSingle();
+  return { tour: (data as Tour | null) ?? null, error };
+});
+
+function shortText(text: string, max = 155) {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  return clean.slice(0, clean.lastIndexOf(' ', max - 1)).replace(/[.,;:]$/, '') + '…';
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const { tour } = await getTour(slug);
+  if (!tour) return { title: 'Tour no encontrado', robots: { index: false } };
+  const title = `${tour.title} · ${tour.location}`;
+  const description = shortText(
+    tour.description ||
+      `${categoryLabel(tour.category)} en ${tour.location}. Desde ${formatCOP(tour.price_cop)} por persona${tour.video_360_url ? '; míralo antes en video 360°' : ''}.`,
+  );
+  const url = `/tours/${tour.slug}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: 'website', title, description, url },
+    robots: tour.active ? undefined : { index: false },
+  };
+}
+
 export default async function TourDetailPage({
   params,
   searchParams,
@@ -26,11 +58,7 @@ export default async function TourDetailPage({
   const { slug } = await params;
   const { ref } = await searchParams;
 
-  const { data: tour, error } = await supabase
-    .from('tours')
-    .select('*')
-    .eq('slug', slug)
-    .maybeSingle();
+  const { tour, error } = await getTour(slug);
 
   if (error || !tour) {
     notFound();
