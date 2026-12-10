@@ -11,6 +11,8 @@ export interface Tour {
   rating: number;
   cover_color: string;
   video_360_url: string | null;
+  /** Video largo en YouTube (no listado). Opcional: la columna llega con la migración 20261210 */
+  youtube_url?: string | null;
   includes: string[];
   description: string | null;
   commission_pct: number;

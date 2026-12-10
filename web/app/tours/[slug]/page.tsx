@@ -340,6 +340,7 @@ export default async function TourDetailPage({
             <Tour360Viewer
               videoUrl={currentTour.video_360_url}
               tourTitle={currentTour.title}
+              youtubeUrl={currentTour.youtube_url}
             />
           </div>
 

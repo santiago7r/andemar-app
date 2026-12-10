@@ -48,4 +48,5 @@ Marca cada tarea con `[x]` al terminarla. Las etapas van en orden: no empieces l
 ## Etapa 5 — Pulir (solo con ventas reales)
 - [ ] Notificaciones push: reserva nueva y comisión confirmada o pagada
 - [ ] Visor 360° con contenido real y modo VR
+- [x] Enlace opcional a un video largo en YouTube (no listado) por tour — migración `supabase/migrations/20261210_tours_youtube_url.sql` (aplicar a mano)
 - [ ] Mejoras pedidas por vendedores y viajeros

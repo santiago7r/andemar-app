@@ -1,17 +1,20 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Play, Pause, RectangleGoggles } from 'lucide-react';
+import { Play, Pause, RectangleGoggles, ExternalLink } from 'lucide-react';
 import tokens from '@/lib/tokens';
-import { resolveVideo360 } from '@/lib/video';
+import { resolveVideo360, youtubeId } from '@/lib/video';
 import Panorama360Player from './Panorama360Player';
 
 interface Tour360ViewerProps {
   videoUrl?: string | null;
   tourTitle: string;
+  /** Video largo del tour en YouTube (no listado) */
+  youtubeUrl?: string | null;
 }
 
-export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProps) {
+export default function Tour360Viewer({ videoUrl, tourTitle, youtubeUrl }: Tour360ViewerProps) {
+  const longVideoId = youtubeId(youtubeUrl);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isVR, setIsVR] = useState(false);
   const source = resolveVideo360(videoUrl);
@@ -261,6 +264,28 @@ export default function Tour360Viewer({ videoUrl, tourTitle }: Tour360ViewerProp
       >
         Video 360° · Arrastra para mirar alrededor. Compatible con gafas VR.
       </p>
+
+      {longVideoId && (
+        <a
+          href={`https://www.youtube.com/watch?v=${longVideoId}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            marginTop: '8px',
+            fontFamily: tokens.typography.sans,
+            fontSize: '15px',
+            fontWeight: 600,
+            color: tokens.colors.brand,
+            textDecoration: 'none',
+          }}
+        >
+          Ver el recorrido completo en YouTube
+          <ExternalLink size={16} strokeWidth={2} />
+        </a>
+      )}
     </div>
   );
 }
