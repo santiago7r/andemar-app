@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import type { Tour, TourCategory, UserRole } from '@/lib/types';
 import { buttonStyle, cardStyle, inputStyle, labelStyle, outlineButtonStyle } from '@/components/ui';
 import AdminBookingsTab from '@/components/admin/AdminBookingsTab';
+import { TEST_VIDEO_360_URL, youtubeId } from '@/lib/video';
 
 interface AdminUser {
   id: string;
@@ -19,9 +20,10 @@ interface AdminUser {
   createdAt: string;
 }
 
-type TourForm = Omit<Tour, 'id' | 'created_at' | 'includes' | 'video_360_url' | 'description'> & {
+type TourForm = Omit<Tour, 'id' | 'created_at' | 'includes' | 'video_360_url' | 'youtube_url' | 'description'> & {
   includes: string;
   video_360_url: string;
+  youtube_url: string;
   description: string;
 };
 
@@ -34,6 +36,7 @@ const EMPTY_FORM: TourForm = {
   rating: 5,
   cover_color: '#0E7C90',
   video_360_url: '',
+  youtube_url: '',
   includes: '',
   description: '',
   commission_pct: 10,
@@ -60,6 +63,7 @@ function toForm({ id: _id, created_at: _createdAt, ...tour }: Tour): TourForm {
     ...tour,
     includes: tour.includes.join('\n'),
     video_360_url: tour.video_360_url ?? '',
+    youtube_url: tour.youtube_url ?? '',
     description: tour.description ?? '',
   };
 }
@@ -195,13 +199,24 @@ export default function AdminPage() {
     setSavingTour(true);
     setTourMessage(null);
 
-    const row = {
-      ...form,
+    const youtubeUrl = form.youtube_url.trim();
+    if (youtubeUrl && !youtubeId(youtubeUrl)) {
+      setSavingTour(false);
+      setTourMessage({ ok: false, text: 'El enlace de YouTube no es válido. Copia el enlace de "Compartir" del video.' });
+      return;
+    }
+    const { youtube_url: _youtube, ...rest } = form;
+    const row: Record<string, unknown> = {
+      ...rest,
       slug: slugify(form.slug || form.title),
       includes: form.includes.split('\n').map((s) => s.trim()).filter(Boolean),
       video_360_url: form.video_360_url.trim() || null,
       description: form.description.trim() || null,
     };
+    // Solo se envía si hay enlace o si el tour ya tenía uno: así guardar sigue funcionando
+    // aunque todavía no se haya aplicado la migración que crea la columna youtube_url.
+    const hadYoutube = editingTourId ? Boolean(tours.find((t) => t.id === editingTourId)?.youtube_url) : false;
+    if (youtubeUrl || hadYoutube) row.youtube_url = youtubeUrl || null;
 
     const { error } = editingTourId
       ? await supabase.from('tours').update(row).eq('id', editingTourId)
@@ -626,8 +641,17 @@ export default function AdminPage() {
               </div>
             </div>
 
-            <label style={labelStyle}>Link video 360° (opcional)</label>
-            <input type="url" value={form.video_360_url} onChange={(e) => setTourField('video_360_url', e.target.value)} style={inputStyle} />
+            <label style={labelStyle}>Video 360° corto (opcional)</label>
+            <input type="url" value={form.video_360_url} onChange={(e) => setTourField('video_360_url', e.target.value)} style={inputStyle} placeholder="https://…/tour-360.mp4" />
+            <p style={{ margin: '-8px 0 16px', fontSize: 12.5, lineHeight: '18px', color: 'var(--muted)' }}>
+              Enlace directo a un MP4 equirectangular (proporción 2:1) de 10 a 15 segundos: se repite en bucle en el visor. Para probar puedes usar {TEST_VIDEO_360_URL}
+            </p>
+
+            <label style={labelStyle}>Video completo en YouTube (opcional)</label>
+            <input type="url" value={form.youtube_url} onChange={(e) => setTourField('youtube_url', e.target.value)} style={inputStyle} placeholder="https://youtu.be/…" />
+            <p style={{ margin: '-8px 0 16px', fontSize: 12.5, lineHeight: '18px', color: 'var(--muted)' }}>
+              Sube el video largo a YouTube como “No listado” (solo lo ve quien tiene el enlace) y pega aquí el enlace de Compartir.
+            </p>
 
             <label style={labelStyle}>Qué incluye (uno por línea)</label>
             <textarea rows={4} value={form.includes} onChange={(e) => setTourField('includes', e.target.value)} style={inputStyle} />

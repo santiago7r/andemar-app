@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Share,
   ActivityIndicator,
+  Linking,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +20,7 @@ import {
   Check,
   Play,
   ChevronRight,
+  ExternalLink,
 } from 'lucide-react-native';
 import { tokens } from '../../lib/tokens';
 import { formatCOP } from '../../lib/format';
@@ -230,6 +232,19 @@ export default function TourDetailScreen() {
 
             <ChevronRight size={24} color={tokens.colors.ink} strokeWidth={2} />
           </TouchableOpacity>
+
+          {/* Video largo del tour en YouTube (no listado) */}
+          {tour.youtube_url ? (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => Linking.openURL(tour.youtube_url!).catch(() => {})}
+              style={styles.youtubeLink}
+              accessibilityRole="link"
+            >
+              <Text style={styles.youtubeLinkText}>Ver el recorrido completo en YouTube</Text>
+              <ExternalLink size={16} color={tokens.colors.brand} strokeWidth={2} />
+            </TouchableOpacity>
+          ) : null}
         </View>
       </ScrollView>
 
@@ -444,6 +459,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingLeft: 2,
+  },
+  youtubeLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 16,
+    alignSelf: 'flex-start',
+  },
+  youtubeLinkText: {
+    fontFamily: tokens.typography.interSemiBold,
+    fontSize: 15,
+    fontWeight: '600',
+    color: tokens.colors.brand,
   },
   card360Info: {
     flex: 1,
