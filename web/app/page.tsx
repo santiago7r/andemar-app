@@ -1,9 +1,14 @@
+import type { Metadata } from 'next';
 import { supabase } from '@/lib/supabase';
 import type { Tour } from '@/lib/types';
 import HomeClient from '@/components/HomeClient';
 
 // Sin cache: siempre trae los tours más recientes de Supabase.
 export const revalidate = 0;
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 export default async function HomePage({
   searchParams,

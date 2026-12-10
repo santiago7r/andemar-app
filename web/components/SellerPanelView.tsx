@@ -7,6 +7,7 @@ import { formatCOP } from '@/lib/format';
 import type { Profile, Booking, Tour } from '@/lib/types';
 import TourCoverIllustration from '@/components/TourCoverIllustration';
 import Badge from '@/components/Badge';
+import Link from 'next/link';
 
 export interface SaleItem extends Booking {
   tour?: Tour;
@@ -710,7 +711,7 @@ export default function SellerPanelView({ profile, sales, tours }: SellerPanelVi
           }}
         >
           <span>© 2026 Andemar. Todos los derechos reservados.</span>
-          <span style={{ fontWeight: 500 }}>Términos y privacidad</span>
+          <Link href="/terminos" style={{ fontWeight: 500, color: 'inherit', textDecoration: 'none' }}>Términos y privacidad</Link>
         </div>
       </footer>
     </div>

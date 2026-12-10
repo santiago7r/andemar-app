@@ -4,6 +4,13 @@ import React from 'react';
 import Link from 'next/link';
 import tokens from '@/lib/tokens';
 import Logo from './Logo';
+import { LEGAL } from '@/lib/legal';
+
+const LEGAL_LINKS = [
+  { href: '/terminos', label: 'Términos' },
+  { href: '/privacidad', label: 'Tratamiento de datos' },
+  { href: '/cancelaciones', label: 'Cancelaciones' },
+];
 
 export default function Footer() {
   return (
@@ -137,12 +144,12 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="https://wa.me/573000000000" target="_blank" rel="noopener noreferrer" style={{ color: tokens.colors.surface100, textDecoration: 'none', fontSize: '14.5px', fontFamily: tokens.typography.sans }}>
+                <a href={LEGAL.whatsapp ? `https://wa.me/${LEGAL.whatsapp.replace(/\D/g, '')}` : '/terminos'} target={LEGAL.whatsapp ? '_blank' : undefined} rel="noopener noreferrer" style={{ color: tokens.colors.surface100, textDecoration: 'none', fontSize: '14.5px', fontFamily: tokens.typography.sans }}>
                   Contacto
                 </a>
               </li>
               <li>
-                <Link href="/#terminos" style={{ color: tokens.colors.surface100, textDecoration: 'none', fontSize: '14.5px', fontFamily: tokens.typography.sans }}>
+                <Link href="/terminos" style={{ color: tokens.colors.surface100, textDecoration: 'none', fontSize: '14.5px', fontFamily: tokens.typography.sans }}>
                   Términos y privacidad
                 </Link>
               </li>
@@ -174,6 +181,13 @@ export default function Footer() {
           }}
         >
           <span>© 2026 Andemar. Todos los derechos reservados.</span>
+          <nav aria-label="Documentos legales" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 20px' }}>
+            {LEGAL_LINKS.map((l) => (
+              <Link key={l.href} href={l.href} style={{ color: tokens.colors.mist, textDecoration: 'none' }}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
           <span>Hecho en Colombia</span>
         </div>
       </div>

@@ -1,11 +1,13 @@
+import type { Metadata } from 'next';
 import React from 'react';
 import Link from 'next/link';
 import { Compass, Percent, Check } from 'lucide-react';
 import tokens from '@/lib/tokens';
 
-export const metadata = {
-  title: 'Elegir rol — Andemar',
-  description: 'Elige cómo vas a usar Andemar: viajero o vendedor.',
+export const metadata: Metadata = {
+  title: 'Crear cuenta',
+  description: 'Elige cómo vas a usar Andemar: como viajero para reservar tours o como vendedor para ganar comisión.',
+  alternates: { canonical: '/registro' },
 };
 
 interface RoleCardProps {
@@ -302,7 +304,7 @@ export default function ElegirRolPage() {
           }}
         >
           <span>© 2026 Andemar. Todos los derechos reservados.</span>
-          <span style={{ fontWeight: 500 }}>Términos y privacidad</span>
+          <Link href="/terminos" style={{ fontWeight: 500, color: 'inherit', textDecoration: 'none' }}>Términos y privacidad</Link>
         </div>
       </footer>
     </div>

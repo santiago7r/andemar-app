@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { User, Phone, Link2, Minus, Plus, ShieldCheck, Check, MessageCircle } from 'lucide-react';
 import tokens from '@/lib/tokens';
 import { formatCOP } from '@/lib/format';
@@ -11,12 +12,15 @@ interface BookingFormProps {
   tourId: string;
   pricePerPerson: number;
   initialReferralCode?: string | null;
+  /** Wompi activo: el botón lleva directo al pago */
+  payOnline?: boolean;
 }
 
 export default function BookingForm({
   tourId,
   pricePerPerson,
   initialReferralCode,
+  payOnline = false,
 }: BookingFormProps) {
   const router = useRouter();
   const [name, setName] = useState('');
@@ -500,7 +504,7 @@ export default function BookingForm({
             </div>
           )}
 
-          {/* Botón Enviar solicitud de reserva */}
+          {/* Botón de reserva: con Wompi lleva al pago; sin Wompi envía la solicitud */}
           <button
             type="submit"
             disabled={status === 'sending'}
@@ -519,7 +523,9 @@ export default function BookingForm({
               transition: 'background-color 0.15s ease',
             }}
           >
-            {status === 'sending' ? 'Enviando solicitud…' : 'Enviar solicitud de reserva'}
+            {status === 'sending'
+              ? payOnline ? 'Abriendo el pago…' : 'Enviando solicitud…'
+              : payOnline ? 'Reservar y pagar' : 'Enviar solicitud de reserva'}
           </button>
 
           {/* Nota de confianza */}
@@ -542,9 +548,27 @@ export default function BookingForm({
                 lineHeight: 1.4,
               }}
             >
-              Reserva ahora, paga después. Te escribimos por WhatsApp.
+              {payOnline
+                ? 'Pagas en línea con Wompi. La fecha te la confirmamos por WhatsApp.'
+                : 'Reserva ahora, paga después. Te escribimos por WhatsApp.'}
             </span>
           </div>
+
+          {/* Autorización de datos (Ley 1581): enviar la reserva es la conducta que la otorga */}
+          <p
+            style={{
+              fontFamily: tokens.typography.sans,
+              fontSize: '12.5px',
+              lineHeight: '18px',
+              color: tokens.colors.muted,
+              margin: '4px 0 0 8px',
+            }}
+          >
+            Al enviar aceptas los{' '}
+            <Link href="/terminos" style={{ color: tokens.colors.brand, fontWeight: 600 }}>Términos</Link>, la{' '}
+            <Link href="/cancelaciones" style={{ color: tokens.colors.brand, fontWeight: 600 }}>Política de cancelación</Link> y autorizas el tratamiento de tus datos según la{' '}
+            <Link href="/privacidad" style={{ color: tokens.colors.brand, fontWeight: 600 }}>Política de datos</Link>.
+          </p>
         </form>
       </div>
 

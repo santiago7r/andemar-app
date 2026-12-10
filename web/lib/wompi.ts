@@ -4,6 +4,12 @@ import { getSupabaseAdmin } from './supabase-admin';
 // Documentación: https://docs.wompi.co
 const CHECKOUT_URL = 'https://checkout.wompi.co/p/';
 
+/** Pago en línea activo: hay llave pública y secreto de integridad reales (con llaves de prueba o de producción) */
+export function isWompiConfigured() {
+  const integrity = process.env.WOMPI_INTEGRITY_SECRET;
+  return Boolean(process.env.WOMPI_PUBLIC_KEY) && Boolean(integrity) && !integrity!.includes('xxx');
+}
+
 export interface WompiTransaction {
   id: string;
   status: 'PENDING' | 'APPROVED' | 'DECLINED' | 'VOIDED' | 'ERROR';

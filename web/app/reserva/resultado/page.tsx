@@ -1,8 +1,14 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { applyTransaction, fetchTransaction } from '@/lib/wompi';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 
 export const revalidate = 0;
+
+export const metadata: Metadata = {
+  title: 'Estado de tu reserva',
+  robots: { index: false, follow: false },
+};
 
 export default async function ResultadoPage({
   searchParams,

@@ -472,7 +472,8 @@ export default function RegistroViajeroPage() {
             margin: '6px 0 0 0',
           }}
         >
-          Al crear tu cuenta aceptas los Términos y la Política de privacidad.
+          Al crear tu cuenta aceptas los <Link href="/terminos" style={{ color: tokens.colors.brand, fontWeight: 600 }}>Términos</Link> y autorizas el tratamiento de tus datos según la{' '}
+          <Link href="/privacidad" style={{ color: tokens.colors.brand, fontWeight: 600 }}>Política de datos</Link>.
         </p>
       </form>
     </AuthSplitShell>

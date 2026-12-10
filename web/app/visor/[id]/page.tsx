@@ -16,7 +16,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata = {
-  title: 'Visor 360° — Andemar',
+  title: 'Visor 360°',
   robots: { index: false },
 };
 

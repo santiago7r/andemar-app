@@ -53,5 +53,6 @@
 - [x] 23 estilos de texto (Display/* en Fraunces SemiBold, Texto/* en Inter).
 - [x] Componentes en la página "Guía de estilo", sección "Componentes": 25 íconos lucide, Chip, Insignia, Botón (5 estilos × 2 tamaños), Campo, Cabecera de pantalla, Barra de estado, Miniatura de tour, Tarjeta de tour compacta, Tarjeta de reserva, Tarjeta de reserva admin (4 estados), Fila de enlace y Barra de pestañas (viajero y vendedor).
 - [x] Sección "2 · Explorar y reservar": 11 · Explorar, 12 · Mis reservas y 13 · Visor 360° · modo gafas (horizontal).
-- [ ] Sección "4 · Perfil y administración" (14 Perfil viajero, 15 Perfil vendedor, 16 Perfil administrador, 17 Confirmar reservas) y la hoja "Guía de estilo · Andemar": el script está listo en design/figma/pendiente-perfil-admin-y-guia.js; no corrió porque se agotó el cupo de llamadas del MCP de Figma (plan Starter).
-- [ ] Revisar en captura 12 · Mis reservas (se creó, pero la captura chocó con el límite).
+- [x] Sección "4 · Perfil y administración" (14 Perfil viajero, 15 Perfil vendedor, 16 Perfil administrador, 17 Confirmar reservas) y la hoja "Guía de estilo · Andemar": el usuario corrió design/figma/pendiente-perfil-admin-y-guia.js con Scripter el 2026-12-08; revisado en el lienzo.
+- [ ] Detalles: el avatar de 14–16 sale angosto (debe ser círculo fijo de 56 px) y en la guía la fila Texto/Antetítulo dice "+1.600000023841858" en vez de "+1,6".
+- [x] 12 · Mis reservas revisada en el lienzo.
