@@ -38,15 +38,16 @@ Las reservas sin cuenta se gestionan con el nombre y el WhatsApp del formulario.
 ## 3. Fases
 
 ### Fase A — Tipos de cuenta en la base de datos (la base de todo)
-- [ ] Migración: agregar `admin` y `god` al tipo `user_role` y pasar las cuentas con `is_admin = true` a `admin`. Mantener `is_admin` como columna calculada mientras la app vieja siga en uso.
-- [ ] Funciones SQL `is_staff()` (Admin o God) y `is_god()`; reescribir con ellas las reglas (RLS) de `tours`, `bookings` y `profiles`.
-- [ ] Registro: el formulario solo puede crear viajeros o vendedores (ya es así; se vuelve a comprobar).
-- [ ] Servidor: cambiar `requireAdmin` por `requireStaff(request, 'admin' | 'god')` en todas las rutas `/api/admin/*`.
-- [ ] Reglas de usuarios: un Admin no puede ver ni modificar cuentas Admin o God; solo God convierte en Admin o lo quita; nadie toca un God desde la web.
-- [ ] /admin: pestaña "Equipo" solo para God (lista de Admin y God; convertir o quitar Admin).
-- [ ] Convertir en Admin se bloquea si la cuenta tiene comisiones sin pagar. Al convertirla, su código de referido deja de funcionar y sus comisiones pagadas quedan en el historial. Hasta que exista la Fase B, cualquier vendedor con reservas confirmadas cuenta como pendiente.
-- [ ] Web y app: los menús y pantallas leen el tipo de cuenta en vez de `is_admin`; un Admin o God no ve "Mis reservas" ni el panel de vendedor.
-- [ ] Guía SQL para nombrar un God: `update profiles set role = 'god' where id = '<id del usuario>';`
+- [x] Migración: agregar `admin` y `god` al tipo `user_role` y pasar las cuentas con `is_admin = true` a `admin`. `is_admin` queda como columna calculada. Migración: `supabase/migrations/20261211_niveles_de_acceso.sql` (probada en una base local; la aplica el usuario).
+- [x] Funciones SQL `is_staff()` (Admin o God) y `is_god()`; reescribir con ellas las reglas (RLS) de `tours`, `bookings` y `profiles`.
+- [x] Registro: el formulario solo puede crear viajeros o vendedores (ya es así; se vuelve a comprobar).
+- [x] Servidor: cambiar `requireAdmin` por `requireStaff(request, 'admin' | 'god')` en todas las rutas `/api/admin/*`.
+- [x] Reglas de usuarios: un Admin no puede ver ni modificar cuentas Admin o God; solo God convierte en Admin o lo quita; nadie toca un God desde la web.
+- [x] /admin: pestaña "Equipo" solo para God (lista de Admin y God; convertir o quitar Admin).
+- [x] Convertir en Admin se bloquea si la cuenta tiene comisiones sin pagar. Al convertirla, su código de referido deja de funcionar y sus comisiones pagadas quedan en el historial. Hasta que exista la Fase B, cualquier vendedor con reservas confirmadas cuenta como pendiente.
+- [x] Web y app: los menús y pantallas leen el tipo de cuenta en vez de `is_admin`; un Admin o God no ve "Mis reservas" ni el panel de vendedor.
+- [x] La base impide asignar o quitar God desde la web o la app (solo desde el SQL Editor).
+- [x] Guía SQL para nombrar un God: `update profiles set role = 'god' where id = '<id del usuario>';`
 
 ### Fase B — Comisión congelada en cada reserva (antes de dejar cambiar comisiones y crear ofertas)
 - [ ] Migración: guardar en cada reserva el `commission_pct` y la `commission_cop` del momento en que se paga, calculados sobre lo que se pagó de verdad.

@@ -1,5 +1,8 @@
 export type TourCategory = 'playa' | 'isla' | 'montana';
-export type UserRole = 'traveler' | 'seller';
+/** Tipo de cuenta. Cada cuenta tiene uno solo; admin y god no reservan ni venden. */
+export type UserRole = 'traveler' | 'seller' | 'admin' | 'god';
+/** Tipos que se pueden elegir al registrarse */
+export type SignupRole = 'traveler' | 'seller';
 
 export interface Tour {
   id: string;
@@ -25,6 +28,7 @@ export interface Profile {
   full_name: string;
   role: UserRole;
   referral_code: string;
+  /** Calculada en la base: true si role es admin o god. Usa isStaff(role) en el código. */
   is_admin: boolean;
   created_at: string;
 }

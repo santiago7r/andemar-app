@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
-import { requireAdmin } from '@/lib/require-admin';
+import { requireStaff } from '@/lib/require-staff';
 
 type BookingStatus = 'pending' | 'confirmed' | 'cancelled';
 const STATUSES: BookingStatus[] = ['pending', 'confirmed', 'cancelled'];
@@ -26,7 +26,7 @@ interface BookingRow {
 export async function GET(request: Request) {
   try {
     const admin = getSupabaseAdmin();
-    const check = await requireAdmin(request, admin);
+    const check = await requireStaff(request, admin);
     if (!check.ok) return check.response;
 
     const { data, error } = await admin
@@ -84,7 +84,7 @@ export async function GET(request: Request) {
 export async function PATCH(request: Request) {
   try {
     const admin = getSupabaseAdmin();
-    const check = await requireAdmin(request, admin);
+    const check = await requireStaff(request, admin);
     if (!check.ok) return check.response;
 
     const body = (await request.json().catch(() => null)) as { bookingId?: string; status?: string } | null;

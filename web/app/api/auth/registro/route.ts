@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { randomInt } from 'node:crypto';
-import type { UserRole } from '@/lib/types';
+import type { SignupRole } from '@/lib/types';
 
 // Código de referido de 8 caracteres en mayúsculas, sin letras ni números que se confunden (O/0, I/1).
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -17,13 +17,13 @@ export async function POST(request: Request) {
       fullName?: string;
       email?: string;
       password?: string;
-      role?: UserRole;
+      role?: SignupRole;
     } | null;
 
     const fullName = body?.fullName?.trim();
     const email = body?.email?.trim().toLowerCase();
     const password = body?.password;
-    const role: UserRole = body?.role === 'seller' ? 'seller' : 'traveler';
+    const role: SignupRole = body?.role === 'seller' ? 'seller' : 'traveler';
 
     if (!fullName || !email || !password || password.length < 6 || fullName.length > 120 || email.length > 254) {
       return NextResponse.json(

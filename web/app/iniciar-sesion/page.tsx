@@ -7,6 +7,7 @@ import { Mail, Lock, Eye, EyeOff, Compass, Percent } from 'lucide-react';
 import tokens from '@/lib/tokens';
 import { supabase } from '@/lib/supabase';
 import AuthSplitShell from '@/components/AuthSplitShell';
+import { homeForRole } from '@/lib/roles';
 
 export default function IniciarSesionPage() {
   const router = useRouter();
@@ -63,17 +64,13 @@ export default function IniciarSesionPage() {
     // Consultar el perfil del usuario para redirigir según su rol
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role, is_admin')
+      .select('role')
       .eq('id', data.user.id)
       .maybeSingle();
 
-    if (profile?.is_admin) {
-      router.replace('/admin');
-    } else if (profile?.role === 'seller') {
-      router.replace('/panel-vendedor');
-    } else {
-      router.replace('/mis-reservas');
-    }
+    // Admin y God → /admin; vendedor → su panel; viajero → sus reservas
+    const home = homeForRole(profile?.role);
+    router.replace(home === '/' ? '/mis-reservas' : home);
   }
 
   return (

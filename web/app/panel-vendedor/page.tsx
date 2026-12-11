@@ -7,6 +7,7 @@ import tokens from '@/lib/tokens';
 import { supabase } from '@/lib/supabase';
 import type { Profile, Tour } from '@/lib/types';
 import SellerPanelView, { type SaleItem } from '@/components/SellerPanelView';
+import { isStaff } from '@/lib/roles';
 
 export default function PanelVendedorPage() {
   const router = useRouter();
@@ -34,6 +35,11 @@ export default function PanelVendedorPage() {
         .maybeSingle();
 
       const prof = profileRes as Profile | null;
+      // Admin y God no venden: van a /admin
+      if (isStaff(prof?.role)) {
+        router.replace('/admin');
+        return;
+      }
       setProfile(prof);
 
       if (prof && prof.role === 'seller') {
