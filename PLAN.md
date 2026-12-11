@@ -23,6 +23,8 @@ Marca cada tarea con `[x]` al terminarla. Las etapas van en orden: no empieces l
 - [ ] Conectar una analítica básica
 - [ ] (Opcional) Login con Google
 
+- [ ] Permisos God/Admin/Vendedor/Viajero, 2 pasos, registro de acciones y ofertas — plan en `PLAN-PERMISOS.md`
+
 ## Etapa 2 — Completar la app
 - [x] Diseñar en Figma la pantalla "Mis reservas" de la app
 - [x] Programar "Mis reservas" y conectarla a la pestaña "Reservas" y al botón "Ver mis reservas"
