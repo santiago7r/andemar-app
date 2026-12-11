@@ -11,6 +11,7 @@ import TabBar from '../components/TabBar';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import ScreenHeader from '../components/ScreenHeader';
+import { ROLE_LABELS, isStaff } from '../lib/roles';
 
 // Sin diseño propio: usa la cabecera de Reservar (A8), los campos de Registro y los tokens
 export default function PerfilScreen() {
@@ -39,6 +40,8 @@ export default function PerfilScreen() {
   }, []);
 
   const isSeller = profile?.role === 'seller';
+  // Admin y God solo administran: no tienen reservas ni panel de vendedor
+  const staff = isStaff(profile?.role);
   const trimmed = name.trim();
   const changed = Boolean(profile) && trimmed !== (profile?.full_name ?? '').trim();
 
@@ -101,14 +104,21 @@ export default function PerfilScreen() {
                 {email}
               </Text>
             ) : null}
-            <View style={[styles.roleBadge, isSeller && { backgroundColor: tokens.colors.accentGold }]}>
+            <View
+              style={[
+                styles.roleBadge,
+                isSeller && { backgroundColor: tokens.colors.accentGold },
+                staff && { backgroundColor: tokens.colors.brandDark },
+              ]}
+            >
               <Text style={[styles.roleText, isSeller && { color: tokens.colors.ink }]}>
-                {isSeller ? 'VENDEDOR' : 'VIAJERO'}
+                {ROLE_LABELS[profile.role]?.toUpperCase() ?? 'VIAJERO'}
               </Text>
             </View>
           </View>
         </View>
 
+        {!staff && (
         <TouchableOpacity
           activeOpacity={0.8}
           style={styles.linkRow}
@@ -122,10 +132,11 @@ export default function PerfilScreen() {
           <Text style={styles.linkText}>{isSeller ? 'Mi panel de vendedor' : 'Mis reservas'}</Text>
           <ChevronRight size={20} color={tokens.colors.faint} strokeWidth={2} />
         </TouchableOpacity>
+        )}
 
-        {/* Solo administradores: confirmar y cancelar reservas (el servidor vuelve a revisar el permiso) */}
-        {profile.is_admin && (
-          <TouchableOpacity activeOpacity={0.8} style={[styles.linkRow, styles.linkRowAdmin]} onPress={() => router.push('/admin-reservas')}>
+        {/* Solo Admin y God: confirmar y cancelar reservas (el servidor vuelve a revisar el permiso) */}
+        {staff && (
+          <TouchableOpacity activeOpacity={0.8} style={styles.linkRow} onPress={() => router.push('/admin-reservas')}>
             <ClipboardCheck size={20} color={tokens.colors.brand} strokeWidth={2} />
             <Text style={styles.linkText}>Confirmar reservas</Text>
             <ChevronRight size={20} color={tokens.colors.faint} strokeWidth={2} />
@@ -271,9 +282,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: tokens.colors.sand,
     marginBottom: 32,
-  },
-  linkRowAdmin: {
-    marginTop: -24,
   },
   linkText: {
     flex: 1,

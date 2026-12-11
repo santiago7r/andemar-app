@@ -11,6 +11,7 @@ import TabBar from '../components/TabBar';
 import Button from '../components/Button';
 import ScreenHeader from '../components/ScreenHeader';
 import TourCoverIllustration from '../components/TourCoverIllustration';
+import { homeForRole, isStaff } from '../lib/roles';
 
 // Sin diseño propio: usa la cabecera de Reservar (A8) y tarjetas como las del panel (A10)
 function formatDate(iso: string) {
@@ -42,9 +43,9 @@ export default function MisReservasScreen() {
       return;
     }
     const { data: prof } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-    // Un vendedor ve sus reservas en su panel
-    if (prof?.role === 'seller') {
-      router.replace('/panel-vendedor');
+    // Un vendedor ve sus reservas en su panel; Admin y God van a confirmar reservas
+    if (prof?.role === 'seller' || isStaff(prof?.role)) {
+      router.replace(homeForRole(prof?.role));
       return;
     }
     const { data, error } = await supabase

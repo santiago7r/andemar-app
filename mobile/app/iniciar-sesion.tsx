@@ -17,6 +17,7 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Logo from '../components/Logo';
 import LoginLandscapeIllustration from '../components/LoginLandscapeIllustration';
+import { homeForRole } from '../lib/roles';
 
 export default function IniciarSesionScreen() {
   const router = useRouter();
@@ -60,7 +61,7 @@ export default function IniciarSesionScreen() {
       .maybeSingle();
     setLoading(false);
 
-    router.replace(profile?.role === 'seller' ? '/panel-vendedor' : '/');
+    router.replace(homeForRole(profile?.role));
   }
 
   async function handleForgotPassword() {

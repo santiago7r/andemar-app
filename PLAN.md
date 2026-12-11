@@ -13,7 +13,7 @@ Marca cada tarea con `[x]` al terminarla. Las etapas van en orden: no empieces l
 ## Etapa 1 — Publicar la web y vender
 - [x] Publicar la web en Vercel con las variables de entorno de producción (https://andemar-app.vercel.app, sin Wompi todavía)
 - [ ] Conectar el dominio propio
-- [ ] Pasar Wompi a llaves de producción y `WOMPI_API_URL` de producción (desde el 2026-12-09 funciona con llaves de prueba y `https://sandbox.wompi.co/v1`; falta que Wompi apruebe el comercio)
+- [ ] Pasar Wompi a llaves de producción y `WOMPI_API_URL` de producción (desde el 2026-12-09 funciona con llaves de prueba y `https://sandbox.wompi.co/v1`; Wompi ya aprobó el comercio; se deja en pruebas hasta cargar los tours reales)
 - [ ] Configurar el webhook de Wompi: `https://<dominio>/api/wompi/webhook` (hecho en modo pruebas con `https://andemar-app.vercel.app/api/wompi/webhook`; repetirlo en modo producción y con el dominio propio)
 - [ ] Hacer una compra real de punta a punta y confirmar que la reserva queda `confirmed` y la comisión aparece en el panel (con tarjeta de prueba ya funcionó el 2026-12-09: la reserva quedó confirmada sola)
 - [ ] Cargar los tours reales desde `/admin`, con fotos y videos 360° reales
@@ -22,6 +22,8 @@ Marca cada tarea con `[x]` al terminarla. Las etapas van en orden: no empieces l
 - [x] Poner título y descripción a cada página para Google (más robots.txt y sitemap.xml; las páginas privadas no se indexan)
 - [ ] Conectar una analítica básica
 - [ ] (Opcional) Login con Google
+
+- [ ] Permisos God/Admin/Vendedor/Viajero, 2 pasos, registro de acciones y ofertas — plan en `PLAN-PERMISOS.md`
 
 ## Etapa 2 — Completar la app
 - [x] Diseñar en Figma la pantalla "Mis reservas" de la app
@@ -48,5 +50,5 @@ Marca cada tarea con `[x]` al terminarla. Las etapas van en orden: no empieces l
 ## Etapa 5 — Pulir (solo con ventas reales)
 - [ ] Notificaciones push: reserva nueva y comisión confirmada o pagada
 - [ ] Visor 360° con contenido real y modo VR
-- [x] Enlace opcional a un video largo en YouTube (no listado) por tour — migración `supabase/migrations/20261210_tours_youtube_url.sql` (aplicar a mano)
+- [x] Enlace opcional a un video largo en YouTube (no listado) por tour — migración `supabase/migrations/20261210_tours_youtube_url.sql` aplicada; probado en Parque Tayrona el 2026-12-11
 - [ ] Mejoras pedidas por vendedores y viajeros

@@ -8,6 +8,7 @@ import type { Tour, TourCategory, UserRole } from '@/lib/types';
 import { buttonStyle, cardStyle, inputStyle, labelStyle, outlineButtonStyle } from '@/components/ui';
 import AdminBookingsTab from '@/components/admin/AdminBookingsTab';
 import { TEST_VIDEO_360_URL, youtubeId } from '@/lib/video';
+import { ROLE_LABELS, isGod, isStaff } from '@/lib/roles';
 
 interface AdminUser {
   id: string;
@@ -15,7 +16,6 @@ interface AdminUser {
   fullName: string;
   role: UserRole;
   referralCode: string;
-  isAdmin: boolean;
   isActive: boolean;
   createdAt: string;
 }
@@ -70,10 +70,12 @@ function toForm({ id: _id, created_at: _createdAt, ...tour }: Tour): TourForm {
 
 export default function AdminPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'users' | 'bookings' | 'tours'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'bookings' | 'tours' | 'team'>('users');
   const [pendingBookings, setPendingBookings] = useState<number | null>(null);
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [viewerRole, setViewerRole] = useState<'admin' | 'god' | null>(null);
+  const viewerIsGod = isGod(viewerRole);
 
   // Estados de Usuarios
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -82,7 +84,9 @@ export default function AdminPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
-  const [userActionMessage, setUserActionMessage] = useState<string | null>(null);
+  const [userActionMessage, setUserActionMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  // Acciones delicadas (convertir en Admin, quitar Admin) piden un segundo clic
+  const [confirmAction, setConfirmAction] = useState<{ userId: string; role: UserRole } | null>(null);
 
   // Estados de Tours
   const [tours, setTours] = useState<Tour[]>([]);
@@ -134,14 +138,16 @@ export default function AdminPage() {
 
       const { data: profile } = await supabase
         .from('profiles')
-        .select('is_admin')
+        .select('role')
         .eq('id', user.id)
         .maybeSingle();
 
-      const isAdmin = Boolean(profile?.is_admin);
-      setAllowed(isAdmin);
+      const role = profile?.role as string | undefined;
+      const staff = isStaff(role);
+      setAllowed(staff);
+      setViewerRole(staff ? role : null);
 
-      if (isAdmin) {
+      if (staff) {
         loadUsers();
         loadTours();
       }
@@ -152,6 +158,7 @@ export default function AdminPage() {
   // Acciones sobre usuarios
   async function updateUser(userId: string, updates: { fullName?: string; role?: UserRole; isActive?: boolean }) {
     setUserActionMessage(null);
+    setConfirmAction(null);
     try {
       const {
         data: { session },
@@ -168,17 +175,17 @@ export default function AdminPage() {
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.error) {
-        setUserActionMessage(`Error: ${data.error ?? 'No se pudo actualizar'}`);
+        setUserActionMessage({ ok: false, text: data.error ?? 'No se pudo actualizar' });
         return;
       }
 
-      setUserActionMessage('✓ Usuario actualizado correctamente.');
+      setUserActionMessage({ ok: true, text: '✓ Cuenta actualizada.' });
       setEditingUserId(null);
       loadUsers();
       setTimeout(() => setUserActionMessage(null), 3500);
     } catch (err) {
       console.error(err);
-      setUserActionMessage('Error de conexión al actualizar usuario.');
+      setUserActionMessage({ ok: false, text: 'Error de conexión al actualizar la cuenta.' });
     }
   }
 
@@ -249,19 +256,19 @@ export default function AdminPage() {
   if (!allowed) {
     return wrap(
       <div style={{ maxWidth: 640, margin: '40px auto', textAlign: 'center' }}>
-        <h1 style={{ color: 'var(--brand-dark)' }}>Acceso de Administrador Requerido</h1>
+        <h1 style={{ color: 'var(--brand-dark)' }}>Solo para el equipo de Andemar</h1>
         <p style={{ color: 'var(--muted)', lineHeight: 1.6 }}>
-          Tu cuenta actual no tiene privilegios de administrador.
+          Tu cuenta no es de administración. Las cuentas Admin las crea un God desde este panel.
         </p>
         <div style={{ ...cardStyle, background: '#f8fafc', padding: 20, textAlign: 'left', marginTop: 24, fontSize: 13 }}>
           <strong style={{ display: 'block', marginBottom: 8, color: 'var(--brand-dark)' }}>
-            ¿Eres el dueño del proyecto? Concede el rol de admin en Supabase:
+            ¿Eres el dueño del proyecto? Vuelve God tu cuenta en Supabase:
           </strong>
           <p style={{ color: 'var(--muted)', margin: '0 0 10px' }}>
             Ve al <strong>SQL Editor</strong> en tu dashboard de Supabase y corre:
           </p>
           <pre style={{ background: '#1e293b', color: '#f8fafc', padding: '12px', borderRadius: 8, overflowX: 'auto' }}>
-            {`UPDATE profiles SET is_admin = true WHERE id = '${currentUserId ?? 'TU_USER_ID'}';`}
+            {`UPDATE profiles SET role = 'god' WHERE id = '${currentUserId ?? 'TU_USER_ID'}';`}
           </pre>
         </div>
         <div style={{ marginTop: 24 }}>
@@ -273,8 +280,11 @@ export default function AdminPage() {
     );
   }
 
-  // Filtrado de usuarios
-  const filteredUsers = users.filter((u) => {
+  // Usuarios de la plataforma (viajeros y vendedores) y equipo (Admin y God, solo lo ve un God)
+  const clientUsers = users.filter((u) => !isStaff(u.role));
+  const teamUsers = users.filter((u) => isStaff(u.role));
+
+  const filteredUsers = clientUsers.filter((u) => {
     const matchesRole = filterRole === 'all' || u.role === filterRole;
     const q = searchQuery.toLowerCase().trim();
     const matchesSearch =
@@ -285,19 +295,19 @@ export default function AdminPage() {
     return matchesRole && matchesSearch;
   });
 
-  const totalTravelers = users.filter((u) => u.role === 'traveler').length;
-  const totalSellers = users.filter((u) => u.role === 'seller').length;
-  const totalActive = users.filter((u) => u.isActive).length;
+  const totalTravelers = clientUsers.filter((u) => u.role === 'traveler').length;
+  const totalSellers = clientUsers.filter((u) => u.role === 'seller').length;
+  const totalActive = clientUsers.filter((u) => u.isActive).length;
 
   return wrap(
     <>
       <header style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
         <div>
           <h1 style={{ color: 'var(--brand-dark)', margin: '0 0 4px', fontSize: 28 }}>
-            Panel de Propietario (Admin)
+            Panel de administración
           </h1>
           <p style={{ color: 'var(--muted)', margin: 0, fontSize: 14 }}>
-            Control central de usuarios registrados, comisiones y catálogo de tours
+            Entraste como <strong>{viewerRole ? ROLE_LABELS[viewerRole] : ''}</strong> · usuarios, reservas y catálogo de tours
           </p>
         </div>
 
@@ -318,8 +328,28 @@ export default function AdminPage() {
               transition: 'all 0.15s ease',
             }}
           >
-            👥 Usuarios ({users.length})
+            👥 Usuarios ({clientUsers.length})
           </button>
+
+          {viewerIsGod && (
+            <button
+              onClick={() => setActiveTab('team')}
+              style={{
+                border: 'none',
+                background: activeTab === 'team' ? '#fff' : 'transparent',
+                color: activeTab === 'team' ? 'var(--brand-dark)' : '#64748b',
+                fontWeight: 700,
+                fontSize: 14,
+                padding: '8px 16px',
+                borderRadius: 8,
+                cursor: 'pointer',
+                boxShadow: activeTab === 'team' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              🛡️ Equipo ({teamUsers.length})
+            </button>
+          )}
 
           <button
             onClick={() => setActiveTab('bookings')}
@@ -371,10 +401,10 @@ export default function AdminPage() {
             <div style={{ ...cardStyle, padding: 18 }}>
               <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>Total Registrados</div>
               <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--brand-dark)', marginTop: 4 }}>
-                {users.length}
+                {clientUsers.length}
               </div>
               <div style={{ fontSize: 12, color: '#16a34a', marginTop: 4 }}>
-                {totalActive} activos · {users.length - totalActive} inactivos
+                {totalActive} activos · {clientUsers.length - totalActive} inactivos
               </div>
             </div>
 
@@ -427,11 +457,7 @@ export default function AdminPage() {
             />
           </div>
 
-          {userActionMessage && (
-            <div style={{ padding: '10px 16px', borderRadius: 10, background: '#f0fdf4', color: '#15803d', border: '1px solid #bbf7d0', marginBottom: 16, fontSize: 14 }}>
-              {userActionMessage}
-            </div>
-          )}
+          {userActionMessage && <ActionMessage message={userActionMessage} />}
 
           {/* Listado de Usuarios */}
           {loadingUsers ? (
@@ -507,11 +533,6 @@ export default function AdminPage() {
                           {u.isActive ? 'Activo' : 'Inactivo'}
                         </span>
 
-                        {u.isAdmin && (
-                          <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 12, background: '#f1f5f9', color: '#475569' }}>
-                            Admin
-                          </span>
-                        )}
                       </div>
 
                       <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>
@@ -585,12 +606,118 @@ export default function AdminPage() {
                       >
                         {u.isActive ? 'Desactivar' : 'Activar'}
                       </button>
+
+                      {/* Solo God: convertir en Admin (segundo clic para confirmar) */}
+                      {viewerIsGod && (
+                        <ConfirmButton
+                          pending={confirmAction?.userId === u.id && confirmAction.role === 'admin'}
+                          label="Convertir en Admin"
+                          confirmLabel="¿Seguro? Deja de ser viajero o vendedor"
+                          onFirstClick={() => setConfirmAction({ userId: u.id, role: 'admin' })}
+                          onConfirm={() => updateUser(u.id, { role: 'admin' })}
+                          onCancel={() => setConfirmAction(null)}
+                        />
+                      )}
                     </div>
                   </div>
                 );
               })}
             </div>
           )}
+        </section>
+      )}
+
+      {/* ============================================================ */}
+      {/* EQUIPO (solo God): cuentas Admin y God                        */}
+      {/* ============================================================ */}
+      {activeTab === 'team' && viewerIsGod && (
+        <section>
+          <div style={{ ...cardStyle, padding: 16, marginBottom: 20, fontSize: 13, color: 'var(--muted)', lineHeight: 1.6 }}>
+            Las cuentas <strong>Admin</strong> gestionan tours, reservas, viajeros y vendedores. Para crear un Admin, ve a
+            Usuarios y usa <strong>Convertir en Admin</strong> en una cuenta ya registrada (no puede tener comisiones
+            pendientes). Las cuentas <strong>God</strong> solo se asignan o se quitan desde el SQL Editor de Supabase.
+          </div>
+
+          {userActionMessage && <ActionMessage message={userActionMessage} />}
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {teamUsers.map((u) => {
+              const isSelf = u.id === currentUserId;
+              return (
+                <div
+                  key={u.id}
+                  style={{
+                    ...cardStyle,
+                    padding: 18,
+                    opacity: u.isActive ? 1 : 0.6,
+                    borderLeft: isGod(u.role) ? '4px solid #1B4D3E' : '4px solid #0E7C90',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 16,
+                  }}
+                >
+                  <div style={{ flex: '1 1 300px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <strong style={{ fontSize: 16, color: 'var(--brand-dark)' }}>{u.fullName}</strong>
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 700,
+                          padding: '3px 8px',
+                          borderRadius: 12,
+                          background: isGod(u.role) ? '#1B4D3E' : '#E3F1F3',
+                          color: isGod(u.role) ? '#fff' : '#0E7C90',
+                        }}
+                      >
+                        {ROLE_LABELS[u.role]}
+                      </span>
+                      {!u.isActive && (
+                        <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 12, background: '#fee2e2', color: '#b91c1c' }}>
+                          Inactivo
+                        </span>
+                      )}
+                      {isSelf && <span style={{ fontSize: 12, color: 'var(--muted)' }}>(tú)</span>}
+                    </div>
+                    <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>✉️ {u.email}</div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    {isGod(u.role) ? (
+                      <span style={{ fontSize: 12, color: 'var(--muted)' }}>Solo se cambia por SQL</span>
+                    ) : (
+                      <>
+                        <ConfirmButton
+                          pending={confirmAction?.userId === u.id && confirmAction.role === 'traveler'}
+                          label="Quitar Admin"
+                          confirmLabel="¿Seguro? Pasa a ser viajero"
+                          onFirstClick={() => setConfirmAction({ userId: u.id, role: 'traveler' })}
+                          onConfirm={() => updateUser(u.id, { role: 'traveler' })}
+                          onCancel={() => setConfirmAction(null)}
+                        />
+                        <button
+                          onClick={() => updateUser(u.id, { isActive: !u.isActive })}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: 14,
+                            fontSize: 12,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            border: 'none',
+                            background: u.isActive ? '#fee2e2' : '#dcfce7',
+                            color: u.isActive ? '#b91c1c' : '#15803d',
+                          }}
+                        >
+                          {u.isActive ? 'Desactivar' : 'Activar'}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </section>
       )}
 
@@ -704,5 +831,60 @@ export default function AdminPage() {
         </section>
       )}
     </>
+  );
+}
+
+function ActionMessage({ message }: { message: { ok: boolean; text: string } }) {
+  return (
+    <div
+      role="status"
+      style={{
+        padding: '10px 16px',
+        borderRadius: 10,
+        background: message.ok ? '#f0fdf4' : '#fef2f2',
+        color: message.ok ? '#15803d' : '#b91c1c',
+        border: `1px solid ${message.ok ? '#bbf7d0' : '#fecaca'}`,
+        marginBottom: 16,
+        fontSize: 14,
+      }}
+    >
+      {message.text}
+    </div>
+  );
+}
+
+// Botón de dos pasos: el primer clic muestra la confirmación; el segundo hace el cambio
+function ConfirmButton({
+  pending,
+  label,
+  confirmLabel,
+  onFirstClick,
+  onConfirm,
+  onCancel,
+}: {
+  pending: boolean;
+  label: string;
+  confirmLabel: string;
+  onFirstClick: () => void;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const base = { padding: '6px 12px', fontSize: 12 };
+  if (!pending) {
+    return (
+      <button onClick={onFirstClick} style={{ ...outlineButtonStyle, ...base, color: '#1B4D3E', borderColor: '#1B4D3E' }}>
+        {label}
+      </button>
+    );
+  }
+  return (
+    <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+      <button onClick={onConfirm} style={{ ...buttonStyle, ...base, background: '#1B4D3E' }}>
+        {confirmLabel}
+      </button>
+      <button onClick={onCancel} style={{ ...outlineButtonStyle, ...base }}>
+        Cancelar
+      </button>
+    </span>
   );
 }

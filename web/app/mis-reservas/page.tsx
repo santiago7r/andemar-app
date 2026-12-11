@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import type { Profile, Booking, Tour } from '@/lib/types';
 import { buttonStyle, cardStyle, outlineButtonStyle } from '@/components/ui';
+import { homeForRole, isStaff } from '@/lib/roles';
 
 interface BookingWithTour extends Booking {
   tour?: Tour;
@@ -37,9 +38,9 @@ export default function MisReservasPage() {
 
       setProfile(profileData as Profile | null);
 
-      // Si es vendedor, sugerirle ir a su panel
-      if (profileData?.role === 'seller') {
-        router.replace('/panel-vendedor');
+      // Vendedor → su panel; Admin y God → /admin (no tienen reservas propias)
+      if (profileData?.role === 'seller' || isStaff(profileData?.role)) {
+        router.replace(homeForRole(profileData?.role));
         return;
       }
 

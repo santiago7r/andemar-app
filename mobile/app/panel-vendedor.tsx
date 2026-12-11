@@ -12,6 +12,7 @@ import type { Profile, Booking } from '../lib/types';
 import { initialsOf } from '../lib/booking';
 import TabBar from '../components/TabBar';
 import Button from '../components/Button';
+import { isStaff } from '../lib/roles';
 
 // Igual que la web (SellerPanelView y /api/admin/bookings): si el tour no trae comisión se usa 15 %
 const DEFAULT_COMMISSION_PCT = 15;
@@ -61,6 +62,11 @@ export default function PanelVendedorScreen() {
       if (profError) {
         setLoadError(true);
         setLoading(false);
+        return;
+      }
+      // Admin y God no venden: van a confirmar reservas
+      if (isStaff(prof?.role)) {
+        router.replace('/admin-reservas');
         return;
       }
       setProfile((prof as Profile) ?? null);

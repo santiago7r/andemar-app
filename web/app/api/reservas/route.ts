@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { isAccountActive, isBanned } from '@/lib/account-status';
 import { buildCheckoutUrl, isWompiConfigured } from '@/lib/wompi';
+import { isStaff } from '@/lib/roles';
 
 // La app pregunta si el pago en línea está activo para mostrar los textos correctos
 export function GET() {
@@ -74,6 +75,17 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Tu cuenta está desactivada. No puedes hacer reservas.' }, { status: 403 });
       }
       travelerId = data.user?.id ?? null;
+    }
+
+    // Las cuentas de administración (Admin y God) no reservan ni ganan comisiones
+    if (travelerId) {
+      const { data: travelerProfile } = await supabase.from('profiles').select('role').eq('id', travelerId).maybeSingle();
+      if (isStaff(travelerProfile?.role)) {
+        return NextResponse.json(
+          { error: 'Las cuentas de administración no pueden reservar. Usa una cuenta de viajero.' },
+          { status: 403 }
+        );
+      }
     }
 
     // Un vendedor no gana comisión reservando con su propio código

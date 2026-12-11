@@ -8,6 +8,7 @@ import type { Profile } from '@/lib/types';
 import tokens from '@/lib/tokens';
 import { LogOut } from 'lucide-react';
 import Logo from './Logo';
+import { isStaff } from '@/lib/roles';
 
 // Perfil de ejemplo para /dev/panel-vendedor (solo desarrollo): permite ver la barra de vendedor sin iniciar sesión.
 const DEV_PREVIEW_SELLER: Profile = {
@@ -173,6 +174,8 @@ export default function AuthNav() {
   const viewer = isSellerPreview ? DEV_PREVIEW_SELLER : profile;
   const viewerLoading = isSellerPreview ? false : loading;
   const isSeller = viewer?.role === 'seller';
+  // Admin y God solo administran: no ven "Mis reservas" ni el panel de vendedor
+  const viewerIsStaff = isStaff(viewer?.role);
   const isPanel = pathname === '/panel-vendedor' || isSellerPreview;
 
   return (
@@ -278,7 +281,7 @@ export default function AuthNav() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
           {viewerLoading ? null : viewer ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              {viewer.is_admin && (
+              {viewerIsStaff && (
                 <Link
                   href="/admin"
                   style={{
@@ -293,7 +296,7 @@ export default function AuthNav() {
                 </Link>
               )}
 
-              {isSeller ? null : (
+              {isSeller || viewerIsStaff ? null : (
                 <Link
                   href="/mis-reservas"
                   style={{

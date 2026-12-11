@@ -1,26 +1,33 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
-import { requireAdmin } from '@/lib/require-admin';
+import { requireStaff } from '@/lib/require-staff';
 import { isBanned, setAccountActive } from '@/lib/account-status';
+import { isGod } from '@/lib/roles';
+import { checkAccountChange } from '@/lib/account-permissions';
 import type { UserRole } from '@/lib/types';
 
-// Listar usuarios (solo administradores con sesión)
+const ROLES: UserRole[] = ['traveler', 'seller', 'admin', 'god'];
+
+// Listar usuarios.
+// - Admin: solo viajeros y vendedores.
+// - God: todas las cuentas, incluido el equipo (Admin y God).
 export async function GET(request: Request) {
   try {
     const admin = getSupabaseAdmin();
-
-    // 1. Solo administradores con sesión válida
-    const check = await requireAdmin(request, admin);
+    const check = await requireStaff(request, admin);
     if (!check.ok) return check.response;
 
-    // 2. Obtener lista de usuarios de Auth y perfiles de la BD
+    let profilesQuery = admin.from('profiles').select('*').order('created_at', { ascending: false });
+    if (!isGod(check.role)) profilesQuery = profilesQuery.in('role', ['traveler', 'seller']);
+
     const [{ data: authUsers }, { data: profiles, error: profilesError }] = await Promise.all([
-      admin.auth.admin.listUsers({ perPage: 200 }),
-      admin.from('profiles').select('*').order('created_at', { ascending: false }),
+      admin.auth.admin.listUsers({ perPage: 1000 }),
+      profilesQuery,
     ]);
 
     if (profilesError) {
       console.error('[admin:users:profilesError]', profilesError);
+      return NextResponse.json({ error: 'Error al consultar usuarios' }, { status: 500 });
     }
 
     const emailMap = new Map<string, string>();
@@ -30,27 +37,32 @@ export async function GET(request: Request) {
       if (u.id && isBanned(u)) bannedIds.add(u.id);
     });
 
-    // Combinar datos
     const users = (profiles ?? []).map((p) => ({
       id: p.id,
       email: emailMap.get(p.id) || 'Sin correo',
       fullName: p.full_name,
-      role: p.role as UserRole,
+      role: (ROLES.includes(p.role) ? p.role : 'traveler') as UserRole,
       referralCode: p.referral_code,
-      isAdmin: Boolean(p.is_admin),
       // Bloqueado en Auth = desactivado (es lo que de verdad impide entrar)
       isActive: !bannedIds.has(p.id) && p.is_active !== false,
       createdAt: p.created_at,
     }));
 
-    return NextResponse.json({ users });
+    return NextResponse.json({ users, viewer: { id: check.userId, role: check.role } });
   } catch (err: unknown) {
     console.error('[admin:users:GET]', err);
     return NextResponse.json({ error: 'Error al consultar usuarios' }, { status: 500 });
   }
 }
 
-// Editar perfil de usuario (activar/desactivar, cambiar rol, cambiar nombre)
+function deny(error: string, status = 403) {
+  return NextResponse.json({ error }, { status });
+}
+
+// Editar una cuenta: nombre, tipo de cuenta o activar/desactivar.
+// - Admin: solo viajeros y vendedores (cambiar entre viajero y vendedor, desactivar).
+// - God: además convierte en Admin y le quita el Admin a otros.
+// - Nadie toca una cuenta God desde aquí: eso solo se hace por SQL (y la base lo impide).
 export async function PATCH(request: Request) {
   try {
     const body = (await request.json().catch(() => null)) as {
@@ -61,33 +73,61 @@ export async function PATCH(request: Request) {
     } | null;
 
     const admin = getSupabaseAdmin();
-
-    // Solo administradores con sesión válida
-    const check = await requireAdmin(request, admin);
+    const check = await requireStaff(request, admin);
     if (!check.ok) return check.response;
 
     if (!body?.userId || typeof body.userId !== 'string') {
-      return NextResponse.json({ error: 'ID de usuario requerido' }, { status: 400 });
+      return deny('ID de usuario requerido', 400);
     }
 
-    // Evita que un administrador se desactive a sí mismo y pierda el acceso
-    if (body.userId === check.userId && body.isActive === false) {
-      return NextResponse.json({ error: 'No puedes desactivar tu propia cuenta' }, { status: 400 });
-    }
+    const { data: target } = await admin.from('profiles').select('id, role').eq('id', body.userId).maybeSingle();
+    if (!target) return deny('No existe esa cuenta', 404);
+    const targetRole = target.role as UserRole;
+
+    const denied = checkAccountChange({
+      callerId: check.userId,
+      callerRole: check.role,
+      targetId: body.userId,
+      targetRole,
+      role: body.role,
+      isActive: typeof body.isActive === 'boolean' ? body.isActive : undefined,
+    });
+    if (denied) return deny(denied.error, denied.status);
 
     const updates: Record<string, unknown> = {};
     if (typeof body.fullName === 'string' && body.fullName.trim()) {
-      updates.full_name = body.fullName.trim();
+      updates.full_name = body.fullName.trim().slice(0, 120);
     }
-    if (body.role === 'seller' || body.role === 'traveler') {
+
+    if (body.role !== undefined && body.role !== targetRole) {
+      if (body.role === 'admin') {
+        // Las cuentas Admin no venden: no se convierte a nadie con comisiones por cobrar.
+        // Hasta que exista el pago de comisiones (Fase B), toda reserva pendiente o confirmada cuenta.
+        const { count, error: countError } = await admin
+          .from('bookings')
+          .select('id', { count: 'exact', head: true })
+          .eq('referrer_id', body.userId)
+          .in('status', ['pending', 'confirmed']);
+        if (countError) {
+          console.error('[admin:users:PATCH:commissions]', countError);
+          return deny('No se pudo revisar si la cuenta tiene comisiones pendientes', 500);
+        }
+        if (count && count > 0) {
+          return deny(
+            `No se puede convertir en Admin: tiene ${count} ${count === 1 ? 'reserva referida' : 'reservas referidas'} con comisión pendiente.`,
+            409
+          );
+        }
+      }
       updates.role = body.role;
     }
+
     if (typeof body.isActive === 'boolean') {
       updates.is_active = body.isActive;
     }
 
     if (Object.keys(updates).length === 0) {
-      return NextResponse.json({ error: 'No hay cambios válidos para guardar' }, { status: 400 });
+      return deny('No hay cambios válidos para guardar', 400);
     }
 
     // Activar/desactivar de verdad: bloqueo en Supabase Auth (impide iniciar sesión y renovar la sesión)
@@ -95,29 +135,14 @@ export async function PATCH(request: Request) {
       const { error: banError } = await setAccountActive(admin, body.userId, body.isActive);
       if (banError) {
         console.error('[admin:users:PATCH:ban]', banError);
-        return NextResponse.json(
-          { error: body.isActive ? 'No se pudo reactivar la cuenta' : 'No se pudo desactivar la cuenta' },
-          { status: 500 }
-        );
+        return deny(body.isActive ? 'No se pudo reactivar la cuenta' : 'No se pudo desactivar la cuenta', 500);
       }
     }
 
-    // Actualizar en la tabla profiles
-    let { error: profileError } = await admin
-      .from('profiles')
-      .update(updates)
-      .eq('id', body.userId);
-
-    // Si falló porque la columna is_active no existe aún en la BD, reintentar sin is_active
-    if (profileError && profileError.message?.includes('is_active')) {
-      delete updates.is_active;
-      const retry = await admin.from('profiles').update(updates).eq('id', body.userId);
-      profileError = retry.error;
-    }
-
+    const { error: profileError } = await admin.from('profiles').update(updates).eq('id', body.userId);
     if (profileError) {
       console.error('[admin:users:PATCH]', profileError);
-      return NextResponse.json({ error: 'No se pudo actualizar el perfil' }, { status: 500 });
+      return deny('No se pudo actualizar la cuenta', 500);
     }
 
     return NextResponse.json({ success: true, updated: updates });
