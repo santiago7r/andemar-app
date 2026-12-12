@@ -88,6 +88,8 @@ export function auditWhat(e: Pick<AuditEntry, 'action' | 'entityLabel' | 'before
       return `Cambió el tipo de cuenta de ${label}: ${roleLabel(b.tipo)} → ${roleLabel(a.tipo)}`;
     case 'profile.active':
       return a.activa ? `Activó la cuenta de ${label}` : `Desactivó la cuenta de ${label}`;
+    case 'profile.mfa_reset':
+      return `Quitó la verificación en 2 pasos de ${label} (deberá configurarla de nuevo)`;
     case 'profile.name':
       return `Cambió el nombre de ${label}: ${String(b.nombre ?? '')} → ${String(a.nombre ?? '')}`;
     default:
