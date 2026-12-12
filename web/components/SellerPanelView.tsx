@@ -8,6 +8,7 @@ import type { Profile, Booking, Tour } from '@/lib/types';
 import TourCoverIllustration from '@/components/TourCoverIllustration';
 import Badge from '@/components/Badge';
 import Link from 'next/link';
+import { bookingCommission, isCommissionPaid } from '@/lib/commission';
 
 export interface SaleItem extends Booking {
   tour?: Tour;
@@ -19,16 +20,8 @@ interface SellerPanelViewProps {
   tours: Tour[];
 }
 
-const DEFAULT_COMMISSION_PCT = 15;
-
-function saleAmount(sale: SaleItem): number {
-  return Number(sale.amount_cop) || (sale.tour?.price_cop ? sale.tour.price_cop * sale.people_count : 0);
-}
-
-function saleCommission(sale: SaleItem): number {
-  const pct = sale.tour?.commission_pct ?? DEFAULT_COMMISSION_PCT;
-  return (saleAmount(sale) * pct) / 100;
-}
+// La comisión de cada reserva queda guardada al crearla (lib/commission.ts)
+const saleCommission = (sale: SaleItem) => bookingCommission(sale);
 
 function plural(count: number, singular: string, pluralForm: string): string {
   return `${count} ${count === 1 ? singular : pluralForm}`;
@@ -77,6 +70,8 @@ export default function SellerPanelView({ profile, sales, tours }: SellerPanelVi
   const confirmedCount = confirmedSales.length;
   const pendingCount = pendingSales.length;
   const confirmedCommissions = confirmedSales.reduce((acc, s) => acc + saleCommission(s), 0);
+  const paidCommissions = confirmedSales.filter(isCommissionPaid).reduce((acc, s) => acc + saleCommission(s), 0);
+  const duePaymentCommissions = confirmedCommissions - paidCommissions;
   const pendingCommissions = pendingSales.reduce((acc, s) => acc + saleCommission(s), 0);
   const confirmationRate = totalReferred > 0 ? Math.round((confirmedCount / totalReferred) * 100) : 0;
 
@@ -111,7 +106,13 @@ export default function SellerPanelView({ profile, sales, tours }: SellerPanelVi
     {
       label: 'Comisión confirmada',
       value: formatCOP(confirmedCommissions),
-      foot: plural(confirmedCount, 'reserva confirmada', 'reservas confirmadas'),
+      // Cuando ya se le ha pagado algo, el pie dice cuánto falta por pagar (cabe en una línea)
+      foot:
+        paidCommissions > 0
+          ? duePaymentCommissions > 0
+            ? `${formatCOP(duePaymentCommissions)} por pagar`
+            : 'Todo pagado'
+          : plural(confirmedCount, 'reserva confirmada', 'reservas confirmadas'),
       dot: null as string | null,
       dark: true,
     },
@@ -540,6 +541,19 @@ export default function SellerPanelView({ profile, sales, tours }: SellerPanelVi
                             }}
                           >
                             {commission === null ? '—' : formatCOP(commission)}
+                            {isConfirmed && isCommissionPaid(sale) && (
+                              <span
+                                style={{
+                                  display: 'block',
+                                  fontSize: '12px',
+                                  lineHeight: '16px',
+                                  fontWeight: 600,
+                                  color: tokens.colors.brand,
+                                }}
+                              >
+                                Pagada
+                              </span>
+                            )}
                           </span>
                         </div>
                       );

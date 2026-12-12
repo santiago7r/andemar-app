@@ -50,10 +50,12 @@ Las reservas sin cuenta se gestionan con el nombre y el WhatsApp del formulario.
 - [x] Guía SQL para nombrar un God: `update profiles set role = 'god' where id = '<id del usuario>';`
 
 ### Fase B — Comisión congelada en cada reserva (antes de dejar cambiar comisiones y crear ofertas)
-- [ ] Migración: guardar en cada reserva el `commission_pct` y la `commission_cop` del momento en que se paga, calculados sobre lo que se pagó de verdad.
-- [ ] Rellenar las reservas existentes con el % actual de su tour.
-- [ ] La vista `seller_commissions` suma lo guardado en cada reserva, no el % actual del tour.
-- [ ] Marcar comisiones como pagadas (`commission_paid_at` en cada reserva) desde /admin. Hoy no existe y hace falta para saber si un vendedor tiene comisiones pendientes.
+- [x] Migración: guardar en cada reserva el `commission_pct` y la `commission_cop` del momento en que se paga, calculados sobre lo que se pagó de verdad.
+- [x] Rellenar las reservas existentes con el % actual de su tour.
+- [x] La vista `seller_commissions` suma lo guardado en cada reserva, no el % actual del tour.
+- [x] Marcar comisiones como pagadas (`commission_paid_at` en cada reserva) desde /admin. Hoy no existe y hace falta para saber si un vendedor tiene comisiones pendientes.
+- [x] Migración: `supabase/migrations/20261212_comision_por_reserva.sql` (probada en una base local; la aplica el usuario). La base calcula la comisión, nadie la escribe a mano, y una reserva con comisión pagada no se puede cancelar sin deshacer el pago.
+- [x] /admin: pestaña "Comisiones" (Admin y God) con lo ganado, pagado y por pagar de cada vendedor.
 
 ### Fase C — Registro de acciones
 - [ ] Tabla `audit_log`: quién, qué acción, sobre qué, valor anterior y nuevo, cuándo.

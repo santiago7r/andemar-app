@@ -43,7 +43,12 @@ const sales: SaleItem[] = [
   sale('s5', tours[1], 'María López', 2, 'confirmed', '2026-11-27T10:00:00Z'),
 ];
 
-export default function PanelVendedorPreviewPage() {
+// ?pagadas=1 muestra dos comisiones ya pagadas al vendedor
+export default async function PanelVendedorPreviewPage({ searchParams }: { searchParams: Promise<{ pagadas?: string }> }) {
   if (process.env.NODE_ENV === 'production') notFound();
-  return <SellerPanelView profile={profile} sales={sales} tours={tours} />;
+  const { pagadas } = await searchParams;
+  const shown = pagadas
+    ? sales.map((s) => (s.id === 's3' || s.id === 's5' ? { ...s, commission_paid_at: '2026-12-10T15:00:00Z' } : s))
+    : sales;
+  return <SellerPanelView profile={profile} sales={shown} tours={tours} />;
 }

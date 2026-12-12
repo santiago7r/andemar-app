@@ -22,6 +22,8 @@ export interface AdminBooking {
   hasAccount: boolean;
   seller: { name: string; code: string } | null;
   commissionCop: number;
+  /** Cuándo se le pagó la comisión al vendedor (null si no se ha pagado) */
+  commissionPaidAt: string | null;
   paidOnline: boolean;
 }
 
@@ -62,7 +64,11 @@ function formatDate(iso: string): string {
   });
 }
 
-const pillButton = (variant: 'primary' | 'secondary' | 'danger'): CSSProperties => ({
+export async function adminAuthHeaders() {
+  return authHeaders();
+}
+
+export const pillButton = (variant: 'primary' | 'secondary' | 'danger'): CSSProperties => ({
   height: '36px',
   padding: '0 16px',
   borderRadius: '18px',
@@ -141,6 +147,29 @@ export default function AdminBookingsTab({ onCountsChange }: { onCountsChange?: 
     setBusyId(null);
   }
 
+  // Deshacer el pago de la comisión de una reserva (por ejemplo, si se marcó por error)
+  async function undoCommissionPayment(booking: AdminBooking) {
+    setBusyId(booking.id);
+    setMessage(null);
+    try {
+      const res = await fetch('/api/admin/commissions', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+        body: JSON.stringify({ bookingId: booking.id }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok || data.error) {
+        setMessage({ ok: false, text: data.error ?? 'No se pudo deshacer el pago.' });
+      } else {
+        setMessage({ ok: true, text: `Pago de la comisión de ${booking.customerName} deshecho: vuelve a estar por pagar.` });
+        setBookings(bookings.map((b) => (b.id === booking.id ? { ...b, commissionPaidAt: null } : b)));
+      }
+    } catch {
+      setMessage({ ok: false, text: 'Error de conexión al deshacer el pago.' });
+    }
+    setBusyId(null);
+  }
+
   const counts: Record<Filter, number> = {
     pending: bookings.filter((b) => b.status === 'pending').length,
     confirmed: bookings.filter((b) => b.status === 'confirmed').length,
@@ -161,8 +190,8 @@ export default function AdminBookingsTab({ onCountsChange }: { onCountsChange?: 
     );
   });
 
-  const confirmedCommissions = bookings
-    .filter((b) => b.status === 'confirmed')
+  const dueCommissions = bookings
+    .filter((b) => b.status === 'confirmed' && !b.commissionPaidAt)
     .reduce((acc, b) => acc + b.commissionCop, 0);
 
   return (
@@ -179,7 +208,7 @@ export default function AdminBookingsTab({ onCountsChange }: { onCountsChange?: 
         {[
           { label: 'Por confirmar', value: String(counts.pending), hint: 'Solicitudes esperando respuesta' },
           { label: 'Confirmadas', value: String(counts.confirmed), hint: 'Cuentan para las comisiones' },
-          { label: 'Comisiones confirmadas', value: formatCOP(confirmedCommissions), hint: 'Suma a pagar a vendedores' },
+          { label: 'Comisiones por pagar', value: formatCOP(dueCommissions), hint: 'Se pagan en la pestaña Comisiones' },
         ].map((card) => (
           <div
             key={card.label}
@@ -381,7 +410,9 @@ export default function AdminBookingsTab({ onCountsChange }: { onCountsChange?: 
                     {b.hasAccount ? 'con cuenta' : 'sin cuenta'}
                     {' · '}
                     {b.seller
-                      ? `Vendedor: ${b.seller.name} (${b.seller.code}) · comisión ${formatCOP(b.commissionCop)}`
+                      ? `Vendedor: ${b.seller.name} (${b.seller.code}) · comisión ${formatCOP(b.commissionCop)}${
+                          b.commissionPaidAt ? ` · pagada el ${formatDate(b.commissionPaidAt)}` : ''
+                        }`
                       : 'Sin vendedor'}
                   </div>
                 </div>
@@ -406,7 +437,13 @@ export default function AdminBookingsTab({ onCountsChange }: { onCountsChange?: 
                           {busy ? 'Guardando…' : 'Confirmar'}
                         </button>
                       )}
-                      {b.status !== 'cancelled' && (
+                      {b.commissionPaidAt && (
+                        <button type="button" disabled={busy} onClick={() => undoCommissionPayment(b)} style={pillButton('secondary')}>
+                          {busy ? 'Guardando…' : 'Deshacer pago de comisión'}
+                        </button>
+                      )}
+                      {/* Con la comisión pagada no se cancela: primero se deshace el pago */}
+                      {b.status !== 'cancelled' && !b.commissionPaidAt && (
                         <button type="button" disabled={busy} onClick={() => setConfirmCancelId(b.id)} style={pillButton('danger')}>
                           Cancelar
                         </button>

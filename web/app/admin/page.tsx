@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import type { Tour, TourCategory, UserRole } from '@/lib/types';
 import { buttonStyle, cardStyle, inputStyle, labelStyle, outlineButtonStyle } from '@/components/ui';
 import AdminBookingsTab from '@/components/admin/AdminBookingsTab';
+import AdminCommissionsTab from '@/components/admin/AdminCommissionsTab';
 import { TEST_VIDEO_360_URL, youtubeId } from '@/lib/video';
 import { ROLE_LABELS, isGod, isStaff } from '@/lib/roles';
 
@@ -70,7 +71,7 @@ function toForm({ id: _id, created_at: _createdAt, ...tour }: Tour): TourForm {
 
 export default function AdminPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'users' | 'bookings' | 'tours' | 'team'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'bookings' | 'commissions' | 'tours' | 'team'>('users');
   const [pendingBookings, setPendingBookings] = useState<number | null>(null);
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -370,6 +371,24 @@ export default function AdminPage() {
           </button>
 
           <button
+            onClick={() => setActiveTab('commissions')}
+            style={{
+              border: 'none',
+              background: activeTab === 'commissions' ? '#fff' : 'transparent',
+              color: activeTab === 'commissions' ? 'var(--brand-dark)' : '#64748b',
+              fontWeight: 700,
+              fontSize: 14,
+              padding: '8px 16px',
+              borderRadius: 8,
+              cursor: 'pointer',
+              boxShadow: activeTab === 'commissions' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            💸 Comisiones
+          </button>
+
+          <button
             onClick={() => setActiveTab('tours')}
             style={{
               border: 'none',
@@ -393,6 +412,7 @@ export default function AdminPage() {
       {/* PESTAÑA 1: GESTIÓN DE USUARIOS Y PERFILES                     */}
       {/* ============================================================ */}
       {activeTab === 'bookings' && <AdminBookingsTab onCountsChange={setPendingBookings} />}
+      {activeTab === 'commissions' && <AdminCommissionsTab />}
 
       {activeTab === 'users' && (
         <section>
