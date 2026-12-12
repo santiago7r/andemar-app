@@ -72,15 +72,16 @@ Las reservas sin cuenta se gestionan con el nombre y el WhatsApp del formulario.
 - [x] Migración: `supabase/migrations/20261212_dos_pasos.sql` (probada en una base local; se corre después de unir el PR y configurar el código). God le quita el código a un Admin desde Equipo; a un God, por SQL (instrucción dentro de la migración).
 
 ### Fase E — Ofertas especiales
-- [ ] **Descuento por tiempo:** % o valor fijo sobre un tour entre dos fechas. El tour muestra el precio tachado y el de oferta.
-- [ ] **Código promocional:** código, % o valor, uno o todos los tours, límite de usos y vencimiento. Campo nuevo en el formulario de reserva (web y app).
-- [ ] **Precio por grupo:** descuento automático desde N personas, configurable en cada tour.
-- [ ] **Destacar en Inicio:** sección "Ofertas" en el Inicio de la web y la app con los tours en promoción.
-- [ ] Los descuentos no se combinan: se aplica solo el mayor entre la oferta por tiempo, el precio por grupo y el código promocional.
-- [ ] El precio final lo calcula siempre el servidor (`/api/reservas`); el navegador solo lo muestra. Cada reserva guarda el desglose: precio base, descuentos aplicados y total pagado.
-- [ ] Un código promocional cuenta como usado solo cuando Wompi confirma el pago.
-- [ ] /admin: pestaña "Ofertas" con descuentos, códigos y uso de cada código.
-- [ ] Diseño: la sección de ofertas, el precio tachado y el campo de código no están en Figma; se diseñan primero con los tokens existentes.
+- [x] **Descuento por tiempo:** % o valor fijo sobre un tour entre dos fechas. El tour muestra el precio tachado y el de oferta.
+- [x] **Código promocional:** código, % o valor, uno o todos los tours, límite de usos y vencimiento. Campo nuevo en el formulario de reserva (web y app).
+- [x] **Precio por grupo:** descuento automático desde N personas, configurable en cada tour.
+- [x] **Destacar en Inicio:** sección "Ofertas" en el Inicio de la web y la app con los tours en promoción.
+- [x] Los descuentos no se combinan: se aplica solo el mayor entre la oferta por tiempo, el precio por grupo y el código promocional.
+- [x] El precio final lo calcula siempre el servidor (`/api/reservas`); el navegador solo lo muestra. Cada reserva guarda el desglose: precio base, descuentos aplicados y total pagado.
+- [x] Un código promocional cuenta como usado solo cuando Wompi confirma el pago.
+- [x] /admin: pestaña "Ofertas" con descuentos, códigos y uso de cada código.
+- [x] Diseño: la sección de ofertas, el precio tachado y el campo de código no están en Figma; se diseñan primero con los tokens existentes. Hechos en código con los tokens (vista previa en /dev/ofertas); falta pasarlos a Figma.
+- [x] Migración: `supabase/migrations/20261213_ofertas.sql` (probada en una base local). Se corre ANTES de unir el PR; sin ella la web sigue cobrando el precio normal.
 
 ## 4. Antes de empezar: tus cuentas
 

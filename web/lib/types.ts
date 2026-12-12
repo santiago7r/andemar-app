@@ -1,3 +1,5 @@
+import type { TourOffer } from './pricing';
+
 export type TourCategory = 'playa' | 'isla' | 'montana';
 /** Tipo de cuenta. Cada cuenta tiene uno solo; admin y god no reservan ni venden. */
 export type UserRole = 'traveler' | 'seller' | 'admin' | 'god';
@@ -19,6 +21,11 @@ export interface Tour {
   includes: string[];
   description: string | null;
   commission_pct: number;
+  /** Descuento por grupo: desde cuántas personas y qué % (migración 20261213_ofertas). Ambos o ninguno. */
+  group_min_people?: number | null;
+  group_discount_pct?: number | null;
+  /** Mejor oferta vigente hoy (la agrega el servidor con attachOffers; no es columna de la tabla) */
+  offer?: TourOffer | null;
   active: boolean;
   created_at: string;
 }

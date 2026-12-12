@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { supabase } from '@/lib/supabase';
 import type { Tour } from '@/lib/types';
 import HomeClient from '@/components/HomeClient';
+import { attachOffers, loadLiveOffers } from '@/lib/offers-public';
 
 // Sin cache: siempre trae los tours más recientes de Supabase.
 export const revalidate = 0;
@@ -27,5 +28,6 @@ export default async function HomePage({
     console.error('Error cargando tours desde Supabase:', error);
   }
 
-  return <HomeClient initialTours={(tours as Tour[] | null) ?? []} refCode={ref} />;
+  const offers = await loadLiveOffers(supabase);
+  return <HomeClient initialTours={attachOffers((tours as Tour[] | null) ?? [], offers)} refCode={ref} />;
 }

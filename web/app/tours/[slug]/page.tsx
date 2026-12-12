@@ -13,6 +13,7 @@ import TourCoverIllustration from '@/components/TourCoverIllustration';
 import Tour360Viewer from '@/components/Tour360Viewer';
 import TourCardCompact from '@/components/TourCardCompact';
 import BookingForm from './BookingForm';
+import { attachOffers, loadLiveOffers } from '@/lib/offers-public';
 import { isWompiConfigured } from '@/lib/wompi';
 import Footer from '@/components/Footer';
 
@@ -65,7 +66,8 @@ export default async function TourDetailPage({
     notFound();
   }
 
-  const currentTour = tour as Tour;
+  const offers = await loadLiveOffers(supabase);
+  const [currentTour] = attachOffers([tour as Tour], offers);
   const payOnline = isWompiConfigured();
 
   // Cargar otros tours para la sección "También te puede gustar"
@@ -76,7 +78,7 @@ export default async function TourDetailPage({
     .neq('id', currentTour.id)
     .limit(2);
 
-  const relatedTours = (otherToursData as Tour[] | null) ?? [];
+  const relatedTours = attachOffers((otherToursData as Tour[] | null) ?? [], offers);
 
   return (
     <div style={{ backgroundColor: tokens.colors.surface100, minHeight: '100vh' }}>
@@ -355,6 +357,12 @@ export default async function TourDetailPage({
             <BookingForm
               tourId={currentTour.id}
               pricePerPerson={currentTour.price_cop}
+              offer={currentTour.offer ?? null}
+              group={
+                currentTour.group_min_people && currentTour.group_discount_pct
+                  ? { minPeople: Number(currentTour.group_min_people), pct: Number(currentTour.group_discount_pct) }
+                  : null
+              }
               initialReferralCode={ref ?? null}
               payOnline={payOnline}
             />

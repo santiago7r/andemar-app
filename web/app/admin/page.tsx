@@ -8,6 +8,7 @@ import type { Tour, TourCategory, UserRole } from '@/lib/types';
 import { buttonStyle, cardStyle, inputStyle, labelStyle, outlineButtonStyle } from '@/components/ui';
 import AdminBookingsTab from '@/components/admin/AdminBookingsTab';
 import AdminCommissionsTab from '@/components/admin/AdminCommissionsTab';
+import AdminOffersTab from '@/components/admin/AdminOffersTab';
 import AdminAuditTab from '@/components/admin/AdminAuditTab';
 import AdminMfaGate from '@/components/admin/AdminMfaGate';
 import { TEST_VIDEO_360_URL, youtubeId } from '@/lib/video';
@@ -23,11 +24,14 @@ interface AdminUser {
   createdAt: string;
 }
 
-type TourForm = Omit<Tour, 'id' | 'created_at' | 'includes' | 'video_360_url' | 'youtube_url' | 'description'> & {
+type TourForm = Omit<Tour, 'id' | 'created_at' | 'includes' | 'video_360_url' | 'youtube_url' | 'description' | 'group_min_people' | 'group_discount_pct' | 'offer'> & {
   includes: string;
   video_360_url: string;
   youtube_url: string;
   description: string;
+  /** Vacíos = sin descuento por grupo */
+  group_min_people: string;
+  group_discount_pct: string;
 };
 
 const EMPTY_FORM: TourForm = {
@@ -43,6 +47,8 @@ const EMPTY_FORM: TourForm = {
   includes: '',
   description: '',
   commission_pct: 10,
+  group_min_people: '',
+  group_discount_pct: '',
   active: true,
 };
 
@@ -61,19 +67,21 @@ function slugify(text: string) {
     .replace(/^-|-$/g, '');
 }
 
-function toForm({ id: _id, created_at: _createdAt, ...tour }: Tour): TourForm {
+function toForm({ id: _id, created_at: _createdAt, offer: _offer, ...tour }: Tour): TourForm {
   return {
     ...tour,
     includes: tour.includes.join('\n'),
     video_360_url: tour.video_360_url ?? '',
     youtube_url: tour.youtube_url ?? '',
     description: tour.description ?? '',
+    group_min_people: tour.group_min_people ? String(tour.group_min_people) : '',
+    group_discount_pct: tour.group_discount_pct ? String(tour.group_discount_pct) : '',
   };
 }
 
 export default function AdminPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'users' | 'bookings' | 'commissions' | 'tours' | 'team' | 'audit'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'bookings' | 'commissions' | 'offers' | 'tours' | 'team' | 'audit'>('users');
   const [pendingBookings, setPendingBookings] = useState<number | null>(null);
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -249,7 +257,19 @@ export default function AdminPage() {
       setTourMessage({ ok: false, text: 'El enlace de YouTube no es válido. Copia el enlace de "Compartir" del video.' });
       return;
     }
-    const { youtube_url: _youtube, ...rest } = form;
+    const groupMin = form.group_min_people.trim() ? Number(form.group_min_people) : null;
+    const groupPct = form.group_discount_pct.trim() ? Number(form.group_discount_pct) : null;
+    if ((groupMin === null) !== (groupPct === null)) {
+      setSavingTour(false);
+      setTourMessage({ ok: false, text: 'Para el descuento por grupo llena las dos casillas (personas y %), o deja ambas vacías.' });
+      return;
+    }
+    if (groupMin !== null && groupPct !== null && (!Number.isInteger(groupMin) || groupMin < 2 || groupPct <= 0 || groupPct > 90)) {
+      setSavingTour(false);
+      setTourMessage({ ok: false, text: 'El descuento por grupo necesita 2 personas o más y un % entre 1 y 90.' });
+      return;
+    }
+    const { youtube_url: _youtube, group_min_people: _gm, group_discount_pct: _gp, ...rest } = form;
     const row: Record<string, unknown> = {
       ...rest,
       slug: slugify(form.slug || form.title),
@@ -261,6 +281,12 @@ export default function AdminPage() {
     // aunque todavía no se haya aplicado la migración que crea la columna youtube_url.
     const hadYoutube = editingTourId ? Boolean(tours.find((t) => t.id === editingTourId)?.youtube_url) : false;
     if (youtubeUrl || hadYoutube) row.youtube_url = youtubeUrl || null;
+    // Igual con el descuento por grupo (columnas de la migración 20261213_ofertas)
+    const hadGroup = editingTourId ? Boolean(tours.find((t) => t.id === editingTourId)?.group_min_people) : false;
+    if (groupMin !== null || hadGroup) {
+      row.group_min_people = groupMin;
+      row.group_discount_pct = groupPct;
+    }
 
     const { error } = editingTourId
       ? await supabase.from('tours').update(row).eq('id', editingTourId)
@@ -447,6 +473,24 @@ export default function AdminPage() {
           </button>
 
           <button
+            onClick={() => setActiveTab('offers')}
+            style={{
+              border: 'none',
+              background: activeTab === 'offers' ? '#fff' : 'transparent',
+              color: activeTab === 'offers' ? 'var(--brand-dark)' : '#64748b',
+              fontWeight: 700,
+              fontSize: 14,
+              padding: '8px 16px',
+              borderRadius: 8,
+              cursor: 'pointer',
+              boxShadow: activeTab === 'offers' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            🏷️ Ofertas
+          </button>
+
+          <button
             onClick={() => setActiveTab('tours')}
             style={{
               border: 'none',
@@ -471,6 +515,7 @@ export default function AdminPage() {
       {/* ============================================================ */}
       {activeTab === 'bookings' && <AdminBookingsTab onCountsChange={setPendingBookings} />}
       {activeTab === 'commissions' && <AdminCommissionsTab />}
+      {activeTab === 'offers' && <AdminOffersTab tours={tours} />}
       {activeTab === 'audit' && viewerIsGod && <AdminAuditTab />}
 
       {activeTab === 'users' && (
@@ -848,6 +893,14 @@ export default function AdminPage() {
                 <input required type="number" min={0} max={99} step={0.5} value={form.commission_pct} onChange={(e) => setTourField('commission_pct', Number(e.target.value))} style={inputStyle} />
               </div>
               <div>
+                <label style={labelStyle}>Descuento por grupo: desde (personas)</label>
+                <input type="number" min={2} max={20} step={1} value={form.group_min_people} onChange={(e) => setTourField('group_min_people', e.target.value)} placeholder="Sin descuento" style={inputStyle} />
+              </div>
+              <div>
+                <label style={labelStyle}>Descuento por grupo (%)</label>
+                <input type="number" min={1} max={90} step={1} value={form.group_discount_pct} onChange={(e) => setTourField('group_discount_pct', e.target.value)} placeholder="Ej.: 10" style={inputStyle} />
+              </div>
+              <div>
                 <label style={labelStyle}>Calificación</label>
                 <input required type="number" min={0} max={5} step={0.1} value={form.rating} onChange={(e) => setTourField('rating', Number(e.target.value))} style={inputStyle} />
               </div>
@@ -909,6 +962,7 @@ export default function AdminPage() {
                 </div>
                 <div style={{ fontSize: 13, color: 'var(--muted)' }}>
                   {tour.location} · ${tour.price_cop.toLocaleString('es-CO')} · {tour.commission_pct}% comisión
+                  {tour.group_min_people ? ` · grupo ${tour.group_min_people}+ −${Number(tour.group_discount_pct)} %` : ''}
                 </div>
               </div>
               <button onClick={() => startEditTour(tour)} style={outlineButtonStyle}>Editar</button>

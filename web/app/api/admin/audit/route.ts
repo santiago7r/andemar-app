@@ -4,10 +4,10 @@ import { requireStaff } from '@/lib/require-staff';
 import type { AuditEntry } from '@/lib/audit';
 
 const PAGE_SIZE = 200;
-const TYPES = ['tour', 'booking', 'profile'];
+const TYPES = ['tour', 'booking', 'profile', 'offer', 'promo'];
 
 // Registro de acciones: solo God.
-// Filtros opcionales: ?actor=<id>&type=tour|booking|profile&from=AAAA-MM-DD&to=AAAA-MM-DD
+// Filtros opcionales: ?actor=<id>&type=tour|booking|profile|offer|promo&from=AAAA-MM-DD&to=AAAA-MM-DD
 export async function GET(request: Request) {
   try {
     const admin = getSupabaseAdmin();
