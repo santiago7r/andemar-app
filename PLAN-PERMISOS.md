@@ -80,7 +80,7 @@ Las reservas sin cuenta se gestionan con el nombre y el WhatsApp del formulario.
 - [x] El precio final lo calcula siempre el servidor (`/api/reservas`); el navegador solo lo muestra. Cada reserva guarda el desglose: precio base, descuentos aplicados y total pagado.
 - [x] Un código promocional cuenta como usado solo cuando Wompi confirma el pago.
 - [x] /admin: pestaña "Ofertas" con descuentos, códigos y uso de cada código.
-- [x] Diseño: la sección de ofertas, el precio tachado y el campo de código no están en Figma; se diseñan primero con los tokens existentes. Hechos en código con los tokens (vista previa en /dev/ofertas); falta pasarlos a Figma.
+- [x] Diseño: la sección de ofertas, el precio tachado y el campo de código no están en Figma; se diseñan primero con los tokens existentes. Hechos en código con los tokens (vista previa en /dev/ofertas); para Figma: design/figma/pendiente-ofertas-admin-y-2-pasos.js (falta correrlo con Scripter).
 - [x] Migración: `supabase/migrations/20261213_ofertas.sql` (probada en una base local). Se corre ANTES de unir el PR; sin ella la web sigue cobrando el precio normal.
 
 ## 4. Antes de empezar: tus cuentas

@@ -56,3 +56,11 @@
 - [x] Sección "4 · Perfil y administración" (14 Perfil viajero, 15 Perfil vendedor, 16 Perfil administrador, 17 Confirmar reservas) y la hoja "Guía de estilo · Andemar": el usuario corrió design/figma/pendiente-perfil-admin-y-guia.js con Scripter el 2026-12-08; revisado en el lienzo.
 - [ ] Detalles: el avatar de 14–16 sale angosto (debe ser círculo fijo de 56 px) y en la guía la fila Texto/Antetítulo dice "+1.600000023841858" en vez de "+1,6".
 - [x] 12 · Mis reservas revisada en el lienzo.
+
+## Figma: ofertas, panel de administración y verificación en 2 pasos (2026-12-12)
+- [ ] Correr design/figma/pendiente-ofertas-admin-y-2-pasos.js con Scripter (una sola vez). Crea debajo de lo existente:
+  - 5 · App · Ofertas y verificación: 18 Inicio con ofertas, 19 Detalle con oferta, 20 Reservar con oferta y código, 21–22 Verificación en 2 pasos.
+  - 6 · Web · Ofertas: W8 Inicio · sección Ofertas, W9 Detalle · reserva con oferta y código.
+  - 7 · Web · Administración: W10 Ofertas, W11 Comisiones, W12 Equipo, W13 Registro, W14 Verificación en 2 pasos, W15 Panel de vendedor · comisiones pagadas.
+  - Probado contra un Figma simulado (reglas de auto layout, fuentes, variables y componentes): sin errores. Si falta un componente, color o estilo, se detiene sin dibujar nada.
+- [ ] Revisar en el lienzo y compararlo con /dev/ofertas y /dev/verificacion.
