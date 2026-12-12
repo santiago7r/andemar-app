@@ -75,6 +75,8 @@ export async function PATCH(request: Request) {
     const admin = getSupabaseAdmin();
     const check = await requireStaff(request, admin);
     if (!check.ok) return check.response;
+    // Los cambios se hacen a nombre de quien está en el panel (queda en el registro de acciones)
+    const db = getSupabaseAdmin({ actorId: check.userId });
 
     if (!body?.userId || typeof body.userId !== 'string') {
       return deny('ID de usuario requerido', 400);
@@ -139,7 +141,7 @@ export async function PATCH(request: Request) {
       }
     }
 
-    const { error: profileError } = await admin.from('profiles').update(updates).eq('id', body.userId);
+    const { error: profileError } = await db.from('profiles').update(updates).eq('id', body.userId);
     if (profileError) {
       console.error('[admin:users:PATCH]', profileError);
       return deny('No se pudo actualizar la cuenta', 500);

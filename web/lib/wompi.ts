@@ -90,7 +90,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export async function applyTransaction(tx: WompiTransaction) {
   if (!UUID_RE.test(tx.reference)) return;
 
-  const supabase = getSupabaseAdmin();
+  // Origen 'wompi' en el registro de acciones
+  const supabase = getSupabaseAdmin({ source: 'wompi' });
   const { data: booking } = await supabase
     .from('bookings')
     .select('id, amount_cop, status')
