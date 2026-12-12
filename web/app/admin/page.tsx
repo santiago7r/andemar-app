@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -9,6 +9,7 @@ import { buttonStyle, cardStyle, inputStyle, labelStyle, outlineButtonStyle } fr
 import AdminBookingsTab from '@/components/admin/AdminBookingsTab';
 import AdminCommissionsTab from '@/components/admin/AdminCommissionsTab';
 import AdminAuditTab from '@/components/admin/AdminAuditTab';
+import AdminMfaGate from '@/components/admin/AdminMfaGate';
 import { TEST_VIDEO_360_URL, youtubeId } from '@/lib/video';
 import { ROLE_LABELS, isGod, isStaff } from '@/lib/roles';
 
@@ -88,7 +89,7 @@ export default function AdminPage() {
   const [editName, setEditName] = useState('');
   const [userActionMessage, setUserActionMessage] = useState<{ ok: boolean; text: string } | null>(null);
   // Acciones delicadas (convertir en Admin, quitar Admin) piden un segundo clic
-  const [confirmAction, setConfirmAction] = useState<{ userId: string; role: UserRole } | null>(null);
+  const [confirmAction, setConfirmAction] = useState<{ userId: string; role: UserRole | 'mfa' } | null>(null);
 
   // Estados de Tours
   const [tours, setTours] = useState<Tour[]>([]);
@@ -149,13 +150,20 @@ export default function AdminPage() {
       setAllowed(staff);
       setViewerRole(staff ? role : null);
 
-      if (staff) {
-        loadUsers();
-        loadTours();
-      }
+      // Los datos se cargan después de la verificación en 2 pasos (AdminMfaGate)
     }
     init();
   }, [router]);
+
+  // Verificación en 2 pasos: hasta que no se confirme el código, el panel no carga nada
+  const [mfaOk, setMfaOk] = useState(false);
+  const handleMfaVerified = useCallback(() => setMfaOk(true), []);
+  useEffect(() => {
+    if (!mfaOk) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial al pasar la verificación
+    loadUsers();
+    loadTours();
+  }, [mfaOk]);
 
   // Acciones sobre usuarios
   async function updateUser(userId: string, updates: { fullName?: string; role?: UserRole; isActive?: boolean }) {
@@ -188,6 +196,33 @@ export default function AdminPage() {
     } catch (err) {
       console.error(err);
       setUserActionMessage({ ok: false, text: 'Error de conexión al actualizar la cuenta.' });
+    }
+  }
+
+  // Solo God: quitar la verificación en 2 pasos de un Admin que perdió el celular
+  async function resetMfa(userId: string) {
+    setUserActionMessage(null);
+    setConfirmAction(null);
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const res = await fetch('/api/admin/users/mfa', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({ userId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) {
+        setUserActionMessage({ ok: false, text: data.error ?? 'No se pudo quitar el código' });
+        return;
+      }
+      setUserActionMessage({ ok: true, text: '✓ Código quitado. La próxima vez que entre deberá configurarlo de nuevo.' });
+    } catch {
+      setUserActionMessage({ ok: false, text: 'Error de conexión al quitar el código.' });
     }
   }
 
@@ -281,6 +316,8 @@ export default function AdminPage() {
       </div>
     );
   }
+
+  if (!mfaOk) return wrap(<AdminMfaGate onVerified={handleMfaVerified} />);
 
   // Usuarios de la plataforma (viajeros y vendedores) y equipo (Admin y God, solo lo ve un God)
   const clientUsers = users.filter((u) => !isStaff(u.role));
@@ -738,6 +775,16 @@ export default function AdminPage() {
                           onConfirm={() => updateUser(u.id, { role: 'traveler' })}
                           onCancel={() => setConfirmAction(null)}
                         />
+                        {!isSelf && (
+                          <ConfirmButton
+                            pending={confirmAction?.userId === u.id && confirmAction.role === 'mfa'}
+                            label="Quitar código del celular"
+                            confirmLabel="¿Seguro? Deberá configurarlo de nuevo"
+                            onFirstClick={() => setConfirmAction({ userId: u.id, role: 'mfa' })}
+                            onConfirm={() => resetMfa(u.id)}
+                            onCancel={() => setConfirmAction(null)}
+                          />
+                        )}
                         <button
                           onClick={() => updateUser(u.id, { isActive: !u.isActive })}
                           style={{

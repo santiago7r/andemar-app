@@ -12,6 +12,7 @@ import type { Booking } from '../lib/types';
 import Button from '../components/Button';
 import Chip from '../components/Chip';
 import ScreenHeader from '../components/ScreenHeader';
+import MfaGate from '../components/MfaGate';
 
 // Lo que devuelve GET /api/admin/bookings de la web (la misma lista que /admin)
 interface AdminBooking {
@@ -55,7 +56,7 @@ function whatsappUrl(phone: string, name: string, tour: string) {
 export default function AdminReservasScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [state, setState] = useState<'loading' | 'guest' | 'forbidden' | 'error' | 'ready'>('loading');
+  const [state, setState] = useState<'loading' | 'guest' | 'forbidden' | 'mfa' | 'error' | 'ready'>('loading');
   const [errorText, setErrorText] = useState('');
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
   const [filter, setFilter] = useState<Filter>('pending');
@@ -82,9 +83,13 @@ export default function AdminReservasScreen() {
       return;
     }
     try {
-      // El servidor revisa que la cuenta sea de administrador (requireAdmin)
+      // El servidor revisa que la cuenta sea Admin o God y que haya pasado el segundo paso
       const res = await fetch(`${SITE_URL}/api/admin/bookings`, { headers });
-      const data = (await res.json().catch(() => ({}))) as { bookings?: AdminBooking[]; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { bookings?: AdminBooking[]; error?: string; code?: string };
+      if (res.status === 403 && data.code === 'mfa_required') {
+        setState('mfa');
+        return;
+      }
       if (res.status === 401 || res.status === 403) {
         setState('forbidden');
         return;
@@ -103,6 +108,11 @@ export default function AdminReservasScreen() {
   }, [authHeaders]);
 
   useEffect(() => {
+    load();
+  }, [load]);
+
+  const onMfaVerified = useCallback(() => {
+    setState('loading');
     load();
   }, [load]);
 
@@ -154,6 +164,9 @@ export default function AdminReservasScreen() {
   let content: React.ReactNode;
   if (state === 'loading') {
     content = <ActivityIndicator size="large" color={tokens.colors.brand} style={{ marginTop: 48 }} />;
+  } else if (state === 'mfa') {
+    // Al verificar el código, la sesión pasa a nivel aal2 y se vuelven a pedir las reservas
+    content = <MfaGate onVerified={onMfaVerified} />;
   } else if (state === 'guest' || state === 'forbidden') {
     content = (
       <View style={styles.messageCard}>

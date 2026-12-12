@@ -64,11 +64,12 @@ Las reservas sin cuenta se gestionan con el nombre y el WhatsApp del formulario.
 - [x] Migración: `supabase/migrations/20261212_registro_de_acciones.sql` (probada en una base local; la aplica el usuario). Anota quién hizo el cambio desde el panel, la app, Wompi o el SQL Editor.
 
 ### Fase D — Verificación en 2 pasos (Supabase MFA, código de Google Authenticator o similar)
-- [ ] Activar MFA (TOTP) en Supabase → Authentication.
-- [ ] Web: al entrar a /admin sin 2 pasos configurado, se pide configurarlo (código QR); después se pide el código en cada inicio de sesión.
-- [ ] Servidor y reglas de la base: las acciones de Admin y God exigen sesión con 2 pasos (`aal2`), no basta con la contraseña.
-- [ ] God puede quitarle el 2 pasos a un Admin que perdió el celular. Si un God lo pierde, se resuelve desde el panel de Supabase.
-- [ ] App: pantallas para configurar y pedir el código; la pantalla de confirmar reservas exige 2 pasos.
+- [x] Activar MFA (TOTP) en Supabase → Authentication.
+- [x] Web: al entrar a /admin sin 2 pasos configurado, se pide configurarlo (código QR); después se pide el código en cada inicio de sesión.
+- [x] Servidor y reglas de la base: las acciones de Admin y God exigen sesión con 2 pasos (`aal2`), no basta con la contraseña.
+- [x] God puede quitarle el 2 pasos a un Admin que perdió el celular. Si un God lo pierde, se resuelve desde el panel de Supabase.
+- [x] App: pantallas para configurar y pedir el código; la pantalla de confirmar reservas exige 2 pasos.
+- [x] Migración: `supabase/migrations/20261212_dos_pasos.sql` (probada en una base local; se corre después de unir el PR y configurar el código). God le quita el código a un Admin desde Equipo; a un God, por SQL (instrucción dentro de la migración).
 
 ### Fase E — Ofertas especiales
 - [ ] **Descuento por tiempo:** % o valor fijo sobre un tour entre dos fechas. El tour muestra el precio tachado y el de oferta.
