@@ -3,10 +3,12 @@
 import React, { useState, useEffect, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { User, Phone, Link2, Minus, Plus, ShieldCheck, Check, MessageCircle } from 'lucide-react';
+import { User, Phone, Link2, Minus, Plus, ShieldCheck, Check, MessageCircle, Tag, Users } from 'lucide-react';
 import tokens from '@/lib/tokens';
 import { formatCOP } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
+import { normalizePromoCode, offerUnitDiscount, quotePrice, type GroupDiscount, type PriceQuote, type TourOffer } from '@/lib/pricing';
+import OfferBadge, { offerUntil } from '@/components/OfferBadge';
 
 interface BookingFormProps {
   tourId: string;
@@ -14,6 +16,10 @@ interface BookingFormProps {
   initialReferralCode?: string | null;
   /** Wompi activo: el botón lleva directo al pago */
   payOnline?: boolean;
+  /** Oferta vigente hoy (si hay) */
+  offer?: TourOffer | null;
+  /** Descuento por grupo del tour (si hay) */
+  group?: GroupDiscount | null;
 }
 
 export default function BookingForm({
@@ -21,6 +27,8 @@ export default function BookingForm({
   pricePerPerson,
   initialReferralCode,
   payOnline = false,
+  offer = null,
+  group = null,
 }: BookingFormProps) {
   const router = useRouter();
   const [name, setName] = useState('');
@@ -30,6 +38,12 @@ export default function BookingForm({
   const [refValid, setRefValid] = useState(false);
   const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
+  // Código promocional: lo que escribe la persona y el que ya se aplicó (revisado por el servidor)
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState('');
+  const [promoMessage, setPromoMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [checkingPromo, setCheckingPromo] = useState(false);
+  const [serverQuote, setServerQuote] = useState<PriceQuote | null>(null);
 
   // Validar código de referido si se ingresa
   useEffect(() => {
@@ -73,11 +87,68 @@ export default function BookingForm({
     checkUser();
   }, []);
 
-  const total = pricePerPerson * people;
+  // Estimado inmediato con la oferta y el grupo; con un código aplicado manda el cálculo del servidor
+  const localQuote = quotePrice({ unitPrice: pricePerPerson, people, offer, group, formatCOP });
+  const quote = appliedPromo && serverQuote && serverQuote.people === people ? serverQuote : localQuote;
 
-  const formattedPrice = formatCOP(pricePerPerson);
+  const unitPrice = offer ? pricePerPerson - offerUnitDiscount(offer, pricePerPerson) : pricePerPerson;
+  const formattedPrice = formatCOP(unitPrice);
+  const formattedTotal = formatCOP(quote.total);
 
-  const formattedTotal = formatCOP(total);
+  async function fetchQuote(code: string, count: number) {
+    const res = await fetch('/api/precio', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tourId, people: count, promoCode: code }),
+    });
+    return (await res.json().catch(() => ({}))) as { quote?: PriceQuote; promoError?: string | null; error?: string };
+  }
+
+  // Si cambia el número de personas con un código aplicado, se vuelve a calcular
+  useEffect(() => {
+    if (!appliedPromo) return;
+    let cancelled = false;
+    fetchQuote(appliedPromo, people).then((data) => {
+      if (!cancelled && data.quote) setServerQuote(data.quote);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [people, appliedPromo]);
+
+  async function applyPromo() {
+    const code = normalizePromoCode(promoInput);
+    if (!code) return;
+    setCheckingPromo(true);
+    setPromoMessage(null);
+    try {
+      const data = await fetchQuote(code, people);
+      if (data.promoError || !data.quote) {
+        setPromoMessage({ ok: false, text: data.promoError ?? data.error ?? 'No se pudo revisar el código.' });
+        setAppliedPromo('');
+        setServerQuote(null);
+      } else {
+        setAppliedPromo(code);
+        setServerQuote(data.quote);
+        setPromoMessage(
+          data.quote.kind === 'promo'
+            ? { ok: true, text: 'Código aplicado.' }
+            : { ok: true, text: 'Código válido, pero ya tienes un descuento mayor: se aplica solo el mayor.' }
+        );
+      }
+    } catch {
+      setPromoMessage({ ok: false, text: 'Error de conexión al revisar el código.' });
+    }
+    setCheckingPromo(false);
+  }
+
+  function removePromo() {
+    setAppliedPromo('');
+    setServerQuote(null);
+    setPromoInput('');
+    setPromoMessage(null);
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -106,12 +177,18 @@ export default function BookingForm({
           phone: phone.trim(),
           people,
           ref: referralCode.trim() || null,
+          promoCode: appliedPromo || null,
         }),
       });
 
       const body = await res.json().catch(() => ({}));
 
       if (!res.ok || !body.checkoutUrl) {
+        // El código dejó de servir entre que se aplicó y se reservó (p. ej. se agotó)
+        if (body.field === 'promoCode') {
+          removePromo();
+          setPromoMessage({ ok: false, text: body.error ?? 'Ese código ya no sirve.' });
+        }
         setStatus('error');
         setError(body.error ?? 'No se pudo crear la reserva, por favor intenta de nuevo.');
         return;
@@ -138,6 +215,14 @@ export default function BookingForm({
       >
         {/* Encabezado: Precio */}
         <div style={{ marginBottom: '24px' }}>
+          {offer && (
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+              <OfferBadge offer={offer} />
+              <span style={{ fontFamily: tokens.typography.sans, fontSize: '13px', color: tokens.colors.muted }}>
+                {offer.title} · {offerUntil(offer)}
+              </span>
+            </div>
+          )}
           <span
             style={{
               fontFamily: tokens.typography.sans,
@@ -148,7 +233,13 @@ export default function BookingForm({
               marginBottom: '4px',
             }}
           >
-            Desde
+            {offer ? (
+              <>
+                Antes <s>{formatCOP(pricePerPerson)}</s>
+              </>
+            ) : (
+              'Desde'
+            )}
           </span>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
             <span
@@ -381,6 +472,26 @@ export default function BookingForm({
             </div>
           </div>
 
+          {group && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontFamily: tokens.typography.sans,
+                fontSize: '13px',
+                lineHeight: '18px',
+                color: people >= group.minPeople ? tokens.colors.brandDark : tokens.colors.muted,
+                marginTop: '-4px',
+              }}
+            >
+              <Users size={16} strokeWidth={2} style={{ flexShrink: 0 }} />
+              {people >= group.minPeople
+                ? `Precio de grupo: −${group.pct} % por ser ${group.minPeople} o más personas.`
+                : `Desde ${group.minPeople} personas: −${group.pct} % por grupo.`}
+            </div>
+          )}
+
           {/* Campo Código de referido */}
           <div>
             <label
@@ -454,6 +565,117 @@ export default function BookingForm({
             </div>
           </div>
 
+          {/* Campo Código promocional */}
+          <div>
+            <label
+              htmlFor="booking_promo"
+              style={{
+                display: 'block',
+                fontFamily: tokens.typography.sans,
+                fontSize: '13px',
+                fontWeight: 600,
+                color: tokens.colors.ink,
+                lineHeight: '18px',
+                marginBottom: '6px',
+              }}
+            >
+              Código promocional (opcional)
+            </label>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: 1, minWidth: 0 }}>
+                <Tag size={18} color={tokens.colors.faint} style={{ position: 'absolute', left: '16px', pointerEvents: 'none' }} />
+                <input
+                  id="booking_promo"
+                  type="text"
+                  placeholder="Ej. VERANO10"
+                  value={appliedPromo || promoInput}
+                  readOnly={Boolean(appliedPromo)}
+                  onChange={(e) => {
+                    setPromoInput(normalizePromoCode(e.target.value));
+                    setPromoMessage(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      void applyPromo();
+                    }
+                  }}
+                  style={{
+                    width: '100%',
+                    height: '56px',
+                    borderRadius: '16px',
+                    border: `1px solid ${tokens.colors.sand}`,
+                    padding: '0 16px 0 46px',
+                    fontFamily: tokens.typography.sans,
+                    fontSize: '16px',
+                    fontWeight: 600,
+                    letterSpacing: '1px',
+                    color: tokens.colors.ink,
+                    outline: 'none',
+                    backgroundColor: appliedPromo ? tokens.colors.surface100 : '#FFFFFF',
+                  }}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => (appliedPromo ? removePromo() : void applyPromo())}
+                disabled={checkingPromo || (!appliedPromo && !promoInput)}
+                style={{
+                  height: '56px',
+                  padding: '0 16px',
+                  borderRadius: '16px',
+                  border: `1px solid ${tokens.colors.brand}`,
+                  backgroundColor: '#FFFFFF',
+                  color: tokens.colors.brand,
+                  fontFamily: tokens.typography.sans,
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  cursor: checkingPromo || (!appliedPromo && !promoInput) ? 'not-allowed' : 'pointer',
+                  opacity: checkingPromo || (!appliedPromo && !promoInput) ? 0.6 : 1,
+                  flexShrink: 0,
+                }}
+              >
+                {checkingPromo ? 'Revisando…' : appliedPromo ? 'Quitar' : 'Aplicar'}
+              </button>
+            </div>
+            {promoMessage && (
+              <p
+                role="status"
+                style={{
+                  margin: '6px 0 0',
+                  fontFamily: tokens.typography.sans,
+                  fontSize: '13px',
+                  lineHeight: '18px',
+                  color: promoMessage.ok ? tokens.colors.brandDark : tokens.colors.coralInk,
+                }}
+              >
+                {promoMessage.text}
+              </p>
+            )}
+          </div>
+
+          {/* Descuento aplicado (solo el mayor) */}
+          {quote.discount > 0 && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: '16px',
+                backgroundColor: tokens.colors.brandTint,
+                borderRadius: '16px',
+                padding: '12px 16px',
+                fontFamily: tokens.typography.sans,
+                fontSize: '13px',
+                lineHeight: '18px',
+                color: tokens.colors.brandDark,
+              }}
+            >
+              <span>{quote.label}</span>
+              <strong style={{ whiteSpace: 'nowrap' }}>−{formatCOP(quote.discount)}</strong>
+            </div>
+          )}
+
           {/* Total Estimado Box */}
           <div
             style={{
@@ -470,7 +692,7 @@ export default function BookingForm({
           >
             <div style={{ fontFamily: tokens.typography.sans }}>
               <div style={{ fontSize: '13px', lineHeight: '18px', color: tokens.colors.muted, marginBottom: '6px' }}>
-                {people} {people === 1 ? 'persona' : 'personas'} × {formattedPrice}
+                {people} {people === 1 ? 'persona' : 'personas'} × {formatCOP(pricePerPerson)}
               </div>
               <div style={{ fontSize: '15px', lineHeight: '20px', fontWeight: 600, color: tokens.colors.ink }}>
                 Total estimado
@@ -485,6 +707,11 @@ export default function BookingForm({
                 color: tokens.colors.brandDark,
               }}
             >
+              {quote.discount > 0 && (
+                <s style={{ display: 'block', fontFamily: tokens.typography.sans, fontSize: '13px', lineHeight: '18px', fontWeight: 400, color: tokens.colors.muted, textAlign: 'right' }}>
+                  {formatCOP(quote.baseAmount)}
+                </s>
+              )}
               {formattedTotal}
             </span>
           </div>

@@ -52,7 +52,38 @@ const TOUR_FIELDS: Record<string, { label: string; show: ((v: unknown) => string
   includes: { label: 'qué incluye', show: null },
   video_360_url: { label: 'video 360°', show: null },
   youtube_url: { label: 'video de YouTube', show: null },
+  group_min_people: { label: 'grupo desde', show: (v) => (v ? `${Number(v)} personas` : 'sin descuento') },
+  group_discount_pct: { label: 'descuento por grupo', show: (v) => (v ? `${Number(v)} %` : 'ninguno') },
 };
+
+// Ofertas y códigos (migración 20261213_ofertas): el registro guarda las columnas tal cual
+const discountText = (r: Record<string, unknown>) =>
+  r.discount_type === 'amount' ? `−${formatCOP(Number(r.discount_value) || 0)}` : `−${Number(r.discount_value)} %`;
+
+const OFFER_FIELDS: Record<string, string> = {
+  title: 'nombre',
+  discount_type: 'tipo de descuento',
+  discount_value: 'descuento',
+  starts_on: 'inicio',
+  ends_on: 'fin',
+  featured: 'mostrar en Inicio',
+  active: 'activa',
+  code: 'código',
+  tour_id: 'tour',
+  max_uses: 'límite de usos',
+  expires_on: 'vencimiento',
+};
+
+function offerChanges(before: Record<string, unknown>, after: Record<string, unknown>): string {
+  const keys = Array.from(new Set([...Object.keys(before), ...Object.keys(after)]));
+  if (keys.length === 1 && keys[0] === 'active') return after.active ? 'la activó' : 'la pausó';
+  return keys
+    .map((k) => {
+      const show = (v: unknown) => (v === null || v === undefined ? '—' : typeof v === 'boolean' ? (v ? 'Sí' : 'No') : String(v));
+      return k === 'tour_id' ? 'cambió el tour' : `${OFFER_FIELDS[k] ?? k} ${show(before[k])} → ${show(after[k])}`;
+    })
+    .join('; ');
+}
 
 function tourChanges(before: Record<string, unknown> | null, after: Record<string, unknown> | null): string {
   const keys = Object.keys({ ...(before ?? {}), ...(after ?? {}) });
@@ -90,6 +121,18 @@ export function auditWhat(e: Pick<AuditEntry, 'action' | 'entityLabel' | 'before
       return a.activa ? `Activó la cuenta de ${label}` : `Desactivó la cuenta de ${label}`;
     case 'profile.mfa_reset':
       return `Quitó la verificación en 2 pasos de ${label} (deberá configurarla de nuevo)`;
+    case 'offer.create':
+      return `Creó la oferta ${label} (${discountText(a)}${a.discount_type === 'amount' ? ' por persona' : ''}, del ${String(a.starts_on)} al ${String(a.ends_on)})`;
+    case 'offer.update':
+      return `Editó la oferta ${label}: ${offerChanges(b, a)}`;
+    case 'offer.delete':
+      return `Borró la oferta ${label}`;
+    case 'promo.create':
+      return `Creó el código ${label} (${discountText(a)}${a.max_uses ? `, máximo ${Number(a.max_uses)} usos` : ''}${a.expires_on ? `, vence el ${String(a.expires_on)}` : ''})`;
+    case 'promo.update':
+      return `Editó el código ${label}: ${offerChanges(b, a).replace('la activó', 'lo activó').replace('la pausó', 'lo pausó')}`;
+    case 'promo.delete':
+      return `Borró el código ${label}`;
     case 'profile.name':
       return `Cambió el nombre de ${label}: ${String(b.nombre ?? '')} → ${String(a.nombre ?? '')}`;
     default:
@@ -102,4 +145,6 @@ export const AUDIT_TYPES = [
   { value: 'tour', label: 'Tours' },
   { value: 'booking', label: 'Reservas y comisiones' },
   { value: 'profile', label: 'Cuentas' },
+  { value: 'offer', label: 'Ofertas' },
+  { value: 'promo', label: 'Códigos promocionales' },
 ] as const;

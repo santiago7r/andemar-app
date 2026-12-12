@@ -23,6 +23,9 @@ import {
   ExternalLink,
 } from 'lucide-react-native';
 import { tokens } from '../../lib/tokens';
+import OfferBadge, { offerUntil } from '../../components/OfferBadge';
+import { offerUnitDiscount } from '../../lib/pricing';
+import { attachOffers, loadLiveOffers } from '../../lib/offers';
 import { formatCOP } from '../../lib/format';
 import { supabase } from '../../lib/supabase';
 import type { Tour, TourCategory } from '../../lib/types';
@@ -60,6 +63,9 @@ export default function TourDetailScreen() {
         // Si no existe o no se pudo cargar se dice así: nunca se muestra un tour de ejemplo
         if (!error && data) {
           setTour(data as Tour);
+          loadLiveOffers(supabase).then((offers) => {
+            if (offers.length) setTour(attachOffers([data as Tour], offers)[0]);
+          });
         } else {
           setNotFound(true);
         }
@@ -98,7 +104,8 @@ export default function TourDetailScreen() {
     );
   }
 
-  const formattedPrice = formatCOP(tour.price_cop);
+  const offer = tour.offer ?? null;
+  const formattedPrice = formatCOP(offer ? tour.price_cop - offerUnitDiscount(offer, tour.price_cop) : tour.price_cop);
   const rating = typeof tour.rating === 'number' && tour.rating > 0 ? tour.rating.toFixed(1) : null;
   const includes = (tour.includes ?? []).filter((item) => item.trim());
   // Alto de la barra de reserva: 92 pt en el diseño, con 34 de zona del indicador de inicio
@@ -173,6 +180,14 @@ export default function TourDetailScreen() {
           </View>
 
           {/* Título del Tour */}
+          {offer && (
+            <View style={styles.offerRow}>
+              <OfferBadge offer={offer} />
+              <Text style={styles.offerText} numberOfLines={1}>
+                {offer.title} · {offerUntil(offer)}
+              </Text>
+            </View>
+          )}
           <Text style={styles.title}>{tour.title}</Text>
 
           {/* Calificación y nota de reserva */}
@@ -251,7 +266,11 @@ export default function TourDetailScreen() {
       {/* Barra fija inferior de reserva */}
       <View style={[styles.bottomBar, { height: bottomBarHeight }]}>
         <View style={styles.priceContainer}>
-          <Text style={styles.priceLabel}>Desde</Text>
+          {offer ? (
+            <Text style={[styles.priceLabel, styles.oldPrice]}>{formatCOP(tour.price_cop)}</Text>
+          ) : (
+            <Text style={styles.priceLabel}>Desde</Text>
+          )}
           <View style={styles.priceInline}>
             <Text style={styles.priceText}>{formattedPrice}</Text>
             <Text style={styles.priceUnit}>/ persona</Text>
@@ -508,6 +527,22 @@ const styles = StyleSheet.create({
   },
   priceContainer: {
     marginTop: 5,
+  },
+  offerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  offerText: {
+    flex: 1,
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: tokens.colors.muted,
+  },
+  oldPrice: {
+    textDecorationLine: 'line-through',
   },
   priceLabel: {
     fontFamily: tokens.typography.interRegular,

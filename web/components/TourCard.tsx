@@ -9,6 +9,8 @@ import { Tour } from '@/lib/types';
 import Badge360 from './Badge360';
 import Badge from './Badge';
 import TourCoverIllustration from './TourCoverIllustration';
+import OfferBadge from './OfferBadge';
+import { offerUnitDiscount } from '@/lib/pricing';
 
 interface TourCardProps {
   tour: Tour;
@@ -21,7 +23,9 @@ export function TourCard({ tour, style, refCode }: TourCardProps) {
   const tourHref = refCode ? `/tours/${tour.slug}?ref=${encodeURIComponent(refCode)}` : `/tours/${tour.slug}`;
   const [isFavorite, setIsFavorite] = useState(false);
 
-  const formattedPrice = formatCOP(tour.price_cop);
+  const offer = tour.offer ?? null;
+  const unitPrice = offer ? tour.price_cop - offerUnitDiscount(offer, tour.price_cop) : tour.price_cop;
+  const formattedPrice = formatCOP(unitPrice);
 
   const includesText =
     tour.includes && tour.includes.length > 0
@@ -50,6 +54,8 @@ export function TourCard({ tour, style, refCode }: TourCardProps) {
         <div style={{ position: 'absolute', top: '16px', left: '16px' }}>
           <Badge360 />
         </div>
+
+        {offer && <OfferBadge offer={offer} style={{ position: 'absolute', left: '16px', bottom: '16px' }} />}
 
         {/* Botón Favorito */}
         <button
@@ -154,7 +160,13 @@ export function TourCard({ tour, style, refCode }: TourCardProps) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <span style={{ display: 'block', fontSize: '12px', color: tokens.colors.muted, fontFamily: tokens.typography.sans }}>
-              Desde
+              {offer ? (
+                <>
+                  Antes <s>{formatCOP(tour.price_cop)}</s>
+                </>
+              ) : (
+                'Desde'
+              )}
             </span>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
               <span

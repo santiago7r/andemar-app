@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { MapPin, Star } from 'lucide-react';
 import tokens from '@/lib/tokens';
+import { offerUnitDiscount } from '@/lib/pricing';
 import { formatCOP, categoryLabel } from '@/lib/format';
 import type { Tour } from '@/lib/types';
 import Badge from './Badge';
@@ -89,8 +90,19 @@ export default function TourCardCompact({ tour }: { tour: Tour }) {
             {tour.rating ? tour.rating.toFixed(1) : '4.9'}
           </span>
           <span style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span style={{ fontSize: '12px', color: tokens.colors.muted }}>Desde</span>
-            <span style={{ fontSize: '20px', fontWeight: 700, color: tokens.colors.coralInk }}>{formatCOP(tour.price_cop)}</span>
+            {tour.offer ? (
+              <>
+                <s style={{ fontSize: '12px', color: tokens.colors.muted }}>{formatCOP(tour.price_cop)}</s>
+                <span style={{ fontSize: '20px', fontWeight: 700, color: tokens.colors.coralInk }}>
+                  {formatCOP(tour.price_cop - offerUnitDiscount(tour.offer, tour.price_cop))}
+                </span>
+              </>
+            ) : (
+              <>
+                <span style={{ fontSize: '12px', color: tokens.colors.muted }}>Desde</span>
+                <span style={{ fontSize: '20px', fontWeight: 700, color: tokens.colors.coralInk }}>{formatCOP(tour.price_cop)}</span>
+              </>
+            )}
           </span>
         </div>
       </div>

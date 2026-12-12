@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { isAccountActive, isBanned } from '@/lib/account-status';
 import { buildCheckoutUrl, isWompiConfigured } from '@/lib/wompi';
 import { isStaff } from '@/lib/roles';
+import { quoteBooking } from '@/lib/quote-server';
 
 // La app pregunta si el pago en línea está activo para mostrar los textos correctos
 export function GET() {
@@ -17,6 +18,7 @@ export async function POST(request: Request) {
       phone?: string;
       people?: number;
       ref?: string | null;
+      promoCode?: string | null;
     } | null;
 
     const name = body?.name?.trim();
@@ -37,16 +39,20 @@ export async function POST(request: Request) {
 
     const supabase = getSupabaseAdmin();
 
-    const { data: tour } = await supabase
-      .from('tours')
-      .select('id, title, price_cop, commission_pct')
-      .eq('id', body.tourId)
-      .eq('active', true)
-      .maybeSingle();
-
-    if (!tour) {
+    // Precio con ofertas, descuento por grupo o código promocional (solo el mayor), calculado aquí
+    const priced = await quoteBooking(supabase, {
+      tourId: body.tourId,
+      people,
+      promoCode: typeof body.promoCode === 'string' ? body.promoCode : null,
+    });
+    if (!priced) {
       return NextResponse.json({ error: 'Tour no disponible o inactivo.' }, { status: 404 });
     }
+    // Un código escrito que no sirve no se cobra en silencio: se avisa para que lo quite o lo corrija
+    if (priced.promoError) {
+      return NextResponse.json({ error: priced.promoError, field: 'promoCode' }, { status: 400 });
+    }
+    const { tour, quote } = priced;
 
     // Buscar al vendedor por código de referido (si viene ?ref=CODIGO)
     let referrerId: string | null = null;
@@ -93,7 +99,7 @@ export async function POST(request: Request) {
       referrerId = null;
     }
 
-    const amountCop = tour.price_cop * people;
+    const amountCop = quote.total;
 
     // Verificar si Wompi está configurado
     const hasWompi = isWompiConfigured();
@@ -114,12 +120,31 @@ export async function POST(request: Request) {
       status: initialStatus,
     };
 
-    // Intentar primero con amount_cop (si se corrió setup_completo.sql)
+    // Desglose del precio (migración 20261213_ofertas)
+    const pricingColumns = {
+      base_amount_cop: quote.baseAmount,
+      discount_cop: quote.discount,
+      discount_kind: quote.kind,
+      offer_id: quote.offerId,
+      promo_code_id: quote.promoCodeId,
+    };
+
     let { data: booking, error } = await supabase
       .from('bookings')
-      .insert({ ...insertPayload, amount_cop: amountCop })
+      .insert({ ...insertPayload, amount_cop: amountCop, ...pricingColumns })
       .select('id')
       .single();
+
+    // Si la migración de ofertas aún no está aplicada, se guarda sin el desglose (sin descuento no cambia nada)
+    if (error && error.code === '42703' && quote.discount === 0) {
+      const retry = await supabase
+        .from('bookings')
+        .insert({ ...insertPayload, amount_cop: amountCop })
+        .select('id')
+        .single();
+      booking = retry.data;
+      error = retry.error;
+    }
 
     // Si la columna amount_cop aún no existe en Supabase, insertar sin ella
     if (error && (error.message?.includes('amount_cop') || error.code === '42703')) {

@@ -6,6 +6,7 @@ import { Compass, MessageCircle, Ticket, RectangleGoggles, ShieldCheck, Check, C
 import tokens from '@/lib/tokens';
 import type { Tour } from '@/lib/types';
 import TourCard from './TourCard';
+import { offerUnitDiscount } from '@/lib/pricing';
 import Chip from './Chip';
 import HomeHeroLandscape from './HomeHeroLandscape';
 import Footer from './Footer';
@@ -25,6 +26,8 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
   });
 
   const firstTour = initialTours[0];
+  // Tours con una oferta vigente marcada para el Inicio
+  const offerTours = initialTours.filter((t) => t.offer?.featured);
 
   const handleCopyDemoCode = () => {
     navigator.clipboard.writeText('K7M2X9QA');
@@ -183,12 +186,53 @@ export default function HomeClient({ initialTours, refCode }: HomeClientProps) {
         <div style={{ display: 'flex', justifyContent: 'center' }}>
           <HomeHeroLandscape
             featuredTourTitle={firstTour ? firstTour.title : 'Parque Tayrona · 3 días'}
-            featuredTourPrice={firstTour ? firstTour.price_cop : 450000}
+            featuredTourPrice={
+              firstTour
+                ? firstTour.price_cop - (firstTour.offer ? offerUnitDiscount(firstTour.offer, firstTour.price_cop) : 0)
+                : 450000
+            }
             featuredTourSlug={firstTour ? firstTour.slug : 'parque-tayrona'}
             refCode={refCode}
           />
         </div>
       </section>
+
+      {/* SECCIÓN OFERTAS (solo si hay ofertas vigentes para el Inicio) */}
+      {offerTours.length > 0 && (
+        <section id="ofertas" style={{ maxWidth: '1248px', margin: '0 auto', padding: '0 24px 80px' }}>
+          <span
+            style={{
+              fontFamily: tokens.typography.sans,
+              fontSize: '12px',
+              fontWeight: 700,
+              letterSpacing: '1.6px',
+              color: tokens.colors.coralInk,
+              textTransform: 'uppercase',
+              display: 'block',
+              marginBottom: '12px',
+            }}
+          >
+            OFERTAS
+          </span>
+          <h2
+            style={{
+              fontFamily: tokens.typography.display,
+              fontSize: 'clamp(28px, 4vw, 40px)',
+              fontWeight: 600,
+              color: tokens.colors.brandDark,
+              lineHeight: '46px',
+              margin: '0 0 24px 0',
+            }}
+          >
+            Precios especiales por tiempo limitado
+          </h2>
+          <div className="grid-3" style={{ gap: '24px' }}>
+            {offerTours.map((tour) => (
+              <TourCard key={tour.id} tour={tour} refCode={refCode} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 2. SECCIÓN TOURS DISPONIBLES */}
       <section

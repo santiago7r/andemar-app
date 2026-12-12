@@ -13,6 +13,8 @@ import { formatCOP } from '../lib/format';
 import { Tour } from '../lib/types';
 import Badge360 from './Badge360';
 import TourCoverIllustration from './TourCoverIllustration';
+import OfferBadge from './OfferBadge';
+import { offerUnitDiscount } from '../lib/pricing';
 
 interface TourCardProps {
   tour: Tour;
@@ -24,7 +26,8 @@ export function TourCard({ tour, variant = 'featured', style }: TourCardProps) {
   const router = useRouter();
   const [isFavorite, setIsFavorite] = useState(false);
 
-  const formattedPrice = formatCOP(tour.price_cop);
+  const offer = tour.offer ?? null;
+  const formattedPrice = formatCOP(offer ? tour.price_cop - offerUnitDiscount(offer, tour.price_cop) : tour.price_cop);
 
   const handlePress = () => {
     router.push(`/tour/${tour.id}`);
@@ -68,7 +71,10 @@ export function TourCard({ tour, variant = 'featured', style }: TourCardProps) {
               <View />
             )}
 
-            <Text style={styles.compactPrice}>{formattedPrice}</Text>
+            <View style={styles.priceRow}>
+              {offer && <Text style={styles.oldPrice}>{formatCOP(tour.price_cop)}</Text>}
+              <Text style={styles.compactPrice}>{formattedPrice}</Text>
+            </View>
           </View>
         </View>
       </TouchableOpacity>
@@ -88,6 +94,7 @@ export function TourCard({ tour, variant = 'featured', style }: TourCardProps) {
         <View style={styles.badgeWrapper}>
           <Badge360 />
         </View>
+        {offer && <OfferBadge offer={offer} style={styles.offerBadge} />}
 
         <TouchableOpacity
           activeOpacity={0.8}
@@ -127,7 +134,11 @@ export function TourCard({ tour, variant = 'featured', style }: TourCardProps) {
           )}
 
           <View style={styles.priceRow}>
-            <Text style={styles.fromText}>Desde</Text>
+            {offer ? (
+              <Text style={styles.oldPrice}>{formatCOP(tour.price_cop)}</Text>
+            ) : (
+              <Text style={styles.fromText}>Desde</Text>
+            )}
             <Text style={styles.featuredPrice}>{formattedPrice}</Text>
           </View>
         </View>
@@ -151,6 +162,18 @@ const styles = StyleSheet.create({
     height: 140,
     position: 'relative',
     overflow: 'hidden',
+  },
+  offerBadge: {
+    position: 'absolute',
+    left: 13,
+    bottom: 13,
+  },
+  oldPrice: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: tokens.colors.muted,
+    fontFamily: tokens.typography.interRegular,
+    textDecorationLine: 'line-through',
   },
   badgeWrapper: {
     position: 'absolute',

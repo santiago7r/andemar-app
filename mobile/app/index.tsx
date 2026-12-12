@@ -18,6 +18,7 @@ import TourCard from '../components/TourCard';
 import Chip from '../components/Chip';
 import TabBar from '../components/TabBar';
 import { markWelcomeHandled, shouldShowWelcome } from '../lib/welcome';
+import { attachOffers, loadLiveOffers } from '../lib/offers';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -88,11 +89,21 @@ export default function HomeScreen() {
           setLoadError(true);
           setTours([]);
         } else {
-          setTours((data ?? []) as Tour[]);
+          const loaded = (data ?? []) as Tour[];
+          setTours(loaded);
+          // Las ofertas llegan aparte; si fallan, los tours se ven con su precio normal
+          loadLiveOffers(supabase).then((offers) => {
+            if (offers.length) setTours(attachOffers(loaded, offers));
+          });
         }
         setLoading(false);
       });
   }, [reloadKey]);
+
+  const offerTours = useMemo(
+    () => (selectedCategory === 'todos' ? tours.filter((t) => t.offer?.featured) : []),
+    [tours, selectedCategory]
+  );
 
   const filteredTours = useMemo(() => {
     return tours.filter((t) => {
@@ -249,6 +260,16 @@ export default function HomeScreen() {
             </View>
           ) : (
             <View style={styles.toursList}>
+              {/* Ofertas vigentes marcadas para el Inicio */}
+              {offerTours.length > 0 && (
+                <View style={styles.offersBlock}>
+                  <Text style={styles.offersEyebrow}>OFERTAS</Text>
+                  {offerTours.map((tour) => (
+                    <TourCard key={`oferta-${tour.id}`} tour={tour} variant="compact" />
+                  ))}
+                </View>
+              )}
+
               {/* Primer tour destacado */}
               <TourCard tour={filteredTours[0]} variant="featured" />
 
@@ -268,6 +289,17 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  offersBlock: {
+    gap: 8,
+    marginBottom: 8,
+  },
+  offersEyebrow: {
+    fontFamily: tokens.typography.interSemiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 1.2,
+    color: tokens.colors.coralInk,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: tokens.colors.surface100,

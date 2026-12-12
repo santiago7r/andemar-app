@@ -21,6 +21,7 @@ import {
   Star,
   Minus,
   Plus,
+  Tag as TagIcon,
 } from 'lucide-react-native';
 import { tokens } from '../../../lib/tokens';
 import { formatCOP } from '../../../lib/format';
@@ -32,6 +33,9 @@ import type { Tour } from '../../../lib/types';
 import Input from '../../../components/Input';
 import Button from '../../../components/Button';
 import TourCoverIllustration from '../../../components/TourCoverIllustration';
+import OfferBadge, { offerUntil } from '../../../components/OfferBadge';
+import { normalizePromoCode, offerUnitDiscount, quotePrice, type PriceQuote } from '../../../lib/pricing';
+import { attachOffers, loadLiveOffers } from '../../../lib/offers';
 
 export default function ReservarScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -51,6 +55,12 @@ export default function ReservarScreen() {
   const [referralCode, setReferralCode] = useState('');
   const [codeApplied, setCodeApplied] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Código promocional: lo revisa y lo calcula el servidor (/api/precio), igual que en la web
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState('');
+  const [promoMessage, setPromoMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [checkingPromo, setCheckingPromo] = useState(false);
+  const [serverQuote, setServerQuote] = useState<PriceQuote | null>(null);
 
   useEffect(() => {
     // Con sesión, el nombre se llena solo
@@ -77,6 +87,9 @@ export default function ReservarScreen() {
         // Si no existe o no carga se dice así: nunca se reserva un tour de ejemplo
         if (!loadError && data) {
           setTour(data as Tour);
+          loadLiveOffers(supabase).then((offers) => {
+            if (offers.length) setTour(attachOffers([data as Tour], offers)[0]);
+          });
         } else {
           setNotFound(true);
         }
@@ -108,10 +121,74 @@ export default function ReservarScreen() {
     };
   }, [referralCode]);
 
-  const unitPrice = tour?.price_cop ?? 0;
-  const totalAmount = unitPrice * peopleCount;
+  const basePrice = tour?.price_cop ?? 0;
+  const offer = tour?.offer ?? null;
+  const group =
+    tour?.group_min_people && tour.group_discount_pct
+      ? { minPeople: Number(tour.group_min_people), pct: Number(tour.group_discount_pct) }
+      : null;
+  // Solo se aplica el descuento mayor. Con código aplicado manda el cálculo del servidor
+  const localQuote = quotePrice({ unitPrice: basePrice, people: peopleCount, offer, group, formatCOP });
+  const quote = appliedPromo && serverQuote && serverQuote.people === peopleCount ? serverQuote : localQuote;
+  const unitPrice = offer ? basePrice - offerUnitDiscount(offer, basePrice) : basePrice;
+  const totalAmount = quote.total;
   const formattedUnitPrice = formatCOP(unitPrice);
   const formattedTotal = formatCOP(totalAmount);
+
+  async function fetchQuote(code: string, count: number) {
+    const res = await fetch(`${SITE_URL}/api/precio`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tourId: tour?.id ?? id, people: count, promoCode: code }),
+    });
+    return (await res.json().catch(() => ({}))) as { quote?: PriceQuote; promoError?: string | null; error?: string };
+  }
+
+  useEffect(() => {
+    if (!appliedPromo) return;
+    let cancelled = false;
+    fetchQuote(appliedPromo, peopleCount)
+      .then((data) => {
+        if (!cancelled && data.quote) setServerQuote(data.quote);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [peopleCount, appliedPromo]);
+
+  async function applyPromo() {
+    const code = normalizePromoCode(promoInput);
+    if (!code || !SITE_URL) return;
+    setCheckingPromo(true);
+    setPromoMessage(null);
+    try {
+      const data = await fetchQuote(code, peopleCount);
+      if (data.promoError || !data.quote) {
+        setPromoMessage({ ok: false, text: data.promoError ?? data.error ?? 'No se pudo revisar el código.' });
+        setAppliedPromo('');
+        setServerQuote(null);
+      } else {
+        setAppliedPromo(code);
+        setServerQuote(data.quote);
+        setPromoMessage(
+          data.quote.kind === 'promo'
+            ? { ok: true, text: 'Código aplicado.' }
+            : { ok: true, text: 'Código válido, pero ya tienes un descuento mayor: se aplica solo el mayor.' }
+        );
+      }
+    } catch {
+      setPromoMessage({ ok: false, text: 'No pudimos revisar el código. Revisa tu conexión.' });
+    }
+    setCheckingPromo(false);
+  }
+
+  function removePromo() {
+    setAppliedPromo('');
+    setServerQuote(null);
+    setPromoInput('');
+    setPromoMessage(null);
+  }
   const peopleLabel = `${peopleCount} ${peopleCount === 1 ? 'persona' : 'personas'}`;
 
   async function handleEnviarReserva() {
@@ -148,16 +225,22 @@ export default function ReservarScreen() {
           phone: customerPhone.trim(),
           people: peopleCount,
           ref: referralCode.trim() || null,
+          promoCode: appliedPromo || null,
         }),
       });
       const result = (await res.json().catch(() => ({}))) as {
         error?: string;
+        field?: string;
         checkoutUrl?: string;
         bookingId?: string;
       };
 
       if (!res.ok || result.error) {
         setSubmitting(false);
+        if (result.field === 'promoCode') {
+          removePromo();
+          setPromoMessage({ ok: false, text: result.error ?? 'Ese código ya no sirve.' });
+        }
         setError(result.error ?? 'No pudimos enviar tu reserva. Intenta de nuevo.');
         return;
       }
@@ -262,6 +345,15 @@ export default function ReservarScreen() {
             </View>
           </View>
 
+          {offer && (
+            <View style={styles.offerRow}>
+              <OfferBadge offer={offer} />
+              <Text style={styles.offerText} numberOfLines={1}>
+                {offer.title} · {offerUntil(offer)}
+              </Text>
+            </View>
+          )}
+
           {/* Formulario */}
           <Input
             label="Nombre completo"
@@ -305,8 +397,9 @@ export default function ReservarScreen() {
 
                 <TouchableOpacity
                   activeOpacity={0.7}
-                  onPress={() => setPeopleCount(Math.min(50, peopleCount + 1))}
-                  style={[styles.stepperBtn, styles.stepperPlus]}
+                  onPress={() => setPeopleCount(Math.min(20, peopleCount + 1))}
+                  style={[styles.stepperBtn, styles.stepperPlus, peopleCount >= 20 && { opacity: 0.5 }]}
+                  disabled={peopleCount >= 20}
                   aria-label="Una persona más"
                 >
                   <Plus size={16} color={tokens.colors.surface100} strokeWidth={2} />
@@ -314,6 +407,14 @@ export default function ReservarScreen() {
               </View>
             </View>
           </View>
+
+          {group && (
+            <Text style={[styles.groupHint, peopleCount >= group.minPeople && styles.groupHintOn]}>
+              {peopleCount >= group.minPeople
+                ? `Precio de grupo: −${group.pct} % por ser ${group.minPeople} o más personas.`
+                : `Desde ${group.minPeople} personas: −${group.pct} % por grupo.`}
+            </Text>
+          )}
 
           {/* Código de referido */}
           <View style={styles.referralWrapper}>
@@ -336,15 +437,61 @@ export default function ReservarScreen() {
             )}
           </View>
 
+          {/* Código promocional */}
+          <View style={styles.promoRow}>
+            <Input
+              label="Código promocional (opcional)"
+              placeholder="Ej. VERANO10"
+              value={appliedPromo || promoInput}
+              editable={!appliedPromo}
+              onChangeText={(t) => {
+                setPromoInput(normalizePromoCode(t));
+                setPromoMessage(null);
+              }}
+              onSubmitEditing={applyPromo}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={20}
+              containerStyle={styles.promoInput}
+              style={styles.referralFilled}
+              icon={<TagIcon size={20} color={tokens.colors.muted} strokeWidth={1.8} />}
+            />
+            <Button
+              variant="outline"
+              onPress={() => (appliedPromo ? removePromo() : void applyPromo())}
+              loading={checkingPromo}
+              disabled={checkingPromo || (!appliedPromo && !promoInput)}
+              style={styles.promoBtn}
+            >
+              {appliedPromo ? 'Quitar' : 'Aplicar'}
+            </Button>
+          </View>
+          {promoMessage && (
+            <Text style={[styles.promoMessage, { color: promoMessage.ok ? tokens.colors.brandDark : tokens.colors.coralInk }]}>
+              {promoMessage.text}
+            </Text>
+          )}
+
+          {/* Descuento aplicado (solo el mayor) */}
+          {quote.discount > 0 && (
+            <View style={styles.discountRow}>
+              <Text style={styles.discountLabel}>{quote.label}</Text>
+              <Text style={styles.discountAmount}>−{formatCOP(quote.discount)}</Text>
+            </View>
+          )}
+
           {/* Total estimado */}
           <View style={styles.totalCard}>
             <View>
               <Text style={styles.totalCalc}>
-                {peopleLabel} × {formattedUnitPrice}
+                {peopleLabel} × {formatCOP(basePrice)}
               </Text>
               <Text style={styles.totalLabel}>Total estimado</Text>
             </View>
-            <Text style={styles.totalAmount}>{formattedTotal}</Text>
+            <View style={{ alignItems: 'flex-end' }}>
+              {quote.discount > 0 && <Text style={styles.totalOld}>{formatCOP(quote.baseAmount)}</Text>}
+              <Text style={styles.totalAmount}>{formattedTotal}</Text>
+            </View>
           </View>
 
           {/* Nota */}
@@ -560,7 +707,83 @@ const styles = StyleSheet.create({
     color: tokens.colors.brandDark,
   },
   // 342×70, radio 16; el total (Fraunces 26) alineado abajo con "Total estimado"
+  offerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: -8,
+    marginBottom: 16,
+  },
+  offerText: {
+    flex: 1,
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: tokens.colors.muted,
+  },
+  groupHint: {
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: tokens.colors.muted,
+    marginTop: -8,
+    marginBottom: 16,
+  },
+  groupHintOn: {
+    color: tokens.colors.brandDark,
+    fontFamily: tokens.typography.interSemiBold,
+  },
+  promoRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 8,
+  },
+  promoInput: {
+    flex: 1,
+    marginBottom: 0,
+  },
+  promoBtn: {
+    height: 52,
+    paddingHorizontal: 16,
+  },
+  promoMessage: {
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: 6,
+  },
+  discountRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 16,
+    backgroundColor: tokens.colors.brandTint,
+    borderRadius: tokens.radii.md,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginTop: 16,
+  },
+  discountLabel: {
+    flex: 1,
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: tokens.colors.brandDark,
+  },
+  discountAmount: {
+    fontFamily: tokens.typography.interSemiBold,
+    fontSize: 13,
+    lineHeight: 18,
+    color: tokens.colors.brandDark,
+  },
+  totalOld: {
+    fontFamily: tokens.typography.interRegular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: tokens.colors.muted,
+    textDecorationLine: 'line-through',
+  },
   totalCard: {
+    marginTop: 16,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
