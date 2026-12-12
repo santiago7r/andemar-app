@@ -13,18 +13,15 @@ import { initialsOf } from '../lib/booking';
 import TabBar from '../components/TabBar';
 import Button from '../components/Button';
 import { isStaff } from '../lib/roles';
+import { bookingCommission, isCommissionPaid } from '../lib/commission';
 
-// Igual que la web (SellerPanelView y /api/admin/bookings): si el tour no trae comisión se usa 15 %
-const DEFAULT_COMMISSION_PCT = 15;
 // Texto oscuro sobre fondos dorados, tomado del diseño (design/app/10-panel-vendedor.svg)
 const GOLD_INK = '#5C3F06';
 // Reservas que se ven sin tocar "Ver todas"
 const PREVIEW_COUNT = 3;
 
-function commissionOf(b: Booking) {
-  const pct = b.tour?.commission_pct ?? DEFAULT_COMMISSION_PCT;
-  return Math.round(((b.amount_cop ?? 0) * pct) / 100);
-}
+// La comisión de cada reserva queda guardada al crearla (lib/commission.ts)
+const commissionOf = (b: Booking) => bookingCommission(b);
 
 
 export default function PanelVendedorScreen() {
@@ -127,6 +124,7 @@ export default function PanelVendedorScreen() {
       confirmed: confirmed.length,
       pending: pending.length,
       confirmedCommission: confirmed.reduce((acc, b) => acc + commissionOf(b), 0),
+      paidCommission: confirmed.filter(isCommissionPaid).reduce((acc, b) => acc + commissionOf(b), 0),
       pendingCommission: pending.reduce((acc, b) => acc + commissionOf(b), 0),
     };
   }, [bookings]);
@@ -200,9 +198,18 @@ export default function PanelVendedorScreen() {
 
           <Text style={styles.commissionLabel}>COMISIÓN CONFIRMADA</Text>
           <Text style={styles.commissionAmount}>{formatCOP(stats.confirmedCommission)}</Text>
-          {stats.pendingCommission > 0 && (
-            <View style={styles.pendingPill}>
-              <Text style={styles.pendingPillText}>+ {formatCOP(stats.pendingCommission)} por confirmar</Text>
+          {(stats.pendingCommission > 0 || stats.paidCommission > 0) && (
+            <View style={styles.pillRow}>
+              {stats.paidCommission > 0 && (
+                <View style={[styles.pendingPill, styles.paidPill]}>
+                  <Text style={[styles.pendingPillText, styles.paidPillText]}>{formatCOP(stats.paidCommission)} pagado</Text>
+                </View>
+              )}
+              {stats.pendingCommission > 0 && (
+                <View style={styles.pendingPill}>
+                  <Text style={styles.pendingPillText}>+ {formatCOP(stats.pendingCommission)} por confirmar</Text>
+                </View>
+              )}
             </View>
           )}
         </View>
@@ -431,6 +438,17 @@ const styles = StyleSheet.create({
     lineHeight: 54,
     color: tokens.colors.surface100,
     marginTop: 2,
+  },
+  pillRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  paidPill: {
+    backgroundColor: tokens.colors.brandTint,
+  },
+  paidPillText: {
+    color: tokens.colors.brandDark,
   },
   pendingPill: {
     alignSelf: 'flex-start',

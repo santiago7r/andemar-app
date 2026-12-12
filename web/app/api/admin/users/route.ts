@@ -102,19 +102,19 @@ export async function PATCH(request: Request) {
     if (body.role !== undefined && body.role !== targetRole) {
       if (body.role === 'admin') {
         // Las cuentas Admin no venden: no se convierte a nadie con comisiones por cobrar.
-        // Hasta que exista el pago de comisiones (Fase B), toda reserva pendiente o confirmada cuenta.
+        // Cuentan las reservas referidas pendientes (pueden confirmarse) y las confirmadas sin pagar.
         const { count, error: countError } = await admin
           .from('bookings')
           .select('id', { count: 'exact', head: true })
           .eq('referrer_id', body.userId)
-          .in('status', ['pending', 'confirmed']);
+          .or('status.eq.pending,and(status.eq.confirmed,commission_paid_at.is.null)');
         if (countError) {
           console.error('[admin:users:PATCH:commissions]', countError);
           return deny('No se pudo revisar si la cuenta tiene comisiones pendientes', 500);
         }
         if (count && count > 0) {
           return deny(
-            `No se puede convertir en Admin: tiene ${count} ${count === 1 ? 'reserva referida' : 'reservas referidas'} con comisión pendiente.`,
+            `No se puede convertir en Admin: tiene ${count} ${count === 1 ? 'reserva referida' : 'reservas referidas'} sin pagar o por confirmar. Págale primero en Comisiones.`,
             409
           );
         }

@@ -54,6 +54,11 @@ export interface Booking {
   amount_cop: number;
   status: 'pending' | 'confirmed' | 'cancelled';
   created_at: string;
+  /** % y valor de la comisión, congelados al crear la reserva (migración 20261212) */
+  commission_pct?: number | null;
+  commission_cop?: number | null;
+  /** Cuándo se le pagó la comisión al vendedor */
+  commission_paid_at?: string | null;
   tour?: Tour;
 }
 

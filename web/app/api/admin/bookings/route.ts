@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { requireStaff } from '@/lib/require-staff';
+import { bookingCommission } from '@/lib/commission';
 
 type BookingStatus = 'pending' | 'confirmed' | 'cancelled';
 const STATUSES: BookingStatus[] = ['pending', 'confirmed', 'cancelled'];
-const DEFAULT_COMMISSION_PCT = 15;
 
 interface BookingRow {
   id: string;
@@ -19,6 +19,8 @@ interface BookingRow {
   created_at: string;
   wompi_status?: string | null;
   paid_at?: string | null;
+  commission_cop?: number | null;
+  commission_paid_at?: string | null;
   tour?: { title: string; price_cop: number; commission_pct: number } | null;
 }
 
@@ -55,7 +57,6 @@ export async function GET(request: Request) {
 
     const bookings = rows.map((b) => {
       const amount = Number(b.amount_cop) || (b.tour ? b.tour.price_cop * b.people_count : 0);
-      const pct = b.tour?.commission_pct ?? DEFAULT_COMMISSION_PCT;
       const seller = b.referrer_id ? profiles.get(b.referrer_id) : undefined;
       return {
         id: b.id,
@@ -68,7 +69,8 @@ export async function GET(request: Request) {
         tourTitle: b.tour?.title ?? 'Tour eliminado',
         hasAccount: Boolean(b.traveler_id),
         seller: seller ? { name: seller.full_name, code: seller.referral_code } : null,
-        commissionCop: b.referrer_id ? Math.round((amount * pct) / 100) : 0,
+        commissionCop: b.referrer_id ? bookingCommission(b) : 0,
+        commissionPaidAt: b.commission_paid_at ?? null,
         paidOnline: b.wompi_status === 'APPROVED' || Boolean(b.paid_at),
       };
     });
@@ -91,6 +93,21 @@ export async function PATCH(request: Request) {
     const status = body?.status as BookingStatus | undefined;
     if (!body?.bookingId || typeof body.bookingId !== 'string' || !status || !STATUSES.includes(status)) {
       return NextResponse.json({ error: 'Reserva o estado inválido' }, { status: 400 });
+    }
+
+    // Una reserva con la comisión ya pagada no sale de "confirmada" sin deshacer antes el pago
+    if (status !== 'confirmed') {
+      const { data: current } = await admin
+        .from('bookings')
+        .select('commission_paid_at')
+        .eq('id', body.bookingId)
+        .maybeSingle();
+      if (current?.commission_paid_at) {
+        return NextResponse.json(
+          { error: 'La comisión de esta reserva ya se pagó al vendedor. Usa "Deshacer pago de comisión" antes de cambiarla.' },
+          { status: 409 }
+        );
+      }
     }
 
     const { data, error } = await admin

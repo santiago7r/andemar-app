@@ -26,6 +26,7 @@ interface AdminBooking {
   hasAccount: boolean;
   seller: { name: string; code: string } | null;
   commissionCop: number;
+  commissionPaidAt?: string | null;
   paidOnline: boolean;
 }
 
@@ -239,7 +240,9 @@ export default function AdminReservasScreen() {
 
                 {(b.seller || b.paidOnline) && (
                   <Text style={styles.extra}>
-                    {b.seller ? `Vendedor: ${b.seller.name} (${b.seller.code}) · comisión ${formatCOP(b.commissionCop)}` : ''}
+                    {b.seller
+                      ? `Vendedor: ${b.seller.name} (${b.seller.code}) · comisión ${formatCOP(b.commissionCop)}${b.commissionPaidAt ? ' (pagada)' : ''}`
+                      : ''}
                     {b.seller && b.paidOnline ? '\n' : ''}
                     {b.paidOnline ? 'Pagada en línea con Wompi' : ''}
                   </Text>
