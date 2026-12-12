@@ -88,6 +88,8 @@ export async function PATCH(request: Request) {
     const admin = getSupabaseAdmin();
     const check = await requireStaff(request, admin);
     if (!check.ok) return check.response;
+    // Los cambios se hacen a nombre de quien está en el panel (queda en el registro de acciones)
+    const db = getSupabaseAdmin({ actorId: check.userId });
 
     const body = (await request.json().catch(() => null)) as { bookingId?: string; status?: string } | null;
     const status = body?.status as BookingStatus | undefined;
@@ -110,7 +112,7 @@ export async function PATCH(request: Request) {
       }
     }
 
-    const { data, error } = await admin
+    const { data, error } = await db
       .from('bookings')
       .update({ status })
       .eq('id', body.bookingId)

@@ -58,9 +58,10 @@ Las reservas sin cuenta se gestionan con el nombre y el WhatsApp del formulario.
 - [x] /admin: pestaña "Comisiones" (Admin y God) con lo ganado, pagado y por pagar de cada vendedor.
 
 ### Fase C — Registro de acciones
-- [ ] Tabla `audit_log`: quién, qué acción, sobre qué, valor anterior y nuevo, cuándo.
-- [ ] Se llena sola con disparadores en la base para cambios en tours, ofertas, códigos, reservas y cuentas. No se puede borrar ni editar, ni siquiera desde /admin.
-- [ ] /admin: pestaña "Registro" solo para God, con filtros por persona y por fecha.
+- [x] Tabla `audit_log`: quién, qué acción, sobre qué, valor anterior y nuevo, cuándo.
+- [x] Se llena sola con disparadores en la base para cambios en tours, ofertas, códigos, reservas y cuentas. No se puede borrar ni editar, ni siquiera desde /admin.
+- [x] /admin: pestaña "Registro" solo para God, con filtros por persona y por fecha.
+- [x] Migración: `supabase/migrations/20261212_registro_de_acciones.sql` (probada en una base local; la aplica el usuario). Anota quién hizo el cambio desde el panel, la app, Wompi o el SQL Editor.
 
 ### Fase D — Verificación en 2 pasos (Supabase MFA, código de Google Authenticator o similar)
 - [ ] Activar MFA (TOTP) en Supabase → Authentication.

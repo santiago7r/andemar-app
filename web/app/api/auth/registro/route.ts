@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const admin = getSupabaseAdmin();
+    const admin = getSupabaseAdmin({ source: 'registro' });
 
     // 1. Crear el usuario en auth confirmando el correo automáticamente
     const { data: authData, error: authError } = await admin.auth.admin.createUser({

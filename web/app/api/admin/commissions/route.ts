@@ -107,13 +107,15 @@ export async function POST(request: Request) {
     const admin = getSupabaseAdmin();
     const check = await requireStaff(request, admin);
     if (!check.ok) return check.response;
+    // Los cambios se hacen a nombre de quien está en el panel (queda en el registro de acciones)
+    const db = getSupabaseAdmin({ actorId: check.userId });
 
     const body = (await request.json().catch(() => null)) as { sellerId?: string } | null;
     if (!body?.sellerId || typeof body.sellerId !== 'string') {
       return NextResponse.json({ error: 'Vendedor requerido' }, { status: 400 });
     }
 
-    const { data, error } = await admin
+    const { data, error } = await db
       .from('bookings')
       .update({ commission_paid_at: new Date().toISOString(), commission_paid_by: check.userId })
       .eq('referrer_id', body.sellerId)
@@ -142,13 +144,15 @@ export async function DELETE(request: Request) {
     const admin = getSupabaseAdmin();
     const check = await requireStaff(request, admin);
     if (!check.ok) return check.response;
+    // Los cambios se hacen a nombre de quien está en el panel (queda en el registro de acciones)
+    const db = getSupabaseAdmin({ actorId: check.userId });
 
     const body = (await request.json().catch(() => null)) as { bookingId?: string } | null;
     if (!body?.bookingId || typeof body.bookingId !== 'string') {
       return NextResponse.json({ error: 'Reserva requerida' }, { status: 400 });
     }
 
-    const { data, error } = await admin
+    const { data, error } = await db
       .from('bookings')
       .update({ commission_paid_at: null, commission_paid_by: null })
       .eq('id', body.bookingId)
